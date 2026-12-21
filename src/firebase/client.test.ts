@@ -40,6 +40,7 @@ describe('getFirebaseClient', () => {
   it('initializes Firebase when no app exists', () => {
     mockedGetRuntimeConfig.mockReturnValue({ firebase: firebaseConfig, useMocks: false });
     jest.mocked(getApps).mockReturnValue([]);
+    jest.mocked(initializeApp).mockReturnValue(app);
 
     expect(getFirebaseClient()).toBe(app);
     expect(initializeApp).toHaveBeenCalledWith(firebaseConfig);
