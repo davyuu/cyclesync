@@ -22,13 +22,13 @@ A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Androi
 
 ## Foundation stack
 
-Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, Expo Router and Firebase JavaScript SDK. See the architecture and setup docs for rationale and constraints.
+Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, Expo Router and Firebase JavaScript SDK. Exact package versions are maintained in package.json and must pass Expo's dependency compatibility check.
 
 ## Development status
 
 - [x] Product, privacy/security, architecture and milestone plans
 - [x] Milestone 0 source skeleton and placeholder navigation added
-- [ ] Milestone 0 validation and acceptance
+- [ ] Milestone 0 dependency alignment, reproducible install, validation and acceptance
 - [ ] Milestones 1–7 — not started
 
 No authentication, cycle calculations, tracking persistence, partner sharing, notifications, export/deletion, or production backend access is implemented yet. Do not describe placeholders as working product features.
