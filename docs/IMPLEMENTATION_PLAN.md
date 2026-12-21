@@ -17,7 +17,7 @@ Work in small, independently reviewable milestones. Each milestone is a separate
 ## Milestone 0 — Foundation and project skeleton
 
 **Branch:** `milestone/00-foundation`  
-**Current state:** Implementation exists; `npm ci`, Expo compatibility, formatting and lint have passed on the latest code checkpoint. Typecheck has exposed missing Jest globals, now configured in `tsconfig.json`; fresh CI is pending. Tests, web export, dependency audit review and native config validation remain. PR #1 remains a draft.
+**Current state:** All automated Milestone 0 checks pass on commit `52204b519b7dd4b3aac886ccf201620fcc1a7b23` (push run #158 and PR run #159): clean `npm ci`, Expo compatibility, config, iOS/Android prebuild, format, lint, typecheck, 13 tests with coverage thresholds, and web export. The full audit has 15 high / 19 moderate findings and zero critical; residual high findings are documented in D-016 for pre-production review. PR #1 remains a draft pending owner acceptance. No simulator/device build or manual browser interaction was performed.
 
 Deliver:
 
