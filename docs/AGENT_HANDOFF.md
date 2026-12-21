@@ -52,7 +52,7 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open and draft. Latest code/config/CI cleanup commits are recorded in `docs/PROGRESS.md`. Do not merge without owner approval.
 
-**Automated validation passed** on commit `71b929a4aba1b58a54a7c2d7c042e7597a67dce4` in push run #171 and pull-request run #172:
+**Automated validation passed** on final cleanup commit `fd6a7645519ef4d62b96e8c30065fe9f00fba245` in push run #182 and pull-request run #183:
 
 - `npm ci`
 - Full dependency audit report and critical-audit gate
@@ -63,7 +63,7 @@ Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open
 - Jest: 5 suites / 13 tests, with 96.29% statements, 100% branches, 85.71% functions and 96.15% lines. Coverage thresholds are enforced.
 - Expo web static export: 12 routes, including the five tab destinations.
 
-The prebuild run identified obsolete app config settings. `android.edgeToEdgeEnabled` was removed because edge-to-edge is mandatory on Android 16; `userInterfaceStyle` was removed because this placeholder foundation does not require locking native system appearance or adding `expo-system-ui`. GitHub Actions were upgraded to v5 to use Node 24 runtimes. These final cleanup commits have new CI runs pending; verify the latest runs in GitHub before treating the current head as green.
+The initial prebuild identified obsolete app config settings. `android.edgeToEdgeEnabled` was removed because edge-to-edge is mandatory on Android 16; `userInterfaceStyle` was removed because this placeholder foundation does not require locking native system appearance or adding `expo-system-ui`. GitHub Actions were upgraded to v5 to use Node 24 runtimes. The final prebuild has no config warnings, and the Node 20 deprecation warning is gone.
 
 Security review:
 
