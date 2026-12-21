@@ -41,7 +41,7 @@ Record meaningful product and technical decisions here. Add date, context, decis
 
 ### D-007 — Date-only cycle dates
 - **Status:** Accepted
-- **Decision:** Store period and daily-log calendar dates as ISO date-only values (`YYYY-MM-DD`); store audit timestamps separately.
+- **Decision:** Store period and daily-log calendar dates as ISO date-only values (YYYY-MM-DD); store audit timestamps separately.
 - **Reason:** Avoid UTC/local-time off-by-one errors in menstrual calendar data.
 
 ### D-008 — Predictions are estimates
@@ -56,5 +56,19 @@ Record meaningful product and technical decisions here. Add date, context, decis
 
 ### D-010 — Milestone delivery
 - **Status:** Accepted
-- **Decision:** One milestone per Codex session; main contains accepted checkpoints; use milestone branches and PRs.
+- **Decision:** One milestone per Codex session; main contains accepted, known-good checkpoints; use milestone branches and PRs.
 - **Reason:** Keeps work reviewable and limits context/session size.
+
+### D-011 — Stable Expo SDK baseline for foundation
+- **Date:** 2026-12-21
+- **Status:** Accepted for Milestone 0; revisit only through a deliberate dependency update.
+- **Decision:** Start on Expo SDK 58 / React Native 0.88 rather than the SDK 59 beta.
+- **Reason:** SDK 58 is the current stable release; SDK 59 entered beta on December 16, 2026 and is not yet the stable default. See https://expo.dev/sdk and https://expo.dev/changelog/sdk-59-beta.
+- **Consequence:** The dependency set must pass Expo's compatibility check in CI before Milestone 0 is accepted.
+
+### D-012 — Firebase JavaScript SDK for universal foundation
+- **Date:** 2026-12-21
+- **Status:** Accepted for foundation; re-evaluate only if a later feature requires native-only Firebase capabilities.
+- **Decision:** Use Firebase JS SDK for the universal app scaffold.
+- **Reason:** Expo's Firebase guide supports the JS SDK for iOS, Android and web, and requires Firebase 12.0.0 or later for current Expo SDKs. See https://docs.expo.dev/guides/using-firebase/.
+- **Consequence:** Auth and persistence behavior must be tested on each platform in the authentication milestone; native-only SDK features are not assumed available.
