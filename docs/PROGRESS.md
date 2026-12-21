@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** Milestone 0 foundation implementation; committed lockfile and CI cleanup are in place. CI run #72 passed install, Expo compatibility, formatting and lint, then exposed a TypeScript 6 config error. Removed deprecated `baseUrl`; runs #73/#74 are validating that correction.
+**Current phase:** Milestone 0 foundation implementation; committed lockfile and CI cleanup are in place. CI run #72 passed install, Expo compatibility, formatting and lint, then exposed a TypeScript 6 config error. A first attempt to remove `baseUrl` fixed the TypeScript deprecation but broke ESLint's TypeScript path-alias resolver (runs #73/#74). Restored `baseUrl` with `ignoreDeprecations: "6.0"` in commit `08b8be9`; latest CI reruns are pending.
 
 ## Accepted checkpoints
 
@@ -63,13 +63,20 @@
 - Unit tests and web export: **skipped** after typecheck failure.
 - Dependency audit during install reported 34 vulnerabilities (19 moderate, 15 high), compared with the earlier 24; needs a current audit breakdown and dependency-level review.
 
+### GitHub Actions runs #73 and #74
+
+- `npm ci`, Expo compatibility and formatting: **passed**.
+- Lint: **failed** because removing `baseUrl` made ESLint's TypeScript import resolver unable to resolve the `@/*` aliases.
+- Typecheck, tests and web export: **skipped** after lint failure.
+- Corrected by restoring `baseUrl` and setting TypeScript 6's explicit `ignoreDeprecations: "6.0"`; this keeps the existing alias resolver working while silencing the TS6 deprecation. This is a temporary compatibility measure to revisit before TypeScript 7.
+
 ### Current branch state
 
 - Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
 - CI runs #55 and #57 confirmed dependency installation and Expo compatibility, but both stopped at the formatting check. Lint, typecheck, tests and web export have not run yet.
 - A one-time formatting/lockfile CI checkpoint was attempted in run #63. Prettier completed and created a local commit, but its push was rejected because the branch advanced concurrently. The lockfile was subsequently confirmed present on the branch. The temporary auto-commit and artifact-upload steps have now been removed; workflow permissions are read-only and dependency installation uses `npm ci`.
 - The committed npm lockfile is now present; acceptance still requires a clean `npm ci` run.
-- Removed the deprecated `baseUrl` compiler option in commit `f3e3ab2abe2629370e550d08740e9c624a3569b0`; TypeScript path aliases remain configured relative to the tsconfig file. Runs #73 (push) and #74 (pull request) were queued to validate this fix; outcomes are pending at the time of this update.
+- Commit `f3e3ab2` removed `baseUrl` but exposed an ESLint resolver limitation; commit `08b8be98c65035594079ad19945aad88af7d406a` restores it with `ignoreDeprecations: "6.0"`. CI runs #80/#81 are validating the current config.
 - No local npm commands or simulator/device tests have been run in this environment.
 
 ## Security status
@@ -81,7 +88,7 @@
 
 ## Next action
 
-1. Confirm runs #73/#74 complete and verify TypeScript path alias resolution.
+1. Confirm CI runs #80/#81 and verify typecheck passes with alias resolution intact.
 2. Run unit tests and web export; fix failures and rerun the full CI suite.
 3. Obtain a current npm audit report; fix safe, non-breaking vulnerabilities and document residual risks.
 4. Review Expo iOS/Android config and run config/prebuild validation without claiming device tests.
