@@ -17,7 +17,7 @@ Work in small, independently reviewable milestones. Each milestone is a separate
 ## Milestone 0 — Foundation and project skeleton
 
 **Branch:** `milestone/00-foundation`  
-**Current state:** Implementation exists; dependency alignment and full validation are still in progress. PR #1 remains a draft.
+**Current state:** Implementation exists; Expo compatibility, formatting and lint pass in CI. TypeScript 6 config fix is committed and reruns are pending; tests, web export, dependency audit review and native config validation remain. PR #1 remains a draft.
 
 Deliver:
 
