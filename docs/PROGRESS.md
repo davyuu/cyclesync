@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** Milestone 0 foundation implementation; committed lockfile and CI cleanup are in place. CI run #72 passed install, Expo compatibility, formatting and lint, then exposed a TypeScript 6 config error. A first attempt to remove `baseUrl` broke ESLint path alias resolution (runs #73/#74). Restored `baseUrl` with `ignoreDeprecations: "6.0"`; lint then passed in run #84. Typecheck exposed missing Jest globals in the TS project; added `types: ["jest"]` in commit `c3ec2d3`, with fresh CI pending.
+**Current phase:** Milestone 0 foundation implementation; baseline format/lint/typecheck/tests/web export have passed in CI. Added a component render test. Firebase JS SDK is upgraded to 13.5.1 to remediate the high gRPC advisory; native prebuild and the updated audit gate are being validated.
 
 ## Accepted checkpoints
 
@@ -75,7 +75,24 @@
 - `npm ci`, Expo compatibility, formatting and lint: **passed**.
 - Typecheck: **failed** because Jest globals (`describe`, `it`, `expect`) were not included in the TypeScript project types.
 - Unit tests and web export: **skipped** after typecheck failure.
-- Added `types: ["jest"]` to `tsconfig.json` in commit `c3ec2d374da63ce92cfb2539d13f58909c4aeb42`; latest CI rerun is pending.
+- Added `types: ["jest"]` to `tsconfig.json` in commit `c3ec2d374da63ce92cfb2539d13f58909c4aeb42`.
+
+### GitHub Actions runs #91 and #93
+
+- `npm ci`, Expo compatibility, formatting, lint, typecheck, unit tests and web export: **passed** on the code checkpoint before the later component test and audit/prebuild gates.
+- Run #91 is a push run; run #93 is the pull-request run. These establish a complete green baseline for the TypeScript/Jest fixes.
+
+### Component coverage and security audit
+
+- Added `src/components/PlaceholderScreen.test.tsx` to verify that placeholder destinations render their title, description and scope note. Its CI validation is pending.
+- The first detailed npm audit after SDK alignment reported 38 findings (19 moderate, 19 high). After `npm audit fix` and the Firebase SDK update, the report reduced to 34 (19 moderate, 15 high).
+- The Firebase 12.19.0 dependency tree pinned vulnerable `@grpc/grpc-js@1.9.16`. Upgraded to Firebase 13.5.1; its lockfile now resolves Firestore 4.21.0 and gRPC JS 1.14.7.
+- The production-only audit now reports a moderate `glob` finding in the Jest toolchain; no high/critical production-only finding remains. CI audit threshold is being changed to fail only high/critical for the production dependency audit.
+- Remaining full-tree high findings are transitive Expo SDK 58 config/prebuild dependencies (including xcode/plist) and jsdom test tooling. `npm audit fix --force` proposes downgrading Expo to 52.0.49, which is not acceptable for the SDK 58 baseline. This is documented as a foundation-only residual risk and must be revisited before production release.
+- Expo config validation and iOS/Android prebuild are now explicit CI steps; their results are pending.
+
+### Current branch state
+
 
 ### Current branch state
 
@@ -83,7 +100,10 @@
 - CI runs #55 and #57 confirmed dependency installation and Expo compatibility, but both stopped at the formatting check. Lint, typecheck, tests and web export have not run yet.
 - A one-time formatting/lockfile CI checkpoint was attempted in run #63. Prettier completed and created a local commit, but its push was rejected because the branch advanced concurrently. The lockfile was subsequently confirmed present on the branch. The temporary auto-commit and artifact-upload steps have now been removed; workflow permissions are read-only and dependency installation uses `npm ci`.
 - The committed npm lockfile is now present; acceptance still requires a clean `npm ci` run.
-- Commit `f3e3ab2` removed `baseUrl` but exposed an ESLint resolver limitation; commit `08b8be9` restores it with `ignoreDeprecations: "6.0"`. Run #84 confirms lint passes with this configuration. Commit `c3ec2d3` adds Jest globals to the TypeScript types; validate with the newest CI run.
+- Commit `08b8be9` retains `baseUrl` with `ignoreDeprecations: "6.0"`; commit `c3ec2d3` adds Jest globals. Runs #91/#93 confirmed the full quality suite passed.
+- Commit `6a7ec80` adds placeholder-screen component coverage.
+- Commit `ef50b8c` upgrades Firebase; the lockfile refresh commit `4794489` resolves Firebase 13.5.1 / Firestore 4.21.0 / gRPC JS 1.14.7.
+- The temporary lockfile-refresh step was removed; CI again uses read-only permissions and `npm ci`.
 - No local npm commands or simulator/device tests have been run in this environment.
 
 ## Security status
@@ -95,10 +115,10 @@
 
 ## Next action
 
-1. Confirm TypeScript passes with Jest globals and ESLint aliases intact.
-2. Run unit tests and web export; fix failures and rerun the full CI suite.
-3. Obtain a current npm audit report; fix safe, non-breaking vulnerabilities and document residual risks.
-4. Review Expo iOS/Android config and run config/prebuild validation without claiming device tests.
-5. Update this file with exact evidence before requesting Milestone 0 acceptance.
+1. Verify the current audit threshold and Expo app config/native prebuild steps pass on the latest lockfile.
+2. Verify the new component test and full quality suite pass with Firebase 13.5.1.
+3. Review remaining Expo/Jest audit advisories and document the accepted pre-production remediation plan.
+4. Review generated native config; distinguish prebuild validation from actual simulator/device builds.
+5. Update this file with final run IDs and exact evidence before requesting Milestone 0 acceptance.
 
 Do not start Milestone 1 until every Milestone 0 acceptance criterion has evidence.
