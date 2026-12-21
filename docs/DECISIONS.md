@@ -92,3 +92,10 @@ Record meaningful product and technical decisions here. Add date, context, decis
 - **Decision:** Use the exact compatible dependency versions reported by `npx expo install --check` for the selected Expo SDK, and require the check to pass in CI.
 - **Reason:** The first foundation CI run successfully installed packages but failed compatibility validation. The report identified newer expected versions for Expo, React Native, safe-area-context, screens, eslint-config-expo and TypeScript.
 - **Consequence:** Dependency updates must be verified against the selected SDK; do not suppress or bypass the compatibility check. A committed lockfile and `npm ci` are required before Milestone 0 acceptance.
+### D-014 — Keep TS path aliases compatible with Expo and ESLint
+
+- **Date:** 2026-12-21
+- **Status:** Accepted for the current TypeScript 6 baseline; revisit before TypeScript 7.
+- **Decision:** Retain `baseUrl: "."` for the current ESLint TypeScript import resolver and set `ignoreDeprecations: "6.0"` while using TypeScript 6.
+- **Reason:** Removing `baseUrl` silenced the TypeScript deprecation but caused ESLint's import resolver to reject all `@/*` aliases. The compatibility opt-out preserves the working alias resolution without hiding unrelated diagnostics.
+- **Consequence:** Before upgrading to TypeScript 7, migrate ESLint alias resolution to a resolver that supports paths without `baseUrl`, remove the deprecated option, and rerun typecheck/lint.
