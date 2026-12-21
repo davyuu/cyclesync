@@ -28,7 +28,8 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 
 - [x] Product, privacy/security, architecture and milestone plans
 - [x] Milestone 0 source skeleton and placeholder navigation added
-- [ ] Milestone 0 dependency alignment, reproducible install, validation and acceptance
+- [x] Milestone 0 dependency alignment and reproducible `npm ci` install
+- [ ] Milestone 0 full validation, dependency audit review and acceptance
 - [ ] Milestones 1–7 — not started
 
 No authentication, cycle calculations, tracking persistence, partner sharing, notifications, export/deletion, or production backend access is implemented yet. Do not describe placeholders as working product features.
