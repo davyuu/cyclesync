@@ -39,15 +39,22 @@
 
 ### GitHub Actions run #47
 - Dependency installation: **passed** using `npm install` (1402 packages installed).
-- Expo compatibility check: **failed** because Expo SDK 58 expected newer versions of Expo, React Native, safe-area-context, screens, eslint-config-expo and TypeScript.
-- Formatting, lint, typecheck, Jest and web export: **skipped** because the compatibility step failed.
-- npm audit reported 24 vulnerabilities (20 moderate, 4 high) during dependency installation; this requires review after the dependency alignment run.
+- Expo compatibility check: **failed** because Expo SDK 58 expected newer dependency versions.
+- Remaining checks: **skipped** after the compatibility failure.
+
+### GitHub Actions runs #55 and #57
+- Dependency installation: **passed**.
+- Expo compatibility check: **passed**; run #57 reported "Dependencies are up to date".
+- Formatting check: **failed**. Prettier identified 11 files needing formatting: six docs, three shared components, and the theme token file.
+- Lint, typecheck, unit tests and web export: **skipped** because formatting failed.
+- Run #57 successfully uploaded a generated `package-lock.json` as artifact `cyclesync-package-lock` (artifact ID `17477953428`). A one-time CI checkpoint step has now been added to format the repository and commit the generated lockfile. It must be removed after the commit is created.
+- npm audit reported 24 vulnerabilities (20 moderate, 4 high) during dependency installation; this still needs review.
 
 ### Current branch state
 - Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
-- CI run #55 for the dependency-alignment commit is in progress at dependency installation; later checks have not started.
-- CI run #57 for the current PR head is also in progress at dependency installation. It includes an artifact upload step for the generated lockfile.
-- A committed npm lockfile is still missing. Reproducible clean installation via `npm ci` remains an acceptance requirement.
+- CI runs #55 and #57 confirmed dependency installation and Expo compatibility, but both stopped at the formatting check. Lint, typecheck, tests and web export have not run yet.
+- The current branch includes a one-time CI step to format all files and commit the generated npm lockfile. After that checkpoint is pushed, remove the auto-commit step, restore read-only workflow permissions, and change dependency installation to `npm ci`.
+- A committed npm lockfile is still required for acceptance.
 - No local npm commands or simulator/device tests have been run in this environment.
 
 ## Security status
