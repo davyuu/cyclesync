@@ -2,8 +2,8 @@ import { render } from '@testing-library/react-native';
 import { PlaceholderScreen } from './PlaceholderScreen';
 
 describe('PlaceholderScreen', () => {
-  it('renders the destination title, description, and scope note', () => {
-    const { getByText } = render(
+  it('renders the destination title, description, and scope note', async () => {
+    const { getByText } = await render(
       <PlaceholderScreen
         eyebrow="YOUR HISTORY"
         title="Calendar"
