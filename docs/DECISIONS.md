@@ -72,3 +72,11 @@ Record meaningful product and technical decisions here. Add date, context, decis
 - **Decision:** Use Firebase JS SDK for the universal app scaffold.
 - **Reason:** Expo's Firebase guide supports the JS SDK for iOS, Android and web, and requires Firebase 12.0.0 or later for current Expo SDKs. See https://docs.expo.dev/guides/using-firebase/.
 - **Consequence:** Auth and persistence behavior must be tested on each platform in the authentication milestone; native-only SDK features are not assumed available.
+
+
+### D-013 — Expo SDK dependency compatibility is CI-gated
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** Use the exact compatible dependency versions reported by `npx expo install --check` for the selected Expo SDK, and require the check to pass in CI.
+- **Reason:** The first foundation CI run successfully installed packages but failed compatibility validation. The report identified newer expected versions for Expo, React Native, safe-area-context, screens, eslint-config-expo and TypeScript.
+- **Consequence:** Dependency updates must be verified against the selected SDK; do not suppress or bypass the compatibility check. A committed lockfile and `npm ci` are required before Milestone 0 acceptance.
