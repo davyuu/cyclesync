@@ -100,3 +100,19 @@ Record meaningful product and technical decisions here. Add date, context, decis
 - **Decision:** Retain `baseUrl: "."` for the current ESLint TypeScript import resolver and set `ignoreDeprecations: "6.0"` while using TypeScript 6.
 - **Reason:** Removing `baseUrl` silenced the TypeScript deprecation but caused ESLint's import resolver to reject all `@/*` aliases. The compatibility opt-out preserves the working alias resolution without hiding unrelated diagnostics.
 - **Consequence:** Before upgrading to TypeScript 7, migrate ESLint alias resolution to a resolver that supports paths without `baseUrl`, remove the deprecated option, and rerun typecheck/lint.
+
+### D-015 — Upgrade Firebase JS SDK to remediate gRPC advisory
+
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Decision:** Use Firebase JS SDK `^13.5.1` rather than `^12.0.0`.
+- **Reason:** The locked Firebase 12.19.0 tree pinned `@grpc/grpc-js@1.9.16`, which npm audit flagged high. Firebase 13.5.1 updates Firestore's gRPC dependency to 1.14.7. Expo's current Firebase guide supports Firebase JS SDK 12.0.0 and above, so 13.5.1 remains within the documented SDK compatibility floor.
+- **Consequence:** Revalidate Expo compatibility, typecheck, tests, web export and native prebuild after the major SDK update. Review Firebase release notes before later upgrades.
+
+### D-016 — Treat unresolved Expo build-tool advisories as an explicit foundation risk
+
+- **Date:** 2026-12-21
+- **Status:** Accepted for Milestone 0 only; re-review before production release.
+- **Decision:** Do not force-downgrade Expo SDK 58 to Expo 52 merely to clear npm audit. Keep a non-blocking full dependency audit report and fail CI on high/critical findings in the production dependency audit.
+- **Reason:** The remaining high findings are transitive Expo config/prebuild tooling dependencies (including xcode/plist/config packages); npm audit's suggested automatic fix downgrades the direct Expo package to 52.0.49, which is incompatible with the selected SDK 58 foundation. The production-only audit after Firebase 13.5.1 reports a moderate glob finding associated with the Jest test toolchain, not a high/critical runtime advisory.
+- **Consequence:** Record the full audit totals and affected dependency paths in PROGRESS.md. Reassess on the next supported Expo SDK patch/upgrade and before any production deployment; do not suppress high/critical runtime findings.
