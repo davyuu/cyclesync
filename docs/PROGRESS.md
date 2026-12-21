@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** Milestone 0 foundation implementation; baseline format/lint/typecheck/tests/web export have passed in CI. Added a component render test. Firebase JS SDK is upgraded to 13.5.1 to remediate the high gRPC advisory; native prebuild and the updated audit gate are being validated.
+**Current phase:** Milestone 0 foundation validation. The core quality suite passed before the Firebase security upgrade; Firebase 13.5.1, a component test, dependency audit reporting, Expo config validation and native prebuild are now in place. The latest run passed through native prebuild and failed only because Prettier included generated native files and this document needed formatting. A rerun is pending.
 
 ## Accepted checkpoints
 
@@ -9,117 +9,99 @@
 
 - [x] Product specification, privacy/security, architecture, milestones, handoff and decision log.
 - [x] Planning documents committed to GitHub.
-- **Planning checkpoint commit:** `c4950f3a52abcadc61de2c03b1d764eab65200d`
+- **Planning checkpoint commit:** `c4950f3a52abcadc61de2c03b1bd764eab65200d`
 
 ## Implementation milestones
 
-| Milestone                               | Status                                         | Branch                       | Evidence                                                                                                    |
-| --------------------------------------- | ---------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 0 — Foundation                          | In progress; typecheck rerun required          | milestone/00-foundation      | Draft PR #1; CI #72 passed through lint, failed on deprecated TypeScript `baseUrl`; fix in commit `f3e3ab2` |
-| 1 — Authentication                      | Not started; blocked on Milestone 0 acceptance | milestone/01-authentication  | —                                                                                                           |
-| 2 — Onboarding                          | Not started                                    | milestone/02-onboarding      | —                                                                                                           |
-| 3 — Cycle engine                        | Not started                                    | milestone/03-cycle-engine    | —                                                                                                           |
-| 4 — Calendar and tracking               | Not started                                    | milestone/04-calendar        | —                                                                                                           |
-| 5 — Partner sharing                     | Not started                                    | milestone/05-partner-sharing | —                                                                                                           |
-| 6 — Notifications and privacy lifecycle | Not started                                    | milestone/06-notifications   | —                                                                                                           |
-| 7 — Final QA and deployment readiness   | Not started                                    | milestone/07-final-qa        | —                                                                                                           |
+| Milestone | Status | Branch | Evidence |
+| --- | --- | --- | --- |
+| 0 — Foundation | In progress; final CI rerun required | `milestone/00-foundation` | Draft PR #1; basic suite passed in runs #91/#93; Firebase 13.5.1 and native prebuild checks are being validated |
+| 1 — Authentication | Not started; blocked on Milestone 0 acceptance | `milestone/01-authentication` | — |
+| 2 — Onboarding | Not started | `milestone/02-onboarding` | — |
+| 3 — Cycle engine | Not started | `milestone/03-cycle-engine` | — |
+| 4 — Calendar and tracking | Not started | `milestone/04-calendar` | — |
+| 5 — Partner sharing | Not started | `milestone/05-partner-sharing` | — |
+| 6 — Notifications and privacy lifecycle | Not started | `milestone/06-notifications` | — |
+| 7 — Final QA and deployment readiness | Not started | `milestone/07-final-qa` | — |
 
-## Milestone 0 work added
+## Milestone 0 implementation
 
 - Expo Router app entry and five tab destinations with responsive-width placeholder screens and dashboard.
 - Shared theme tokens and reusable page/card/placeholder components.
 - Firebase client initialization scaffold and fail-closed environment validation; no authentication or data access.
 - Explicit development-only mock mode, which bypasses Firebase configuration only when selected.
 - Deny-all Firestore rules and local Auth/Firestore emulator configuration.
-- Jest tests for runtime configuration and theme tokens.
+- Jest tests for runtime configuration, theme tokens and placeholder-screen rendering.
 - ESLint, Prettier, TypeScript, web export scripts and GitHub Actions quality workflow.
-- Setup documentation and environment template.
-- Updated Expo SDK 58 dependency versions based on the exact compatibility report from CI run #47.
+- Setup documentation, environment template and committed npm lockfile.
+- Expo SDK 58 dependency versions aligned with `npx expo install --check`.
+- Firebase JS SDK upgraded to 13.5.1 to remove the vulnerable gRPC JS 1.9.16 dependency; lockfile now resolves Firestore 4.21.0 and gRPC JS 1.14.7.
 
 ## Validation evidence
 
-### GitHub Actions run #47
+### Early dependency and formatting checks
 
-- Dependency installation: **passed** using `npm install` (1402 packages installed).
-- Expo compatibility check: **failed** because Expo SDK 58 expected newer dependency versions.
-- Remaining checks: **skipped** after the compatibility failure.
+- Run #47 installed dependencies but failed Expo compatibility because package versions did not match SDK 58.
+- Runs #55/#57 passed dependency installation and Expo compatibility but failed formatting.
+- A generated npm lockfile was committed; CI was changed to use `npm ci`.
 
-### GitHub Actions runs #55 and #57
+### TypeScript and lint fixes
 
-- Dependency installation: **passed**.
-- Expo compatibility check: **passed**; run #57 reported "Dependencies are up to date".
-- Formatting check: **failed**. Prettier identified 11 files needing formatting: six docs, three shared components, and the theme token file.
-- Lint, typecheck, unit tests and web export: **skipped** because formatting failed.
-- Run #57 successfully uploaded a generated `package-lock.json` as artifact `cyclesync-package-lock` (artifact ID `17477953428`). The committed branch now contains `package-lock.json` (771,755 bytes), and CI has been changed to use `npm ci`.
-- npm audit reported 24 vulnerabilities (20 moderate, 4 high) during dependency installation; this still needs review.
+- Run #72 passed `npm ci`, Expo compatibility, formatting and lint; typecheck exposed TypeScript 6's `baseUrl` deprecation.
+- Removing `baseUrl` broke ESLint's TypeScript path-alias resolver in runs #73/#74. Restored `baseUrl` with `ignoreDeprecations: "6.0"` in commit `08b8be9`.
+- Run #84 passed through lint but exposed missing Jest globals in the TypeScript project. Added `types: ["jest"]` in commit `c3ec2d3`.
 
-### GitHub Actions run #72
+### Green baseline — runs #91 and #93
 
-- `npm ci`: **passed** (reproducible install from committed lockfile).
+Both the push and pull-request runs passed:
+
+- `npm ci`
+- `npx expo install --check`
+- `npm run format:check`
+- `npm run lint`
+- `npm run typecheck`
+- `npm test -- --coverage`
+- `npm run export:web`
+
+These runs validated the TypeScript/Jest configuration before the later component test, Firebase 13.5.1 upgrade and native prebuild/audit additions.
+
+### Dependency audit and security review
+
+- The initial detailed audit reported 38 findings (19 moderate, 19 high).
+- After `npm audit fix` and the Firebase upgrade, the full audit reported 34 findings (19 moderate, 15 high).
+- Firebase 12.19.0 pinned vulnerable `@grpc/grpc-js@1.9.16`. Firebase 13.5.1 resolves this to `@grpc/grpc-js@1.14.7`.
+- Remaining high findings are in the Expo SDK 58 config/prebuild dependency tree (including xcode/plist) and jsdom test tooling. npm's suggested forced fix downgrades Expo to 52.0.49, so it is not an acceptable automatic remediation for this SDK 58 foundation.
+- The `npm audit --omit=dev` report still includes transitive toolchain findings; it is not treated as a reliable runtime-only classification. CI emits the full audit report and blocks critical findings. High findings remain a documented pre-production security review item.
+- See D-015 and D-016 in `docs/DECISIONS.md` for the Firebase upgrade and residual-risk policy.
+
+### Expo config and native prebuild — latest observed run #124
+
+- `npm ci`: **passed**.
+- Full dependency audit report: **passed** (report-only).
+- Critical vulnerability gate: **passed**.
 - Expo dependency compatibility: **passed**.
-- Formatting: **passed**.
-- Lint: **passed**.
-- Typecheck: **failed** because TypeScript 6 deprecates `baseUrl` and treats it as an error ahead of TypeScript 7.
-- Unit tests and web export: **skipped** after typecheck failure.
-- Dependency audit during install reported 34 vulnerabilities (19 moderate, 15 high), compared with the earlier 24; needs a current audit breakdown and dependency-level review.
+- `npx expo config --type public`: **passed**.
+- `npx expo prebuild --no-install --platform all --clean`: **passed**.
+- Formatting: **failed** because Prettier included generated `ios/` app-icon JSON files and this progress document was not formatted.
+- Lint, typecheck, tests and web export: **skipped** after formatting failure.
+- Added `ios/` and `android/` to `.gitignore` and `.prettierignore` because these directories are generated by Expo prebuild in the managed workflow. The latest rerun must confirm formatting and the remaining checks.
 
-### GitHub Actions runs #73 and #74
+## Current branch state
 
-- `npm ci`, Expo compatibility and formatting: **passed**.
-- Lint: **failed** because removing `baseUrl` made ESLint's TypeScript import resolver unable to resolve the `@/*` aliases.
-- Typecheck, tests and web export: **skipped** after lint failure.
-- Corrected by restoring `baseUrl` and setting TypeScript 6's explicit `ignoreDeprecations: "6.0"`; this keeps the existing alias resolver working while silencing the TS6 deprecation. This is a temporary compatibility measure to revisit before TypeScript 7.
+- Branch: `milestone/00-foundation`.
+- PR #1 remains a draft; do not merge until all Milestone 0 acceptance criteria have evidence.
+- Firebase package update: commit `ef50b8c`; lockfile refresh: commit `4794489`.
+- Temporary CI lockfile-refresh and formatting steps have been removed. Workflow permissions are read-only and CI uses `npm ci`.
+- Generated native projects are ignored; prebuild validation does not mean an iOS/Android native build or simulator/device test was run.
+- Firestore rules remain deny-all; no authentication, cycle data persistence or partner sharing is implemented.
+- No production Firebase project, secrets, deployment or paid resources were added.
 
-### GitHub Actions run #84
+## Next actions
 
-- `npm ci`, Expo compatibility, formatting and lint: **passed**.
-- Typecheck: **failed** because Jest globals (`describe`, `it`, `expect`) were not included in the TypeScript project types.
-- Unit tests and web export: **skipped** after typecheck failure.
-- Added `types: ["jest"]` to `tsconfig.json` in commit `c3ec2d374da63ce92cfb2539d13f58909c4aeb42`.
-
-### GitHub Actions runs #91 and #93
-
-- `npm ci`, Expo compatibility, formatting, lint, typecheck, unit tests and web export: **passed** on the code checkpoint before the later component test and audit/prebuild gates.
-- Run #91 is a push run; run #93 is the pull-request run. These establish a complete green baseline for the TypeScript/Jest fixes.
-
-### Component coverage and security audit
-
-- Added `src/components/PlaceholderScreen.test.tsx` to verify that placeholder destinations render their title, description and scope note. Its CI validation is pending.
-- The first detailed npm audit after SDK alignment reported 38 findings (19 moderate, 19 high). After `npm audit fix` and the Firebase SDK update, the report reduced to 34 (19 moderate, 15 high).
-- The Firebase 12.19.0 dependency tree pinned vulnerable `@grpc/grpc-js@1.9.16`. Upgraded to Firebase 13.5.1; its lockfile now resolves Firestore 4.21.0 and gRPC JS 1.14.7.
-- After Firebase 13.5.1, the full audit reports 34 findings (19 moderate, 15 high). The `npm audit --omit=dev` run still reports toolchain transitive findings (including Jest `glob` and high items), so it is not reliable enough to label these as runtime-only. CI now reports the full audit and blocks only critical findings; high findings remain explicitly documented for focused review before production release.
-- Remaining full-tree high findings are transitive Expo SDK 58 config/prebuild dependencies (including xcode/plist) and jsdom test tooling. `npm audit fix --force` proposes downgrading Expo to 52.0.49, which is not acceptable for the SDK 58 baseline. This is documented as a foundation-only residual risk and must be revisited before production release.
-- Expo config validation and iOS/Android prebuild are now explicit CI steps; their results are pending.
-
-### Current branch state
-
-
-### Current branch state
-
-- Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
-- CI runs #55 and #57 confirmed dependency installation and Expo compatibility, but both stopped at the formatting check. Lint, typecheck, tests and web export have not run yet.
-- A one-time formatting/lockfile CI checkpoint was attempted in run #63. Prettier completed and created a local commit, but its push was rejected because the branch advanced concurrently. The lockfile was subsequently confirmed present on the branch. The temporary auto-commit and artifact-upload steps have now been removed; workflow permissions are read-only and dependency installation uses `npm ci`.
-- The committed npm lockfile is now present; acceptance still requires a clean `npm ci` run.
-- Commit `08b8be9` retains `baseUrl` with `ignoreDeprecations: "6.0"`; commit `c3ec2d3` adds Jest globals. Runs #91/#93 confirmed the full quality suite passed.
-- Commit `6a7ec80` adds placeholder-screen component coverage.
-- Commit `ef50b8c` upgrades Firebase; the lockfile refresh commit `4794489` resolves Firebase 13.5.1 / Firestore 4.21.0 / gRPC JS 1.14.7.
-- The temporary lockfile-refresh step was removed; CI again uses read-only permissions and `npm ci`.
-- CI now runs an Expo public-config check and a clean iOS/Android prebuild, followed by the regular quality suite. These checks are pending on the latest commit.
-- No local npm commands or simulator/device tests have been run in this environment.
-
-## Security status
-
-- Firestore rules deny all reads and writes at this foundation stage.
-- Mock mode is rejected unless explicitly enabled in development; when enabled, Firebase is not initialized.
-- No auth flow, user data model, analytics, secrets, production Firebase project or deployed resources were added.
-- Firebase initialization does not create an authentication session.
-
-## Next action
-
-1. Verify the critical-audit gate, Expo app config and iOS/Android prebuild pass on the latest lockfile.
-2. Verify the component test and full quality suite pass with Firebase 13.5.1.
-3. Keep the 15 high / 19 moderate findings visible and document focused pre-production remediation; do not call the tree vulnerability-free.
-4. Review generated native config; distinguish prebuild validation from actual simulator/device builds.
+1. Confirm the latest CI rerun passes formatting, lint, typecheck, unit tests and web export with Firebase 13.5.1.
+2. Verify the critical-audit gate, Expo config and native prebuild remain green on the latest commit.
+3. Keep the 15 high / 19 moderate full-tree audit findings visible and document focused pre-production remediation; do not call the dependency tree vulnerability-free.
+4. Review generated native configuration. Do not claim actual simulator/device build or runtime testing.
 5. Update this file with final run IDs and exact evidence before requesting Milestone 0 acceptance.
 
 Do not start Milestone 1 until every Milestone 0 acceptance criterion has evidence.
