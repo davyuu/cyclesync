@@ -6,22 +6,23 @@
 ## Accepted checkpoints
 
 ### Planning checkpoint
+
 - [x] Product specification, privacy/security, architecture, milestones, handoff and decision log.
 - [x] Planning documents committed to GitHub.
 - **Planning checkpoint commit:** `c4950f3a52abcadc61de2c03b1d764eab65200d`
 
 ## Implementation milestones
 
-| Milestone | Status | Branch | Evidence |
-|---|---|---|---|
-| 0 — Foundation | In progress; CI rerun required | milestone/00-foundation | Draft PR #1; prior CI run #47 failed at Expo dependency compatibility check |
-| 1 — Authentication | Not started; blocked on Milestone 0 acceptance | milestone/01-authentication | — |
-| 2 — Onboarding | Not started | milestone/02-onboarding | — |
-| 3 — Cycle engine | Not started | milestone/03-cycle-engine | — |
-| 4 — Calendar and tracking | Not started | milestone/04-calendar | — |
-| 5 — Partner sharing | Not started | milestone/05-partner-sharing | — |
-| 6 — Notifications and privacy lifecycle | Not started | milestone/06-notifications | — |
-| 7 — Final QA and deployment readiness | Not started | milestone/07-final-qa | — |
+| Milestone                               | Status                                         | Branch                       | Evidence                                                                    |
+| --------------------------------------- | ---------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| 0 — Foundation                          | In progress; CI rerun required                 | milestone/00-foundation      | Draft PR #1; prior CI run #47 failed at Expo dependency compatibility check |
+| 1 — Authentication                      | Not started; blocked on Milestone 0 acceptance | milestone/01-authentication  | —                                                                           |
+| 2 — Onboarding                          | Not started                                    | milestone/02-onboarding      | —                                                                           |
+| 3 — Cycle engine                        | Not started                                    | milestone/03-cycle-engine    | —                                                                           |
+| 4 — Calendar and tracking               | Not started                                    | milestone/04-calendar        | —                                                                           |
+| 5 — Partner sharing                     | Not started                                    | milestone/05-partner-sharing | —                                                                           |
+| 6 — Notifications and privacy lifecycle | Not started                                    | milestone/06-notifications   | —                                                                           |
+| 7 — Final QA and deployment readiness   | Not started                                    | milestone/07-final-qa        | —                                                                           |
 
 ## Milestone 0 work added
 
@@ -38,11 +39,13 @@
 ## Validation evidence
 
 ### GitHub Actions run #47
+
 - Dependency installation: **passed** using `npm install` (1402 packages installed).
 - Expo compatibility check: **failed** because Expo SDK 58 expected newer dependency versions.
 - Remaining checks: **skipped** after the compatibility failure.
 
 ### GitHub Actions runs #55 and #57
+
 - Dependency installation: **passed**.
 - Expo compatibility check: **passed**; run #57 reported "Dependencies are up to date".
 - Formatting check: **failed**. Prettier identified 11 files needing formatting: six docs, three shared components, and the theme token file.
@@ -51,6 +54,7 @@
 - npm audit reported 24 vulnerabilities (20 moderate, 4 high) during dependency installation; this still needs review.
 
 ### Current branch state
+
 - Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
 - CI runs #55 and #57 confirmed dependency installation and Expo compatibility, but both stopped at the formatting check. Lint, typecheck, tests and web export have not run yet.
 - The current branch includes a one-time CI step to format all files and commit the generated npm lockfile. After that checkpoint is pushed, remove the auto-commit step, restore read-only workflow permissions, and change dependency installation to `npm ci`.

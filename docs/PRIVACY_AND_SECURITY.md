@@ -11,20 +11,21 @@ CycleSync stores intimate cycle and wellbeing information. Assume users may shar
 
 ## 2. Data classification
 
-| Data | Classification | Owner access | Partner access |
-|---|---|---|---|
-| Account identity (email, auth UID) | Account | Own account | Only minimum identity needed to identify a shared profile |
-| Cycle settings/history | Sensitive | Full | Only as allowed by projection and permission |
-| Period dates | Sensitive | Full | CALENDAR and DETAILED |
-| Predictions/phase | Sensitive | Full | BASIC gets coarse phase/status; CALENDAR and DETAILED get calendar estimates |
-| Mood/symptoms/energy | Sensitive | Full | DETAILED only, and only fields explicitly marked shareable |
-| Sleep/exercise | Sensitive | Full | Not shared in MVP unless separately approved and specified |
-| Private notes | Highly sensitive | Owner only | Never |
-| Sexual activity | Highly sensitive | Owner only | Never in MVP |
-| Invitation token | Security secret | Never exposed after creation | Never persisted raw |
-| Notification content | Sensitive metadata | Neutral by default | Neutral by default |
+| Data                               | Classification     | Owner access                 | Partner access                                                               |
+| ---------------------------------- | ------------------ | ---------------------------- | ---------------------------------------------------------------------------- |
+| Account identity (email, auth UID) | Account            | Own account                  | Only minimum identity needed to identify a shared profile                    |
+| Cycle settings/history             | Sensitive          | Full                         | Only as allowed by projection and permission                                 |
+| Period dates                       | Sensitive          | Full                         | CALENDAR and DETAILED                                                        |
+| Predictions/phase                  | Sensitive          | Full                         | BASIC gets coarse phase/status; CALENDAR and DETAILED get calendar estimates |
+| Mood/symptoms/energy               | Sensitive          | Full                         | DETAILED only, and only fields explicitly marked shareable                   |
+| Sleep/exercise                     | Sensitive          | Full                         | Not shared in MVP unless separately approved and specified                   |
+| Private notes                      | Highly sensitive   | Owner only                   | Never                                                                        |
+| Sexual activity                    | Highly sensitive   | Owner only                   | Never in MVP                                                                 |
+| Invitation token                   | Security secret    | Never exposed after creation | Never persisted raw                                                          |
+| Notification content               | Sensitive metadata | Neutral by default           | Neutral by default                                                           |
 
 ## 3. Authentication and authorization
+
 - Firebase Authentication is the identity provider.
 - Every server operation validates authenticated UID.
 - Profile ownership is checked server-side.
@@ -36,7 +37,9 @@ CycleSync stores intimate cycle and wellbeing information. Assume users may shar
 - Do not expose service-account credentials or privileged SDKs in clients.
 
 ## 4. Data separation and projection model
+
 Firestore cannot safely redact arbitrary fields from a document based on the reader. Therefore:
+
 - Keep owner source data in owner-only collections/documents.
 - Create a separate server-generated shared projection containing only fields allowed by the current share permission.
 - Partners never query source collections, even if the UI would filter fields.
@@ -47,6 +50,7 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Define deletion and retention behavior for projections, invitations, audit metadata, and backups.
 
 ## 5. Invitation security
+
 - Generate tokens using a cryptographically secure random source with sufficient entropy (e.g. at least 32 random bytes).
 - Store only a cryptographic hash of the token.
 - Expiration: 7 days from creation.
@@ -59,6 +63,7 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Do not expose the token hash in client-readable documents.
 
 ## 6. Revocation and permission changes
+
 - Revocation must be effective for future reads immediately after the server-side state change.
 - Downgrading DETAILED to CALENDAR/BASIC must remove data from the corresponding projection, not merely change a UI flag.
 - Pending invitations can be revoked and invalidated.
@@ -66,6 +71,7 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Document realistic behavior for data already viewed, screenshotted, exported, or cached by a partner. Revocation cannot erase a person's memory or screenshots; minimize local persistence and clear app-managed caches.
 
 ## 7. Logging, analytics, and notifications
+
 - No ads, third-party behavioural analytics, or sale of personal data.
 - Do not log period dates, symptoms, notes, sexual activity, invite tokens, or sensitive payloads.
 - Use generic error messages and structured operational logs with opaque IDs where possible.
@@ -74,6 +80,7 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Keep push tokens separate from health records and protect them as account data.
 
 ## 8. Account deletion and data lifecycle
+
 - Provide an authenticated deletion workflow with reauthentication where required.
 - Delete or de-identify the user's own account, profile, periods, logs, projections, invitations, and related records according to a documented retention policy.
 - Remove the deleted account's partner memberships and access.
@@ -83,7 +90,9 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Document backup retention and any data that cannot be immediately purged from backups.
 
 ## 9. Security verification (mandatory)
+
 Use Firebase Emulator Suite tests to verify:
+
 - Unauthenticated access is denied.
 - Owner can read/write only their own source records.
 - Partner cannot read owner source collections directly.
