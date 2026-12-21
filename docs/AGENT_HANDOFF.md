@@ -50,18 +50,17 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 ## Current checkpoint
 
-Milestone 0 is being implemented on branch `milestone/00-foundation`; PR #1 is a draft and must not be merged without owner approval. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests, CI workflow, and a committed npm lockfile.
+Milestone 0 is being implemented on branch `milestone/00-foundation`; PR #1 is a draft and must not be merged without owner approval. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests, CI workflow, and committed npm lockfile.
 
 Latest confirmed validation:
+- CI run #72: `npm ci`, Expo compatibility, formatting and lint passed; typecheck failed on TypeScript 6's deprecated `baseUrl`.
+- Runs #73/#74: removing `baseUrl` broke ESLint's TypeScript path-alias resolver. Restored it with `ignoreDeprecations: "6.0"` in commit `08b8be9`; run #84 confirmed lint passes.
+- Run #84 typecheck then exposed missing Jest globals. Added `types: ["jest"]` in commit `c3ec2d3`; fresh CI is pending.
+- Unit tests and web export have not yet completed in a successful run.
+- Dependency installation reported 34 audit vulnerabilities (19 moderate, 15 high); a current detailed audit and dependency-level review are still required.
+- CI uses `npm ci`, read-only workflow permissions, and no temporary self-committing steps. A one-time documentation formatting step was removed after the formatting commit was created.
 
-- CI run #72: `npm ci`, `npx expo install --check`, Prettier, and ESLint passed.
-- Typecheck failed because TypeScript 6 rejects the deprecated `baseUrl` compiler option. Removed `baseUrl` in commit `f3e3ab2abe2629370e550d08740e9c624a3569b0`; `paths` remains configured.
-- CI runs #73 (push) and #74 (pull request) were queued for the fix. Check their outcomes before making further changes.
-- Unit tests and web export have not yet been reached on a successful typecheck.
-- Dependency installation reported 34 audit vulnerabilities (19 moderate, 15 high); obtain a current detailed audit and review direct/transitive exposure before applying upgrades.
-- CI uses `npm ci`, read-only workflow permissions, and no temporary self-committing steps.
-
-**Current task: complete Milestone 0 validation.** Inspect current PR head and latest Actions runs; fix any typecheck, test, export, Expo config, or security findings; rerun the full suite after changes. Review iOS/Android Expo configuration and clearly distinguish config validation from native device/simulator testing. Update PROGRESS.md, DECISIONS.md, and this handoff with exact evidence. Do not implement authentication, onboarding, cycle calculations, tracking persistence, or partner sharing until every Milestone 0 acceptance criterion has evidence.
+**Current task: complete Milestone 0 validation.** Inspect the latest PR head and Actions runs; fix remaining typecheck, test, export, Expo config, or security findings; rerun the full suite. Review iOS/Android Expo configuration and distinguish config validation from device/simulator testing. Update PROGRESS.md, DECISIONS.md, and this handoff with exact evidence. Do not implement authentication, onboarding, cycle calculations, tracking persistence, or partner sharing until every Milestone 0 acceptance criterion has evidence.
 
 ## Required final report after each session
 
