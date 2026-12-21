@@ -14,7 +14,8 @@
 - [x] Decision log initialized.
 - [x] GitHub repository initialized with planning documentation.
 
-**Commit:** To be filled with the resulting GitHub commit SHA after the planning files are pushed.
+**Initial planning batch commit:** `c528d00617e067444fa83c012c6390217cd172b1`  
+**Planning files:** README.md and seven documents under docs/.
 
 ## Implementation milestones
 
@@ -30,7 +31,7 @@
 | 7 — Final QA and deployment readiness | Not started | milestone/07-final-qa | — |
 
 ## Current repository reality
-This is a planning-only repository checkpoint. There is no application source, test suite, Firebase project configuration, Firestore rules, Cloud Functions, or deployment. Do not report any runtime or feature tests as passed.
+This is a planning-only repository checkpoint. There is no application source, test suite, Firebase project configuration, Firestore rules, Cloud Functions, or deployment. No runtime or feature tests have been run.
 
 ## Next action
 Start **Milestone 0 — Foundation and project skeleton** as a separate Codex session, following docs/IMPLEMENTATION_PLAN.md and docs/AGENT_HANDOFF.md.
