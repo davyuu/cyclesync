@@ -45,7 +45,8 @@
 
 ### Current branch state
 - Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
-- A new CI run for that commit has not yet been observed.
+- CI run #55 for the dependency-alignment commit is in progress at dependency installation; later checks have not started.
+- CI run #57 for the current PR head is also in progress at dependency installation. It includes an artifact upload step for the generated lockfile.
 - A committed npm lockfile is still missing. Reproducible clean installation via `npm ci` remains an acceptance requirement.
 - No local npm commands or simulator/device tests have been run in this environment.
 
