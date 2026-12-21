@@ -20,7 +20,17 @@ describe('resolveRuntimeConfig', () => {
     ).toEqual({ firebase: validFirebase, useMocks: false });
   });
 
-  it('requires explicit mock mode for a development setup without Firebase', () => {
+  it('uses mocks when explicitly requested in development, even if Firebase is configured', () => {
+    expect(
+      resolveRuntimeConfig({
+        nodeEnv: 'development',
+        useMocks: 'true',
+        firebase: validFirebase,
+      }),
+    ).toEqual({ firebase: null, useMocks: true });
+  });
+
+  it('allows explicit mock mode for a development setup without Firebase', () => {
     expect(
       resolveRuntimeConfig({
         nodeEnv: 'development',
