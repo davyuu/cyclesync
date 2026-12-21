@@ -53,6 +53,7 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 Milestone 0 is being implemented on branch `milestone/00-foundation`; PR #1 is a draft and must not be merged without owner approval. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests, CI workflow, and a committed npm lockfile.
 
 Latest confirmed validation:
+
 - CI run #72: `npm ci`, `npx expo install --check`, Prettier, and ESLint passed.
 - Typecheck failed because TypeScript 6 rejects the deprecated `baseUrl` compiler option. Removed `baseUrl` in commit `f3e3ab2abe2629370e550d08740e9c624a3569b0`; `paths` remains configured.
 - CI runs #73 (push) and #74 (pull request) were queued for the fix. Check their outcomes before making further changes.
