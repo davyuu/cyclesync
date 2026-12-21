@@ -50,11 +50,17 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 ## Current checkpoint
 
-Milestone 0 is being implemented on branch `milestone/00-foundation`. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests and CI workflow.
+Milestone 0 is being implemented on branch `milestone/00-foundation`; PR #1 is a draft and must not be merged without owner approval. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests, CI workflow, and a committed npm lockfile.
 
-The last observed CI run (#47) installed dependencies but failed the Expo compatibility check. The package versions were updated in commit `46d90081c84b1697193a15377e05649cf96df1a5` based on the exact Expo-reported expected versions. The rerun has not yet been confirmed. There is no committed npm lockfile yet.
+Latest confirmed validation:
+- CI run #72: `npm ci`, `npx expo install --check`, Prettier, and ESLint passed.
+- Typecheck failed because TypeScript 6 rejects the deprecated `baseUrl` compiler option. Removed `baseUrl` in commit `f3e3ab2abe2629370e550d08740e9c624a3569b0`; `paths` remains configured.
+- CI runs #73 (push) and #74 (pull request) were queued for the fix. Check their outcomes before making further changes.
+- Unit tests and web export have not yet been reached on a successful typecheck.
+- Dependency installation reported 34 audit vulnerabilities (19 moderate, 15 high); obtain a current detailed audit and review direct/transitive exposure before applying upgrades.
+- CI uses `npm ci`, read-only workflow permissions, and no temporary self-committing steps.
 
-**Current task: finish Milestone 0 validation and review.** First inspect the latest PR head and CI status, then generate/commit the npm lockfile and use `npm ci`, fix all remaining Expo compatibility, formatting, lint, typecheck, test and web-export failures. Do not implement authentication, onboarding, cycle calculations, tracking persistence or partner sharing until all Milestone 0 acceptance criteria pass.
+**Current task: complete Milestone 0 validation.** Inspect current PR head and latest Actions runs; fix any typecheck, test, export, Expo config, or security findings; rerun the full suite after changes. Review iOS/Android Expo configuration and clearly distinguish config validation from native device/simulator testing. Update PROGRESS.md, DECISIONS.md, and this handoff with exact evidence. Do not implement authentication, onboarding, cycle calculations, tracking persistence, or partner sharing until every Milestone 0 acceptance criterion has evidence.
 
 ## Required final report after each session
 
