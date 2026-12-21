@@ -8,13 +8,13 @@
 ### Planning checkpoint
 - [x] Product specification, privacy/security, architecture, milestones, handoff and decision log.
 - [x] Planning documents committed to GitHub.
-- **Planning checkpoint commit:** `c4950f3a52abcadc61de2c03b1bd764eab65200d`
+- **Planning checkpoint commit:** `c4950f3a52abcadc61de2c03b1d764eab65200d`
 
 ## Implementation milestones
 
 | Milestone | Status | Branch | Evidence |
 |---|---|---|---|
-| 0 — Foundation | In progress; validation pending | milestone/00-foundation | Source skeleton and CI workflow added; no runtime checks executed in this environment |
+| 0 — Foundation | In progress; validation pending | milestone/00-foundation | PR #1 opened as draft; automated quality workflow pending |
 | 1 — Authentication | Not started | milestone/01-authentication | — |
 | 2 — Onboarding | Not started | milestone/02-onboarding | — |
 | 3 — Cycle engine | Not started | milestone/03-cycle-engine | — |
@@ -28,7 +28,7 @@
 - Expo Router app entry and five tab destinations with responsive-width placeholder screens and dashboard.
 - Shared theme tokens and reusable page/card/placeholder components.
 - Firebase client initialization scaffold and fail-closed environment validation; no authentication or data access.
-- Explicit development-only mock mode.
+- Explicit development-only mock mode, which bypasses Firebase configuration only when selected.
 - Deny-all Firestore rules and local Auth/Firestore emulator configuration.
 - Jest tests for runtime configuration and theme tokens.
 - ESLint, Prettier, TypeScript, web export scripts and GitHub Actions quality workflow.
@@ -36,15 +36,15 @@
 
 ## Validation evidence
 
-No runtime commands have been executed in this environment. These checks are pending, not passed: dependency installation and Expo compatibility; format; lint; typecheck; Jest; web export; iOS/Android simulator or device launch. CI is configured to run automated checks on the branch/PR. Update this section with actual workflow run URLs and results.
+The GitHub Actions quality workflow was triggered for the branch and is pending. This environment cannot clone the repository or run npm locally because outbound network access is unavailable. Dependency installation, Expo compatibility check, format, lint, typecheck, Jest, web export, and iOS/Android simulator or device launch have not been run locally. Record actual CI results here before accepting Milestone 0.
 
 ## Security status
 
 - Firestore rules deny all reads and writes at this foundation stage.
-- Mock mode is rejected unless explicitly enabled in development.
+- Mock mode is rejected unless explicitly enabled in development; when enabled, Firebase is not initialized.
 - No auth flow, user data model, analytics, secrets, production Firebase project or deployed resources were added.
 - Firebase initialization does not create an authentication session.
 
 ## Next action
 
-Complete Milestone 0 validation, fix any failures, verify web export and platform configuration, then review and merge the PR only after acceptance evidence is available. Do not start Milestone 1 before Milestone 0 is accepted.
+Review the CI run and fix any failures, verify web export and platform configuration, then review and merge PR #1 only after acceptance evidence is available. Do not start Milestone 1 before Milestone 0 is accepted.
