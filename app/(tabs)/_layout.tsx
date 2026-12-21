@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
 
-const items = [
+export const TAB_ITEMS = [
   { name: 'index', title: 'Home', symbol: '⌂' },
   { name: 'calendar', title: 'Calendar', symbol: '▦' },
   { name: 'tracking', title: 'Log', symbol: '＋' },
@@ -27,7 +27,7 @@ export default function TabLayout() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
-      {items.map((item) => (
+      {TAB_ITEMS.map((item) => (
         <Tabs.Screen
           key={item.name}
           name={item.name}
