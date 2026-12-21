@@ -92,6 +92,7 @@ Record meaningful product and technical decisions here. Add date, context, decis
 - **Decision:** Use the exact compatible dependency versions reported by `npx expo install --check` for the selected Expo SDK, and require the check to pass in CI.
 - **Reason:** The first foundation CI run successfully installed packages but failed compatibility validation. The report identified newer expected versions for Expo, React Native, safe-area-context, screens, eslint-config-expo and TypeScript.
 - **Consequence:** Dependency updates must be verified against the selected SDK; do not suppress or bypass the compatibility check. A committed lockfile and `npm ci` are required before Milestone 0 acceptance.
+
 ### D-014 — Keep TS path aliases compatible with Expo and ESLint
 
 - **Date:** 2026-12-21
