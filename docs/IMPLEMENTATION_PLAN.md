@@ -14,7 +14,8 @@ Work in small, independently reviewable milestones. Each milestone is a separate
 9. Open a PR to main. Merge only after acceptance criteria are reviewed and pass.
 
 ## Milestone 0 — Foundation and project skeleton
-**Branch:** `milestone/00-foundation`
+**Branch:** `milestone/00-foundation`  
+**Current state:** Implementation exists; dependency alignment and full validation are still in progress. PR #1 remains a draft.
 
 Deliver:
 - Expo + React Native + React Native Web + TypeScript + Expo Router app skeleton.
@@ -24,14 +25,18 @@ Deliver:
 - Firebase client scaffolding and documented emulator setup, but no production auth flow.
 - Explicit dev/mock mode that cannot silently activate in production.
 - `.env.example`, safe configuration validation, README setup instructions.
+- A committed npm lockfile and clean reproducible install via `npm ci`.
 - Web export works; iOS/Android project configuration is valid.
 
 Acceptance:
-- Fresh install instructions work from a clean checkout.
-- Formatting, lint, typecheck, and initial tests pass.
-- Web production export completes.
-- App launches into a coherent placeholder experience.
+- Fresh install from a clean checkout succeeds with `npm ci`.
+- `npx expo install --check` passes without dependency warnings.
+- `npm run format:check`, `npm run lint`, `npm run typecheck`, and `npm test -- --coverage` pass.
+- `npm run export:web` completes.
+- App launches into a coherent placeholder experience and all five destinations navigate.
+- Firebase config fails closed; mock mode is explicit and development-only; Firestore rules deny all access.
 - No secrets or personal data in repository.
+- iOS/Android configuration review and actual device/simulator testing are clearly distinguished.
 - Docs accurately describe what was and was not tested.
 
 ## Milestone 1 — Authentication
