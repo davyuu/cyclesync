@@ -50,18 +50,26 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 ## Current checkpoint
 
-Milestone 0 is being implemented on branch `milestone/00-foundation`; PR #1 is a draft and must not be merged without owner approval. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests, CI workflow, and committed npm lockfile.
+Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open and draft. The latest validated implementation commit is `52204b519b7dd4b3aac886ccf201620fcc1a7b23`. Subsequent documentation commits record the validation evidence. Do not merge without owner approval.
 
-Latest confirmed validation:
+**Automated validation is green.** Both push run #158 and pull-request run #159 passed:
+- `npm ci`
+- Full npm audit report and critical-audit gate
+- `npx expo install --check`
+- `npx expo config --type public`
+- `npx expo prebuild --no-install --platform all --clean`
+- Prettier, ESLint and TypeScript checks
+- Jest: 5 suites / 13 tests, with 96.29% statements, 100% branches, 85.71% functions and 96.15% lines. Coverage thresholds are enforced.
+- Expo web static export: 12 routes, including the five tab destinations.
 
-- CI run #72: `npm ci`, Expo compatibility, formatting and lint passed; typecheck failed on TypeScript 6's deprecated `baseUrl`.
-- Runs #73/#74: removing `baseUrl` broke ESLint's TypeScript path-alias resolver. Restored it with `ignoreDeprecations: "6.0"` in commit `08b8be9`; run #84 confirmed lint passes.
-- Run #84 typecheck then exposed missing Jest globals. Added `types: ["jest"]` in commit `c3ec2d3`; fresh CI is pending.
-- Unit tests and web export have not yet completed in a successful run.
-- Dependency installation reported 34 audit vulnerabilities (19 moderate, 15 high); a current detailed audit and dependency-level review are still required.
-- CI uses `npm ci`, read-only workflow permissions, and no temporary self-committing steps. A one-time documentation formatting step was removed after the formatting commit was created.
+Security review:
+- Firebase JS SDK is 13.5.1; lockfile resolves Firestore 4.21.0 and gRPC JS 1.14.7, replacing vulnerable gRPC JS 1.9.16.
+- Full npm audit reports 15 high and 19 moderate findings, zero critical. Remaining high findings are in Expo SDK 58 config/prebuild tooling and jsdom test tooling. A forced automatic fix downgrades Expo to 52.0.49 and is not acceptable. D-016 records this as a pre-production review item; do not describe the dependency tree as vulnerability-free.
+- Firestore rules remain deny-all. No auth, cycle tracking persistence or partner sharing is implemented.
 
-**Current task: complete Milestone 0 validation.** Inspect the latest PR head and Actions runs; fix remaining typecheck, test, export, Expo config, or security findings; rerun the full suite. Review iOS/Android Expo configuration and distinguish config validation from device/simulator testing. Update PROGRESS.md, DECISIONS.md, and this handoff with exact evidence. Do not implement authentication, onboarding, cycle calculations, tracking persistence, or partner sharing until every Milestone 0 acceptance criterion has evidence.
+The app has a five-tab route configuration test and web static route export. Expo iOS/Android prebuild passed, but no native build, simulator/device launch or manual browser tapping test was performed. These distinctions must remain explicit.
+
+**Next step:** owner review and acceptance of Milestone 0. If requested, perform manual browser or native smoke testing and update PROGRESS.md. Do not start Milestone 1 until Milestone 0 is explicitly accepted. Keep the PR draft; do not merge it yourself.
 
 ## Required final report after each session
 
