@@ -13,16 +13,16 @@
 
 ## Implementation milestones
 
-| Milestone | Status | Branch | Evidence |
-| --- | --- | --- | --- |
-| 0 — Foundation | In progress; final CI rerun required | `milestone/00-foundation` | Draft PR #1; basic suite passed in runs #91/#93; Firebase 13.5.1 and native prebuild checks are being validated |
-| 1 — Authentication | Not started; blocked on Milestone 0 acceptance | `milestone/01-authentication` | — |
-| 2 — Onboarding | Not started | `milestone/02-onboarding` | — |
-| 3 — Cycle engine | Not started | `milestone/03-cycle-engine` | — |
-| 4 — Calendar and tracking | Not started | `milestone/04-calendar` | — |
-| 5 — Partner sharing | Not started | `milestone/05-partner-sharing` | — |
-| 6 — Notifications and privacy lifecycle | Not started | `milestone/06-notifications` | — |
-| 7 — Final QA and deployment readiness | Not started | `milestone/07-final-qa` | — |
+| Milestone                               | Status                                         | Branch                         | Evidence                                                                                                        |
+| --------------------------------------- | ---------------------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| 0 — Foundation                          | In progress; final CI rerun required           | `milestone/00-foundation`      | Draft PR #1; basic suite passed in runs #91/#93; Firebase 13.5.1 and native prebuild checks are being validated |
+| 1 — Authentication                      | Not started; blocked on Milestone 0 acceptance | `milestone/01-authentication`  | —                                                                                                               |
+| 2 — Onboarding                          | Not started                                    | `milestone/02-onboarding`      | —                                                                                                               |
+| 3 — Cycle engine                        | Not started                                    | `milestone/03-cycle-engine`    | —                                                                                                               |
+| 4 — Calendar and tracking               | Not started                                    | `milestone/04-calendar`        | —                                                                                                               |
+| 5 — Partner sharing                     | Not started                                    | `milestone/05-partner-sharing` | —                                                                                                               |
+| 6 — Notifications and privacy lifecycle | Not started                                    | `milestone/06-notifications`   | —                                                                                                               |
+| 7 — Final QA and deployment readiness   | Not started                                    | `milestone/07-final-qa`        | —                                                                                                               |
 
 ## Milestone 0 implementation
 
