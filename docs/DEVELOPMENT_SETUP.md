@@ -5,13 +5,11 @@
 Milestone 0 targets **Expo SDK 58**, React Native 0.88, React 19.3 and React Native Web 0.21. Expo SDK 59 entered beta on December 16, 2026, so it is deliberately not used as the stable baseline. Revisit versions only through a deliberate dependency update. Use Node.js 22.13 or newer and npm.
 
 ```sh
-npm install
+npm ci
 cp .env.example .env
 # UI-only development without Firebase: set EXPO_PUBLIC_USE_MOCKS=true in .env
 npm start
 ```
-
-> **Install note:** A committed lockfile is still being prepared as part of Milestone 0. Once `package-lock.json` is committed, use `npm ci` for clean, reproducible installs. Until then, use `npm install`.
 
 Mock mode is accepted only when NODE_ENV=development and explicitly enabled. It does not authenticate users or persist data. A production build with missing Firebase configuration fails closed.
 
