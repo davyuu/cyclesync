@@ -11,6 +11,8 @@ cp .env.example .env
 npm start
 ```
 
+> **Install note:** A committed lockfile is still being prepared as part of Milestone 0. Once `package-lock.json` is committed, use `npm ci` for clean, reproducible installs. Until then, use `npm install`.
+
 Mock mode is accepted only when NODE_ENV=development and explicitly enabled. It does not authenticate users or persist data. A production build with missing Firebase configuration fails closed.
 
 ## Run platforms
@@ -36,6 +38,7 @@ Firestore rules intentionally deny all reads and writes in Milestone 0. No app d
 ## Checks
 
 ```sh
+npx expo install --check
 npm run format:check
 npm run lint
 npm run typecheck
