@@ -17,7 +17,7 @@ Work in small, independently reviewable milestones. Each milestone is a separate
 ## Milestone 0 — Foundation and project skeleton
 
 **Branch:** `milestone/00-foundation`  
-**Current state:** Implementation exists; Expo compatibility, formatting and lint pass in CI. TypeScript 6 config fix is committed and reruns are pending; tests, web export, dependency audit review and native config validation remain. PR #1 remains a draft.
+**Current state:** Implementation exists; `npm ci`, Expo compatibility, formatting and lint have passed on the latest code checkpoint. Typecheck has exposed missing Jest globals, now configured in `tsconfig.json`; fresh CI is pending. Tests, web export, dependency audit review and native config validation remain. PR #1 remains a draft.
 
 Deliver:
 
