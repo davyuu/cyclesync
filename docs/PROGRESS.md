@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** Milestone 0 foundation implementation; committed lockfile and CI cleanup are in place, full validation still pending.
+**Current phase:** Milestone 0 foundation implementation; committed lockfile and CI cleanup are in place. CI run #72 passed install, Expo compatibility, formatting and lint, then exposed a TypeScript 6 config error. Removed deprecated `baseUrl`; runs #73/#74 are validating that correction.
 
 ## Accepted checkpoints
 
@@ -15,7 +15,7 @@
 
 | Milestone                               | Status                                         | Branch                       | Evidence                                                                    |
 | --------------------------------------- | ---------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| 0 — Foundation                          | In progress; CI rerun required                 | milestone/00-foundation      | Draft PR #1; prior CI run #47 failed at Expo dependency compatibility check |
+| 0 — Foundation                          | In progress; typecheck rerun required          | milestone/00-foundation      | Draft PR #1; CI #72 passed through lint, failed on deprecated TypeScript `baseUrl`; fix in commit `f3e3ab2` |
 | 1 — Authentication                      | Not started; blocked on Milestone 0 acceptance | milestone/01-authentication  | —                                                                           |
 | 2 — Onboarding                          | Not started                                    | milestone/02-onboarding      | —                                                                           |
 | 3 — Cycle engine                        | Not started                                    | milestone/03-cycle-engine    | —                                                                           |
@@ -53,12 +53,23 @@
 - Run #57 successfully uploaded a generated `package-lock.json` as artifact `cyclesync-package-lock` (artifact ID `17477953428`). The committed branch now contains `package-lock.json` (771,755 bytes), and CI has been changed to use `npm ci`.
 - npm audit reported 24 vulnerabilities (20 moderate, 4 high) during dependency installation; this still needs review.
 
+### GitHub Actions run #72
+
+- `npm ci`: **passed** (reproducible install from committed lockfile).
+- Expo dependency compatibility: **passed**.
+- Formatting: **passed**.
+- Lint: **passed**.
+- Typecheck: **failed** because TypeScript 6 deprecates `baseUrl` and treats it as an error ahead of TypeScript 7.
+- Unit tests and web export: **skipped** after typecheck failure.
+- Dependency audit during install reported 34 vulnerabilities (19 moderate, 15 high), compared with the earlier 24; needs a current audit breakdown and dependency-level review.
+
 ### Current branch state
 
 - Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
 - CI runs #55 and #57 confirmed dependency installation and Expo compatibility, but both stopped at the formatting check. Lint, typecheck, tests and web export have not run yet.
 - A one-time formatting/lockfile CI checkpoint was attempted in run #63. Prettier completed and created a local commit, but its push was rejected because the branch advanced concurrently. The lockfile was subsequently confirmed present on the branch. The temporary auto-commit and artifact-upload steps have now been removed; workflow permissions are read-only and dependency installation uses `npm ci`.
 - The committed npm lockfile is now present; acceptance still requires a clean `npm ci` run.
+- Removed the deprecated `baseUrl` compiler option in commit `f3e3ab2abe2629370e550d08740e9c624a3569b0`; TypeScript path aliases remain configured relative to the tsconfig file. Runs #73 (push) and #74 (pull request) were queued to validate this fix; outcomes are pending at the time of this update.
 - No local npm commands or simulator/device tests have been run in this environment.
 
 ## Security status
@@ -70,10 +81,10 @@
 
 ## Next action
 
-1. Verify a fresh CI run using `npm ci` and confirm Expo dependency compatibility.
-2. Run formatting, lint, typecheck, unit tests and web export; fix all failures.
-3. Review dependency audit output and document any accepted residual risk.
-4. Review iOS/Android project configuration and document any checks not run.
+1. Confirm runs #73/#74 complete and verify TypeScript path alias resolution.
+2. Run unit tests and web export; fix failures and rerun the full CI suite.
+3. Obtain a current npm audit report; fix safe, non-breaking vulnerabilities and document residual risks.
+4. Review Expo iOS/Android config and run config/prebuild validation without claiming device tests.
 5. Update this file with exact evidence before requesting Milestone 0 acceptance.
 
 Do not start Milestone 1 until every Milestone 0 acceptance criterion has evidence.
