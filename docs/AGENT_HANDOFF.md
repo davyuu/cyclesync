@@ -50,18 +50,20 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 ## Current checkpoint
 
-Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open and draft. The latest validated implementation commit is `52204b519b7dd4b3aac886ccf201620fcc1a7b23`. Subsequent documentation commits record the validation evidence. Do not merge without owner approval.
+Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open and draft. Latest code/config/CI cleanup commits are recorded in `docs/PROGRESS.md`. Do not merge without owner approval.
 
-**Automated validation is green.** Both push run #158 and pull-request run #159 passed:
+**Automated validation passed** on commit `71b929a4aba1b58a54a7c2d7c042e7597a67dce4` in push run #171 and pull-request run #172:
 
 - `npm ci`
-- Full npm audit report and critical-audit gate
+- Full dependency audit report and critical-audit gate
 - `npx expo install --check`
 - `npx expo config --type public`
 - `npx expo prebuild --no-install --platform all --clean`
 - Prettier, ESLint and TypeScript checks
 - Jest: 5 suites / 13 tests, with 96.29% statements, 100% branches, 85.71% functions and 96.15% lines. Coverage thresholds are enforced.
 - Expo web static export: 12 routes, including the five tab destinations.
+
+The prebuild run identified obsolete app config settings. `android.edgeToEdgeEnabled` was removed because edge-to-edge is mandatory on Android 16; `userInterfaceStyle` was removed because this placeholder foundation does not require locking native system appearance or adding `expo-system-ui`. GitHub Actions were upgraded to v5 to use Node 24 runtimes. These final cleanup commits have new CI runs pending; verify the latest runs in GitHub before treating the current head as green.
 
 Security review:
 
@@ -71,7 +73,7 @@ Security review:
 
 The app has a five-tab route configuration test and web static route export. Expo iOS/Android prebuild passed, but no native build, simulator/device launch or manual browser tapping test was performed. These distinctions must remain explicit.
 
-**Next step:** owner review and acceptance of Milestone 0. If requested, perform manual browser or native smoke testing and update PROGRESS.md. Do not start Milestone 1 until Milestone 0 is explicitly accepted. Keep the PR draft; do not merge it yourself.
+**Next step:** verify the latest CI runs for the final cleanup commit, then owner review and acceptance of Milestone 0. If requested, perform manual browser or native smoke testing and update PROGRESS.md. Do not start Milestone 1 until Milestone 0 is explicitly accepted. Keep the PR draft; do not merge it yourself.
 
 ## Required final report after each session
 
