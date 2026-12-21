@@ -27,7 +27,7 @@ Key non-negotiables:
 - No secrets or real health data in Git.
 
 ## Technical baseline
-The foundation currently targets Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript and Expo Router, with the Firebase JavaScript SDK. Verify dependency alignment and platform compatibility before claiming the foundation is accepted. The broader backend plan remains Firebase Auth, Firestore, Cloud Functions and Security Rules.
+The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, Expo Router and the Firebase JavaScript SDK. Dependency versions must match the exact versions reported by `npx expo install --check`; do not hand-wave compatibility. The broader backend plan remains Firebase Auth, Firestore, Cloud Functions and Security Rules.
 
 ## How to work
 - One milestone per Codex session.
@@ -43,9 +43,11 @@ The foundation currently targets Expo SDK 58, React Native 0.88, React 19.3, Rea
 - Never deploy production, publish builds, or incur paid cloud resources without explicit approval.
 
 ## Current checkpoint
-Milestone 0 is being implemented on branch `milestone/00-foundation`. The current branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests and CI workflow.
+Milestone 0 is being implemented on branch `milestone/00-foundation`. The branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests and CI workflow.
 
-**Current task: finish Milestone 0 validation and review.** Do not implement authentication, onboarding, cycle calculations, tracking persistence or partner sharing until Milestone 0 acceptance criteria pass.
+The last observed CI run (#47) installed dependencies but failed the Expo compatibility check. The package versions were updated in commit `46d90081c84b1697193a15377e05649cf96df1a5` based on the exact Expo-reported expected versions. The rerun has not yet been confirmed. There is no committed npm lockfile yet.
+
+**Current task: finish Milestone 0 validation and review.** First inspect the latest PR head and CI status, then generate/commit the npm lockfile and use `npm ci`, fix all remaining Expo compatibility, formatting, lint, typecheck, test and web-export failures. Do not implement authentication, onboarding, cycle calculations, tracking persistence or partner sharing until all Milestone 0 acceptance criteria pass.
 
 ## Required final report after each session
 Include:
