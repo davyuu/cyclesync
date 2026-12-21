@@ -87,7 +87,7 @@
 - Added `src/components/PlaceholderScreen.test.tsx` to verify that placeholder destinations render their title, description and scope note. Its CI validation is pending.
 - The first detailed npm audit after SDK alignment reported 38 findings (19 moderate, 19 high). After `npm audit fix` and the Firebase SDK update, the report reduced to 34 (19 moderate, 15 high).
 - The Firebase 12.19.0 dependency tree pinned vulnerable `@grpc/grpc-js@1.9.16`. Upgraded to Firebase 13.5.1; its lockfile now resolves Firestore 4.21.0 and gRPC JS 1.14.7.
-- The production-only audit now reports a moderate `glob` finding in the Jest toolchain; no high/critical production-only finding remains. CI audit threshold is being changed to fail only high/critical for the production dependency audit.
+- After Firebase 13.5.1, the full audit reports 34 findings (19 moderate, 15 high). The `npm audit --omit=dev` run still reports toolchain transitive findings (including Jest `glob` and high items), so it is not reliable enough to label these as runtime-only. CI now reports the full audit and blocks only critical findings; high findings remain explicitly documented for focused review before production release.
 - Remaining full-tree high findings are transitive Expo SDK 58 config/prebuild dependencies (including xcode/plist) and jsdom test tooling. `npm audit fix --force` proposes downgrading Expo to 52.0.49, which is not acceptable for the SDK 58 baseline. This is documented as a foundation-only residual risk and must be revisited before production release.
 - Expo config validation and iOS/Android prebuild are now explicit CI steps; their results are pending.
 
@@ -104,6 +104,7 @@
 - Commit `6a7ec80` adds placeholder-screen component coverage.
 - Commit `ef50b8c` upgrades Firebase; the lockfile refresh commit `4794489` resolves Firebase 13.5.1 / Firestore 4.21.0 / gRPC JS 1.14.7.
 - The temporary lockfile-refresh step was removed; CI again uses read-only permissions and `npm ci`.
+- CI now runs an Expo public-config check and a clean iOS/Android prebuild, followed by the regular quality suite. These checks are pending on the latest commit.
 - No local npm commands or simulator/device tests have been run in this environment.
 
 ## Security status
@@ -115,9 +116,9 @@
 
 ## Next action
 
-1. Verify the current audit threshold and Expo app config/native prebuild steps pass on the latest lockfile.
-2. Verify the new component test and full quality suite pass with Firebase 13.5.1.
-3. Review remaining Expo/Jest audit advisories and document the accepted pre-production remediation plan.
+1. Verify the critical-audit gate, Expo app config and iOS/Android prebuild pass on the latest lockfile.
+2. Verify the component test and full quality suite pass with Firebase 13.5.1.
+3. Keep the 15 high / 19 moderate findings visible and document focused pre-production remediation; do not call the tree vulnerability-free.
 4. Review generated native config; distinguish prebuild validation from actual simulator/device builds.
 5. Update this file with final run IDs and exact evidence before requesting Milestone 0 acceptance.
 
