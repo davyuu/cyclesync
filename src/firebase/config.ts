@@ -26,19 +26,19 @@ export function resolveRuntimeConfig(input: {
   useMocks: string | undefined;
   firebase: Partial<FirebaseConfig>;
 }): RuntimeConfig {
-  const missing = requiredKeys.filter((key) => !input.firebase[key]?.trim());
   const mocksRequested = input.useMocks === 'true';
-  const isDevelopment = input.nodeEnv === 'development';
 
-  if (mocksRequested && !isDevelopment) {
-    throw new Error('Mock mode is only allowed when NODE_ENV is development.');
-  }
-
-  if (missing.length > 0) {
-    if (mocksRequested && isDevelopment) {
-      return { firebase: null, useMocks: true };
+  if (mocksRequested) {
+    if (input.nodeEnv !== 'development') {
+      throw new Error('Mock mode is only allowed when NODE_ENV is development.');
     }
 
+    return { firebase: null, useMocks: true };
+  }
+
+  const missing = requiredKeys.filter((key) => !input.firebase[key]?.trim());
+
+  if (missing.length > 0) {
     throw new Error(
       `Missing Firebase configuration: ${missing.join(', ')}. Configure a Firebase project or explicitly enable mock mode in development.`,
     );
