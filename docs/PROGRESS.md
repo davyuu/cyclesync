@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** Milestone 0 foundation implementation; validation and review pending.
+**Current phase:** Milestone 0 foundation implementation; dependency alignment updated, full validation still pending.
 
 ## Accepted checkpoints
 
@@ -14,8 +14,8 @@
 
 | Milestone | Status | Branch | Evidence |
 |---|---|---|---|
-| 0 — Foundation | In progress; validation pending | milestone/00-foundation | PR #1 opened as draft; automated quality workflow pending |
-| 1 — Authentication | Not started | milestone/01-authentication | — |
+| 0 — Foundation | In progress; CI rerun required | milestone/00-foundation | Draft PR #1; prior CI run #47 failed at Expo dependency compatibility check |
+| 1 — Authentication | Not started; blocked on Milestone 0 acceptance | milestone/01-authentication | — |
 | 2 — Onboarding | Not started | milestone/02-onboarding | — |
 | 3 — Cycle engine | Not started | milestone/03-cycle-engine | — |
 | 4 — Calendar and tracking | Not started | milestone/04-calendar | — |
@@ -33,10 +33,21 @@
 - Jest tests for runtime configuration and theme tokens.
 - ESLint, Prettier, TypeScript, web export scripts and GitHub Actions quality workflow.
 - Setup documentation and environment template.
+- Updated Expo SDK 58 dependency versions based on the exact compatibility report from CI run #47.
 
 ## Validation evidence
 
-The GitHub Actions quality workflow was triggered for the branch and is pending. This environment cannot clone the repository or run npm locally because outbound network access is unavailable. Dependency installation, Expo compatibility check, format, lint, typecheck, Jest, web export, and iOS/Android simulator or device launch have not been run locally. Record actual CI results here before accepting Milestone 0.
+### GitHub Actions run #47
+- Dependency installation: **passed** using `npm install` (1402 packages installed).
+- Expo compatibility check: **failed** because Expo SDK 58 expected newer versions of Expo, React Native, safe-area-context, screens, eslint-config-expo and TypeScript.
+- Formatting, lint, typecheck, Jest and web export: **skipped** because the compatibility step failed.
+- npm audit reported 24 vulnerabilities (20 moderate, 4 high) during dependency installation; this requires review after the dependency alignment run.
+
+### Current branch state
+- Corrected package versions have been pushed in commit `46d90081c84b1697193a15377e05649cf96df1a5`.
+- A new CI run for that commit has not yet been observed.
+- A committed npm lockfile is still missing. Reproducible clean installation via `npm ci` remains an acceptance requirement.
+- No local npm commands or simulator/device tests have been run in this environment.
 
 ## Security status
 
@@ -47,4 +58,11 @@ The GitHub Actions quality workflow was triggered for the branch and is pending.
 
 ## Next action
 
-Review the CI run and fix any failures, verify web export and platform configuration, then review and merge PR #1 only after acceptance evidence is available. Do not start Milestone 1 before Milestone 0 is accepted.
+1. Confirm the updated Expo dependency set passes `npx expo install --check`.
+2. Generate and commit `package-lock.json`; switch CI to `npm ci`.
+3. Run formatting, lint, typecheck, unit tests and web export; fix all failures.
+4. Review dependency audit output and document any accepted residual risk.
+5. Review iOS/Android project configuration and document any checks not run.
+6. Update this file with exact evidence before requesting Milestone 0 acceptance.
+
+Do not start Milestone 1 until every Milestone 0 acceptance criterion has evidence.
