@@ -5,21 +5,21 @@
     "scheme": "cyclesync",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.davyuu.cyclesync"
     },
     "android": {
-      "package": "com.davyuu.cyclesync",
-      "edgeToEdgeEnabled": true
+      "package": "com.davyuu.cyclesync"
     },
     "web": {
       "bundler": "metro",
       "output": "static"
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router"
+    ],
     "experiments": {
       "typedRoutes": true
     }
