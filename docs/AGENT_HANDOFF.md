@@ -6,7 +6,7 @@ This document is the durable handoff for any new ChatGPT/Codex agent. It is inte
 Act as technical lead and implementation agent for CycleSync. Work directly in this GitHub repository. Treat committed docs and code as the source of truth, not assumptions from chat. Preserve user data privacy and work incrementally.
 
 ## First action in a new session
-1. Inspect repository status, default branch, recent commits, open PRs, and all project docs.
+1. Inspect repository status, default branch, recent commits, open PRs, workflow runs, and all project docs.
 2. Read, in order: README.md, this file, PRODUCT_SPEC.md, PRIVACY_AND_SECURITY.md, TECHNICAL_ARCHITECTURE.md, IMPLEMENTATION_PLAN.md, PROGRESS.md, DECISIONS.md.
 3. Compare the actual codebase and tests with the progress log. If they disagree, actual repository evidence wins; reconcile the docs.
 4. Identify the first incomplete milestone in PROGRESS.md.
@@ -27,7 +27,7 @@ Key non-negotiables:
 - No secrets or real health data in Git.
 
 ## Technical baseline
-Use Expo + React Native + React Native Web + TypeScript + Expo Router, Firebase Auth, Firestore, Cloud Functions, Security Rules, Firebase Hosting, and Expo EAS unless a documented technical reason requires a change. Validate dependency versions and platform support at implementation time. See TECHNICAL_ARCHITECTURE.md.
+The foundation currently targets Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript and Expo Router, with the Firebase JavaScript SDK. Verify dependency alignment and platform compatibility before claiming the foundation is accepted. The broader backend plan remains Firebase Auth, Firestore, Cloud Functions and Security Rules.
 
 ## How to work
 - One milestone per Codex session.
@@ -42,10 +42,10 @@ Use Expo + React Native + React Native Web + TypeScript + Expo Router, Firebase 
 - Commit and push work; open a PR. Do not merge without the repository owner's acceptance.
 - Never deploy production, publish builds, or incur paid cloud resources without explicit approval.
 
-## Current starting point
-This repository currently contains product and engineering planning documents only. No app code, Firebase configuration, tests, or deployed resources are present.
+## Current checkpoint
+Milestone 0 is being implemented on branch `milestone/00-foundation`. The current branch contains the Expo Router placeholder shell, design tokens/base components, Firebase client configuration guard, development-only mock-mode gate, deny-all Firestore rules, emulator configuration, initial unit tests and CI workflow.
 
-**Next task: Milestone 0 — Foundation and project skeleton.** Follow the exact deliverables and acceptance criteria in IMPLEMENTATION_PLAN.md. Do not implement authentication or product features in this first milestone.
+**Current task: finish Milestone 0 validation and review.** Do not implement authentication, onboarding, cycle calculations, tracking persistence or partner sharing until Milestone 0 acceptance criteria pass.
 
 ## Required final report after each session
 Include:
