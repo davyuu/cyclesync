@@ -1,0 +1,101 @@
+# CycleSync — Privacy and Security Requirements
+
+**Classification:** Sensitive personal and health-adjacent data.  
+**Priority:** Release-blocking requirements.
+
+## 1. Threat model and guiding rule
+
+CycleSync stores intimate cycle and wellbeing information. Assume users may share devices, lose devices, change relationships, or revoke partner access. Design for least privilege and defense in depth.
+
+**A partner must never receive access to the owner's private source records.** Do not rely on the client to hide fields. Firestore rules, Cloud Functions, and schema boundaries must enforce the policy.
+
+## 2. Data classification
+
+| Data | Classification | Owner access | Partner access |
+|---|---|---|---|
+| Account identity (email, auth UID) | Account | Own account | Only minimum identity needed to identify a shared profile |
+| Cycle settings/history | Sensitive | Full | Only as allowed by projection and permission |
+| Period dates | Sensitive | Full | CALENDAR and DETAILED |
+| Predictions/phase | Sensitive | Full | BASIC gets coarse phase/status; CALENDAR and DETAILED get calendar estimates |
+| Mood/symptoms/energy | Sensitive | Full | DETAILED only, and only fields explicitly marked shareable |
+| Sleep/exercise | Sensitive | Full | Not shared in MVP unless separately approved and specified |
+| Private notes | Highly sensitive | Owner only | Never |
+| Sexual activity | Highly sensitive | Owner only | Never in MVP |
+| Invitation token | Security secret | Never exposed after creation | Never persisted raw |
+| Notification content | Sensitive metadata | Neutral by default | Neutral by default |
+
+## 3. Authentication and authorization
+- Firebase Authentication is the identity provider.
+- Every server operation validates authenticated UID.
+- Profile ownership is checked server-side.
+- A partner may read only the shared projection associated with an active share for their UID.
+- Partner writes to owner periods, daily logs, cycle settings, and projections are denied.
+- Never trust client-supplied owner IDs, role names, permission levels, or profile IDs without server validation.
+- Enforce authorization in Firestore Security Rules and Cloud Functions. Client checks are UX only.
+- Default-deny all unrecognized paths and fields.
+- Do not expose service-account credentials or privileged SDKs in clients.
+
+## 4. Data separation and projection model
+Firestore cannot safely redact arbitrary fields from a document based on the reader. Therefore:
+- Keep owner source data in owner-only collections/documents.
+- Create a separate server-generated shared projection containing only fields allowed by the current share permission.
+- Partners never query source collections, even if the UI would filter fields.
+- Projection generation must be deterministic, idempotent, and permission-aware.
+- When permission is downgraded or revoked, remove or rewrite the projection and ensure subsequent reads are denied immediately.
+- Consider a per-share projection if different partners have different permission levels. A single profile-wide projection could leak DETAILED data to a BASIC partner.
+- Projection reads must check an active share record on every read through rules or a trusted server endpoint. Cached client data must be cleared on revocation/sign-out and must not be treated as authoritative.
+- Define deletion and retention behavior for projections, invitations, audit metadata, and backups.
+
+## 5. Invitation security
+- Generate tokens using a cryptographically secure random source with sufficient entropy (e.g. at least 32 random bytes).
+- Store only a cryptographic hash of the token.
+- Expiration: 7 days from creation.
+- Single use, with atomic/transactional acceptance.
+- Validate token hash, expiry, status, owner authority, and authenticated recipient on the server.
+- Reject replay, expired, revoked, malformed, and already-used invitations.
+- Prevent a race in which two accounts accept the same invitation. Use a Firestore transaction or equivalent atomic state transition.
+- Do not log raw tokens, full invitation URLs, or sensitive query parameters.
+- Consider rate limits and abuse controls for invite creation and token attempts.
+- Do not expose the token hash in client-readable documents.
+
+## 6. Revocation and permission changes
+- Revocation must be effective for future reads immediately after the server-side state change.
+- Downgrading DETAILED to CALENDAR/BASIC must remove data from the corresponding projection, not merely change a UI flag.
+- Pending invitations can be revoked and invalidated.
+- Use server-side authorization checks against current share state; do not rely on stale claims in long-lived ID tokens.
+- Document realistic behavior for data already viewed, screenshotted, exported, or cached by a partner. Revocation cannot erase a person's memory or screenshots; minimize local persistence and clear app-managed caches.
+
+## 7. Logging, analytics, and notifications
+- No ads, third-party behavioural analytics, or sale of personal data.
+- Do not log period dates, symptoms, notes, sexual activity, invite tokens, or sensitive payloads.
+- Use generic error messages and structured operational logs with opaque IDs where possible.
+- Avoid sensitive content in crash reports and analytics. If crash reporting is later introduced, assess redaction and consent first.
+- Notifications use neutral content by default; never put period, fertility, symptom, or sexual details on lock screens unless the user explicitly opts into a clearly explained setting.
+- Keep push tokens separate from health records and protect them as account data.
+
+## 8. Account deletion and data lifecycle
+- Provide an authenticated deletion workflow with reauthentication where required.
+- Delete or de-identify the user's own account, profile, periods, logs, projections, invitations, and related records according to a documented retention policy.
+- Remove the deleted account's partner memberships and access.
+- If a partner deletes their account, remove their shares/memberships but do not delete the profile or source data owned by another person.
+- Handle asynchronous cleanup safely and idempotently; prevent orphaned access during cleanup.
+- Data export must be authenticated and owner-scoped.
+- Document backup retention and any data that cannot be immediately purged from backups.
+
+## 9. Security verification (mandatory)
+Use Firebase Emulator Suite tests to verify:
+- Unauthenticated access is denied.
+- Owner can read/write only their own source records.
+- Partner cannot read owner source collections directly.
+- BASIC/CALENDAR/DETAILED projections expose exactly the permitted fields.
+- Private notes and sexual activity are inaccessible at every permission level.
+- Partner cannot write source or projection records.
+- Expired/revoked/used invitations cannot be accepted.
+- Invitation replay and concurrent acceptance are rejected.
+- Permission downgrade removes formerly visible fields.
+- Revocation blocks future reads.
+- Cross-profile and cross-user ID substitution attempts fail.
+- Account deletion by a partner does not delete the owner's profile.
+- Unknown fields and paths default to denied.
+
+**Do not pass the partner-sharing milestone if any security test fails.** Do not describe rules as secure until emulator tests have run and evidence is recorded.
