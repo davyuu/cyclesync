@@ -53,6 +53,7 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open and draft. The latest validated implementation commit is `52204b519b7dd4b3aac886ccf201620fcc1a7b23`. Subsequent documentation commits record the validation evidence. Do not merge without owner approval.
 
 **Automated validation is green.** Both push run #158 and pull-request run #159 passed:
+
 - `npm ci`
 - Full npm audit report and critical-audit gate
 - `npx expo install --check`
@@ -63,6 +64,7 @@ Milestone 0 implementation is on branch `milestone/00-foundation`; PR #1 is open
 - Expo web static export: 12 routes, including the five tab destinations.
 
 Security review:
+
 - Firebase JS SDK is 13.5.1; lockfile resolves Firestore 4.21.0 and gRPC JS 1.14.7, replacing vulnerable gRPC JS 1.9.16.
 - Full npm audit reports 15 high and 19 moderate findings, zero critical. Remaining high findings are in Expo SDK 58 config/prebuild tooling and jsdom test tooling. A forced automatic fix downgrades Expo to 52.0.49 and is not acceptable. D-016 records this as a pre-production review item; do not describe the dependency tree as vulnerability-free.
 - Firestore rules remain deny-all. No auth, cycle tracking persistence or partner sharing is implemented.
