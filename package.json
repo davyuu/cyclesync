@@ -18,16 +18,16 @@
     "firebase:emulators": "firebase emulators:start --only auth,firestore"
   },
   "dependencies": {
-    "expo": "~58.0.0",
+    "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.1",
-    "expo-status-bar": "~3.0.9",
+    "expo-status-bar": "~58.0.6",
     "firebase": "^12.0.0",
     "react": "19.3.0",
-    "react-native": "0.88.0",
-    "react-native-safe-area-context": "~5.6.0",
-    "react-native-screens": "~4.19.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
     "react-native-web": "~0.21.0",
     "react-dom": "19.3.0"
   },
@@ -36,11 +36,11 @@
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
-    "eslint-config-expo": "~10.0.0",
+    "eslint-config-expo": "~58.0.4",
     "jest": "^30.0.0",
     "jest-expo": "~58.0.0",
     "prettier": "^3.6.2",
-    "typescript": "~5.9.3",
+    "typescript": "~6.0.3",
     "react-test-renderer": "19.3.0"
   }
 }
