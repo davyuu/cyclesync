@@ -110,7 +110,12 @@ describe('profile service', () => {
     };
     jest
       .mocked(runTransaction)
-      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
+      .mockImplementation(
+        (async (
+          _database: unknown,
+          callback: (transaction: unknown) => unknown,
+        ) => callback(transaction)) as never,
+      );
 
     await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
