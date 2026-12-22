@@ -181,6 +181,36 @@ service cloud.firestore {
         ]);
     }
 
+    match /periodIndexes/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasAll([
+          'ownerId', 'profileId', 'periods', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'profileId', 'periods', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == uid
+        && request.resource.data.profileId == uid
+        && request.resource.data.periods is list
+        && request.resource.data.periods.size() <= 1000
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if isUser(uid)
+        && resource.data.ownerId == uid
+        && request.resource.data.ownerId == uid
+        && request.resource.data.profileId == uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.periods is list
+        && request.resource.data.periods.size() <= 1000
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'periods', 'updatedAt'
+        ]);
+      allow delete: if isUser(uid) && resource.data.ownerId == uid;
+    }
+
     match /periods/{periodId} {
       allow get, list: if signedIn()
         && resource.data.ownerId == request.auth.uid
