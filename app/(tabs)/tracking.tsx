@@ -292,7 +292,11 @@ export default function TrackingScreen() {
             <Text style={styles.primaryButtonText}>{saving ? 'Saving…' : 'Save check-in'}</Text>
           </Pressable>
           {savedMessage ? <Text style={styles.success}>{savedMessage}</Text> : null}
-          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {error ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {error}
+            </Text>
+          ) : null}
         </Card>
 
         <Card>
@@ -303,16 +307,30 @@ export default function TrackingScreen() {
           ) : null}
           {[...logs].reverse().map((log) => (
             <View key={log.id} style={styles.logRow}>
-              <Pressable accessibilityRole="button" onPress={() => selectLog(log)} style={styles.logSummary}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => selectLog(log)}
+                style={styles.logSummary}
+              >
                 <Text style={styles.logDate}>{log.date}</Text>
                 <Text style={styles.helper}>
-                  {[log.flow, log.mood, ...log.symptoms].filter(Boolean).join(' · ') || 'No details entered'}
+                  {[log.flow, log.mood, ...log.symptoms].filter(Boolean).join(' · ') ||
+                    'No details entered'}
                 </Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => selectLog(log)} style={styles.textButton}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => selectLog(log)}
+                style={styles.textButton}
+              >
                 <Text style={styles.textButtonText}>Edit</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void remove(log)} style={styles.textButton}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={saving}
+                onPress={() => void remove(log)}
+                style={styles.textButton}
+              >
                 <Text style={styles.deleteText}>Delete</Text>
               </Pressable>
             </View>
