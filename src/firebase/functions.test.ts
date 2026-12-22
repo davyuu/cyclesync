@@ -1,4 +1,3 @@
-import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
 
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(),
@@ -9,7 +8,6 @@ jest.mock('firebase/functions', () => ({
   getFunctions: jest.fn(),
 }));
 
-const mockFunctions = jest.mocked({ connectFunctionsEmulator, getFunctions });
 
 describe('Firebase Functions client', () => {
   const originalHost = process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST;
@@ -37,14 +35,18 @@ describe('Firebase Functions client', () => {
       getFirebaseClient: jest.Mock;
     };
     client.getFirebaseClient.mockReturnValue(app);
-    mockFunctions.getFunctions.mockReturnValue(functions as never);
+    const sdk = jest.requireMock('firebase/functions') as {
+      getFunctions: jest.Mock;
+      connectFunctionsEmulator: jest.Mock;
+    };
+    sdk.getFunctions.mockReturnValue(functions);
     process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST = '127.0.0.1';
 
     const { getFirebaseFunctions } = require('./functions') as typeof import('./functions');
     expect(getFirebaseFunctions()).toBe(functions);
     expect(getFirebaseFunctions()).toBe(functions);
-    expect(mockFunctions.getFunctions).toHaveBeenCalledTimes(1);
-    expect(mockFunctions.connectFunctionsEmulator).toHaveBeenCalledWith(
+    expect(sdk.getFunctions).toHaveBeenCalledTimes(1);
+    expect(sdk.connectFunctionsEmulator).toHaveBeenCalledWith(
       functions,
       '127.0.0.1',
       5001,
@@ -58,11 +60,15 @@ describe('Firebase Functions client', () => {
       getFirebaseClient: jest.Mock;
     };
     client.getFirebaseClient.mockReturnValue(app);
-    mockFunctions.getFunctions.mockReturnValue(functions as never);
+    const sdk = jest.requireMock('firebase/functions') as {
+      getFunctions: jest.Mock;
+      connectFunctionsEmulator: jest.Mock;
+    };
+    sdk.getFunctions.mockReturnValue(functions);
     delete process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST;
 
     const { getFirebaseFunctions } = require('./functions') as typeof import('./functions');
     expect(getFirebaseFunctions()).toBe(functions);
-    expect(mockFunctions.connectFunctionsEmulator).not.toHaveBeenCalled();
+    expect(sdk.connectFunctionsEmulator).not.toHaveBeenCalled();
   });
 });
