@@ -171,6 +171,7 @@ describe('calculateCycleInsights', () => {
       periods: [period('p1', '2026-02-01')],
     });
     expect(result.phase).toBe('unknown');
+    expect(result.confidence).toBe('low');
     expect(result.confidenceReasons).toContain(
       'The predicted date range has passed; the current phase is uncertain.',
     );
