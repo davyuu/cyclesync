@@ -52,11 +52,7 @@ export async function getPeriods(uid: string): Promise<StoredPeriod[]> {
   assertUid(uid);
   const db = database();
   const snapshot = await getDocs(
-    query(
-      collection(db, 'periods'),
-      where('ownerId', '==', uid),
-      where('profileId', '==', uid),
-    ),
+    query(collection(db, 'periods'), where('ownerId', '==', uid), where('profileId', '==', uid)),
   );
   return snapshot.docs
     .map((item) => ({ id: item.id, ...item.data() }) as StoredPeriod)
@@ -79,7 +75,10 @@ export async function savePeriod(
 
   return runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(periodsQuery);
-    const existing = snapshot.docs.map((item) => ({ id: item.id, ...item.data() })) as StoredPeriod[];
+    const existing = snapshot.docs.map((item) => ({
+      id: item.id,
+      ...item.data(),
+    })) as StoredPeriod[];
     const errors = validatePeriodInput(input, existing, periodId);
     if (Object.keys(errors).length > 0) {
       throw new Error(Object.values(errors)[0]);
