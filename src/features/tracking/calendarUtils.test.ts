@@ -41,7 +41,13 @@ describe('calendar date helpers', () => {
       periodLengthPreference: 5,
       asOfDate: '2026-03-10',
     });
-    const actual = getCalendarDayMarkers('2026-03-03', insights.actualPeriods, insights, [], '2026-03-10');
+    const actual = getCalendarDayMarkers(
+      '2026-03-03',
+      insights.actualPeriods,
+      insights,
+      [],
+      '2026-03-10',
+    );
     expect(actual.actualPeriod).toBe(true);
     expect(actual.predictedPeriod).toBe(false);
 
