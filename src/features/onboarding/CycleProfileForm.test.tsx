@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { CycleProfileForm } from './CycleProfileForm';
 
 const initialValues = {
@@ -47,6 +47,50 @@ describe('CycleProfileForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('validates period duration and optional date fields', async () => {
+    const onSubmit = jest.fn();
+    const { getByLabelText, getByText } = await render(
+      <CycleProfileForm
+        initialValues={initialValues}
+        onSubmit={onSubmit}
+        submitLabel="Save profile"
+      />,
+    );
+
+    await fireEvent.changeText(getByLabelText('Typical period duration in days'), '40');
+    await fireEvent.changeText(getByLabelText('Last period start date'), '2026-02-30');
+    await fireEvent.press(getByText('Save profile'));
+
+    await waitFor(() =>
+      expect(getByText('Period length cannot exceed cycle length.')).toBeTruthy(),
+    );
+    expect(getByText('Enter a valid date in YYYY-MM-DD format.')).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('shows a busy state while saving', async () => {
+    let resolveSubmit: () => void = () => undefined;
+    const onSubmit = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSubmit = resolve;
+        }),
+    );
+    const { getByText, queryByText } = await render(
+      <CycleProfileForm
+        initialValues={initialValues}
+        onSubmit={onSubmit}
+        submitLabel="Save profile"
+      />,
+    );
+
+    const pressPromise = fireEvent.press(getByText('Save profile'));
+    await waitFor(() => expect(queryByText('Save profile')).toBeNull());
+    await act(async () => resolveSubmit());
+    await pressPromise;
+    await waitFor(() => expect(getByText('Save profile')).toBeTruthy());
+  });
+
   it('displays save errors returned by the profile service', async () => {
     const onSubmit = jest.fn().mockRejectedValue(new Error('Unable to save right now.'));
     const { getByText } = await render(
@@ -59,5 +103,19 @@ describe('CycleProfileForm', () => {
 
     await fireEvent.press(getByText('Save profile'));
     await waitFor(() => expect(getByText('Unable to save right now.')).toBeTruthy());
+  });
+
+  it('shows a generic message when saving fails without an Error object', async () => {
+    const onSubmit = jest.fn().mockRejectedValue('unknown failure');
+    const { getByText } = await render(
+      <CycleProfileForm
+        initialValues={initialValues}
+        onSubmit={onSubmit}
+        submitLabel="Save profile"
+      />,
+    );
+
+    await fireEvent.press(getByText('Save profile'));
+    await waitFor(() => expect(getByText('Unable to save your profile.')).toBeTruthy());
   });
 });

@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { getProfiles } from './profileService';
@@ -86,7 +86,7 @@ describe('ProfileProvider', () => {
   });
 
   it('clears profile data when the user signs out', async () => {
-    const { getByText, rerender } = await render(
+    const { getByText, getByTestId, rerender } = await render(
       <ProfileProvider>
         <ProfileLabel />
       </ProfileProvider>,
@@ -100,5 +100,36 @@ describe('ProfileProvider', () => {
       </ProfileProvider>,
     );
     await waitFor(() => expect(getByText('No profile')).toBeTruthy());
+    await fireEvent.press(getByTestId('refresh'));
+    expect(getProfiles).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores profile results that arrive after the provider unmounts', async () => {
+    let resolveProfile: (value: {
+      accountProfile: null;
+      cycleProfile: null;
+    }) => void = () => undefined;
+    const pending = new Promise<{ accountProfile: null; cycleProfile: null }>((resolve) => {
+      resolveProfile = resolve;
+    });
+    jest.mocked(getProfiles).mockReturnValue(pending);
+
+    const { unmount } = await render(
+      <ProfileProvider>
+        <ProfileLabel />
+      </ProfileProvider>,
+    );
+    unmount();
+
+    await act(async () => {
+      resolveProfile({ accountProfile: null, cycleProfile: null });
+      await pending;
+    });
+  });
+
+  it('throws when the profile hook is used outside its provider', () => {
+    expect(() => render(<ProfileLabel />)).toThrow(
+      'useProfile must be used inside ProfileProvider.',
+    );
   });
 });
