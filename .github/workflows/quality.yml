@@ -20,6 +20,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Install Cloud Functions dependencies
+        run: npm --prefix functions install --ignore-scripts
+      - name: Audit Cloud Functions dependencies
+        run: npm --prefix functions audit --audit-level=critical
+      - name: Build and test Cloud Functions
+        run: npm --prefix functions test
       - name: Report dependency audit
         run: |
           npm audit --json > /tmp/npm-audit.json || true
