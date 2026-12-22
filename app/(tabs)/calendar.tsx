@@ -53,8 +53,6 @@ export default function CalendarScreen() {
 
   const reload = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
-    setError(null);
     try {
       const [nextPeriods, nextLogs] = await Promise.all([
         getPeriods(user.uid),
@@ -62,6 +60,7 @@ export default function CalendarScreen() {
       ]);
       setPeriods(nextPeriods);
       setLoggedDates(nextLogs.map((log) => log.date));
+      setError(null);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
     } finally {
@@ -180,7 +179,10 @@ export default function CalendarScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Previous month"
-              onPress={() => setMonthDate((current) => shiftMonth(current, -1))}
+              onPress={() => {
+                setLoading(true);
+                setMonthDate((current) => shiftMonth(current, -1));
+              }}
               style={styles.monthArrow}
             >
               <Text style={styles.monthArrowText}>‹</Text>
@@ -189,7 +191,10 @@ export default function CalendarScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Next month"
-              onPress={() => setMonthDate((current) => shiftMonth(current, 1))}
+              onPress={() => {
+                setLoading(true);
+                setMonthDate((current) => shiftMonth(current, 1));
+              }}
               style={styles.monthArrow}
             >
               <Text style={styles.monthArrowText}>›</Text>
