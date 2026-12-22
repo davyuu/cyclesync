@@ -200,6 +200,33 @@ describe('Firestore owner profile rules', () => {
     );
   });
 
+  it('keeps the period overlap index private to its owner', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    const indexRef = doc(ownerDb, 'periodIndexes/owner');
+    await assertSucceeds(
+      setDoc(indexRef, {
+        ownerId: 'owner',
+        profileId: 'owner',
+        periods: [{ id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' }],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(getDoc(indexRef));
+    await assertSucceeds(
+      updateDoc(indexRef, {
+        periods: [],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(getDoc(doc(partnerDb, 'periodIndexes/owner')));
+  });
+
   it('allows an owner to create, query, update and delete their own periods', async () => {
     const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
     const periodRef = doc(db, 'periods/period-1');
