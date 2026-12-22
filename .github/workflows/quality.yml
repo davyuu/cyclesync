@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Cloud Functions dependencies
-        run: npm --prefix functions install --ignore-scripts
+        run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
         run: npm --prefix functions audit --audit-level=critical
       - name: Build and test Cloud Functions
