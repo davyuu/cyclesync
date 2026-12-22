@@ -1,5 +1,7 @@
 import {
   collection,
+  doc,
+  getDoc,
   getDocs,
   getFirestore,
   query,
@@ -105,4 +107,30 @@ export function revokeShare(shareId: string) {
 
 export function leaveShare(shareId: string) {
   return callable<{ shareId: string }, { left: boolean }>('leaveShare', { shareId });
+}
+
+export type SharedProjection = {
+  summary: Record<string, unknown>;
+  days: Record<string, unknown>[];
+};
+
+export async function getSharedProjection(
+  shareId: string,
+  permissionLevel: SharePermissionLevel,
+): Promise<SharedProjection> {
+  if (!shareId.trim()) throw new Error('A share ID is required.');
+  const db = getDatabase();
+  const summaryRef = doc(db, 'sharedProfiles', shareId);
+  const daysRef = collection(db, 'sharedProfiles', shareId, 'days');
+  const [summarySnapshot, daysSnapshot] = await Promise.all([
+    getDoc(summaryRef),
+    getDocs(query(daysRef, where('permissionLevel', '==', permissionLevel))),
+  ]);
+  if (!summarySnapshot.exists()) {
+    throw new Error('This shared profile is no longer available.');
+  }
+  return {
+    summary: summarySnapshot.data(),
+    days: daysSnapshot.docs.map((item) => ({ id: item.id, ...item.data() })),
+  };
 }
