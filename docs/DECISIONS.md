@@ -35,3 +35,7 @@ New profiles default to a 28-day cycle and 5-day period. Accept cycle preference
 ## D-009 — Firestore owner profile rules
 
 Allow only exact-document owner access to `users/{uid}` and `cycleProfiles/{uid}`; deny collection listing, cross-UID access, unknown fields and all other collections until their own milestones define and test them. Owner IDs and creation timestamps are immutable.
+
+## D-010 — Deterministic cycle estimate algorithm
+
+Use date-only UTC calendar arithmetic and an explicit `asOfDate` for deterministic results. Derive up to six recent plausible cycle intervals (15–60 days), use the median for typical cycle length, and apply a conservative median-deviation outlier filter when at least three intervals exist. Use completed period durations for the median period length; use configured preferences when observed data is unavailable. A single onboarding last-period date is only an anchor and keeps confidence low. Estimate ovulation 14 days before the next predicted period and the fertile window from five days before through one day after that estimate. Return uncertainty range and human-readable confidence reasons. Never merge predictions into actual records or present estimates as contraception.

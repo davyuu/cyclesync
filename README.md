@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestone 0 foundation is automated-test complete. Milestone 1 Google authentication is implemented in source for web and native; Firebase/Google development OAuth configuration and real platform sign-in checks remain. Milestone 2 profile and onboarding implementation is underway, including owner-scoped Firestore rules and emulator tests. Cycle tracking, daily logs and partner sharing are not implemented yet.
+> **Project status:** Milestones 0–2 are merged and automated-test complete. Milestone 3 cycle calculation engine is in progress. Live Google OAuth and real platform sign-in checks remain external configuration/device tasks. Period and daily-log persistence, partner sharing, notifications, export/deletion and production deployment are not implemented yet.
 
 ## Start here
 
@@ -31,8 +31,8 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 1 Google sign-in flow for web and native
 - [x] Firebase auth-state restoration, sign-out and protected routes
 - [ ] Milestone 1 live OAuth and iOS/Android device verification
-- [ ] Milestone 2 — User profile and onboarding (implementation underway; CI pending)
-- [ ] Milestone 3 — Cycle calculation engine
+- [x] Milestone 2 — User profile and onboarding (merged; Firestore rules emulator tests pass)
+- [ ] Milestone 3 — Cycle calculation engine (implementation underway)
 - [ ] Milestone 4 — Calendar and daily tracking
 - [ ] Milestone 5 — Partner sharing
 - [ ] Milestone 6 — Notifications and privacy lifecycle
