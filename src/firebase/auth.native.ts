@@ -1,11 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  connectAuthEmulator,
-  getAuth,
-  getReactNativePersistence,
-  initializeAuth,
-  type Auth,
-} from 'firebase/auth';
+import { connectAuthEmulator, getAuth, initializeAuth, type Auth } from 'firebase/auth';
+import { getReactNativePersistence } from 'firebase/auth/react-native';
 import { getFirebaseClient } from '@/firebase/client';
 
 let cachedAuth: Auth | null = null;

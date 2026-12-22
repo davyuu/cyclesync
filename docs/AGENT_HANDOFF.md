@@ -52,6 +52,7 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 Milestone 0 automated validation is complete on branch `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`. PR #1 remains open/draft and does not block the next milestone.
 
 Milestone 1 cross-platform Google authentication is implemented in source on `milestone/01-authentication`:
+
 - Firebase Auth uses browser persistence on web and AsyncStorage-backed persistence on native.
 - Web uses Firebase Google popup sign-in; native uses Expo AuthSession's Google ID-token flow and Firebase credentials.
 - Auth state is observed centrally; sign-in, sign-out, protected routes and settings account identity are wired.

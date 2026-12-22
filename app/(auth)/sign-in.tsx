@@ -61,8 +61,8 @@ export default function SignInScreen() {
         </Pressable>
         {!googleReady ? (
           <Text style={styles.notice}>
-            Google sign-in is not configured for this platform yet. Add the platform OAuth client
-            ID to your local environment.
+            Google sign-in is not configured for this platform yet. Add the platform OAuth client ID
+            to your local environment.
           </Text>
         ) : null}
         {error ? (

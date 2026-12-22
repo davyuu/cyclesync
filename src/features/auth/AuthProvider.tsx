@@ -1,8 +1,5 @@
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithCredential,
-  signInWithPopup,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
@@ -19,6 +16,7 @@ import {
 } from 'react';
 import { Platform } from 'react-native';
 import { getFirebaseAuth } from '@/firebase/auth';
+import { completeGoogleSignIn } from '@/features/auth/googleSignIn';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -96,7 +94,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     try {
       const auth = getFirebaseAuth();
       if (Platform.OS === 'web') {
-        await signInWithPopup(auth, new GoogleAuthProvider());
+        await completeGoogleSignIn(auth);
         return;
       }
 
@@ -123,7 +121,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         throw new Error('Google did not return an ID token. Check the native OAuth client setup.');
       }
 
-      await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+      await completeGoogleSignIn(auth, idToken);
     } catch (authError) {
       setError(readableError(authError));
       throw authError;
