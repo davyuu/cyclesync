@@ -309,8 +309,12 @@ describe('Firestore owner profile rules', () => {
   });
 
   it('prevents partners from reading owner logs and private details', async () => {
-    const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
-    const partnerDb = testEnv.authenticatedContext('partner', { email: 'partner@example.com' }).firestore();
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
     await assertSucceeds(setDoc(doc(ownerDb, 'dailyLogs/owner_2026-03-03'), dailyLogData('owner')));
     await assertSucceeds(
       setDoc(doc(ownerDb, 'privateDailyDetails/owner_2026-03-03'), privateDetailsData('owner')),
@@ -332,5 +336,4 @@ describe('Firestore owner profile rules', () => {
     await assertFails(setDoc(doc(db, 'shareInvites/invite-1'), { ownerId: 'owner' }));
     await assertFails(getDoc(doc(db, 'sharedProfiles/share-1')));
   });
-
 });
