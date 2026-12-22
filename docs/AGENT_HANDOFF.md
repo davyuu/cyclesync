@@ -49,11 +49,11 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 ## Current checkpoint
 
-Milestone 0 automated validation is complete on `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`.
+Milestone 0 is merged to `main` via PR #1 (merge commit `159698404f9713073ad2a3ff5911edbb9cf71e3d`).
 
-Milestone 1 authentication implementation and automated CI are complete on `milestone/01-authentication`. PR #2 remains open/draft. Live OAuth, Auth Emulator smoke test and native device verification remain external manual checks because no development Firebase project/OAuth client IDs or device environment are configured.
+Milestone 1 is merged to `main` via PR #4 (merge commit `5fe5c02cc4b8fb376026738d9a63a83261959414`). Google sign-in, persistence, sign-out, protected routes and tests are implemented. Live OAuth, Auth Emulator smoke test and native device verification remain external manual checks because no development Firebase project/OAuth client IDs or device environment are configured.
 
-Milestone 2 implementation is in progress on `milestone/02-onboarding`, PR #3:
+Milestone 2 implementation and push CI are complete on `milestone/02-onboarding-mainline`, commit `d430b8ac200f7ff3c70e9dbdf75aaa955ac3680f`; PR #5 is open. Final push workflow passed unit tests (14 suites / 61 tests), Firestore Emulator security tests (9/9), format, lint, typecheck, Expo compatibility/config/prebuild and web export. The PR-triggered workflow is pending. M2 includes:
 
 - Separate owner account and cycle profile documents.
 - Onboarding for display name, cycle length, period duration and optional last-period date.
