@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import {
   FieldValue,
   Timestamp,
   getFirestore,
   type DocumentData,
+  type DocumentSnapshot,
   type QueryDocumentSnapshot,
 } from 'firebase-admin/firestore';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
@@ -102,6 +102,9 @@ function safeInvite(snapshot: QueryDocumentSnapshot<DocumentData>, ownerDisplayN
 
 export const createShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
+  if (!actor.emailVerified) {
+    throw new HttpsError('failed-precondition', 'Verify your account email before sending an invitation.');
+  }
   const recipientEmail = String(request.data.recipientEmail ?? '').trim().toLowerCase();
   const permissionLevel = requirePermission(request.data.permissionLevel);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
