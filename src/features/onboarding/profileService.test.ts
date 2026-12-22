@@ -66,7 +66,9 @@ describe('profile service', () => {
     };
     jest
       .mocked(runTransaction)
-      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
+      .mockImplementation(
+        (async (_database, callback) => callback(transaction as never)) as never,
+      );
 
     await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
@@ -109,7 +111,9 @@ describe('profile service', () => {
     };
     jest
       .mocked(runTransaction)
-      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
+      .mockImplementation(
+        (async (_database, callback) => callback(transaction as never)) as never,
+      );
 
     await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
