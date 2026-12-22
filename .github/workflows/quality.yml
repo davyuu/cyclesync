@@ -39,6 +39,11 @@ jobs:
         run: |
           npx prettier --write "app/(tabs)/tracking.tsx"
           git diff -- "app/(tabs)/tracking.tsx"
+      - name: Show Tracking formatting patch
+        if: failure()
+        run: |
+          npx prettier --write "app/(tabs)/tracking.tsx"
+          git diff -- "app/(tabs)/tracking.tsx"
       - name: Lint
         run: npm run lint
       - name: Typecheck
