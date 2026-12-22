@@ -1,0 +1,30 @@
+name: Resolve Firestore rules test dependency
+
+on:
+  push:
+    branches: ['milestone/02-onboarding']
+    paths: ['.github/workflows/resolve-rules-test-deps.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: milestone/02-onboarding
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Add Firestore rules test dependency
+        run: npm install --save-dev @firebase/rules-unit-testing
+      - name: Commit package and lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "build(test): add Firestore rules unit testing"
+          git push origin HEAD:milestone/02-onboarding

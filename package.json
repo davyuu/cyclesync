@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
+    "test:rules": "npx --yes firebase-tools emulators:exec --only firestore --project demo-cyclesync \"jest --runInBand src/features/onboarding/firestore.rules.test.ts\"",
     "firebase:emulators": "firebase emulators:start --only auth,firestore"
   },
   "dependencies": {

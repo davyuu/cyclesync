@@ -3,6 +3,11 @@ name: Quality checks
 on:
   push:
     branches: [main, 'milestone/**']
+    paths-ignore:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/quality.yml'
+      - '.github/workflows/resolve-rules-test-deps.yml'
   pull_request:
     branches: [main, 'milestone/**']
 
@@ -40,5 +45,11 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test -- --coverage
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Firestore security rules tests
+        run: npm run test:rules
       - name: Export web build
         run: npm run export:web
