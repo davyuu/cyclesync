@@ -1,6 +1,10 @@
 import { calculateCycleInsights, type PeriodRecord } from './cycleEngine';
 
-const period = (id: string, startDate: string, endDate: string | null = null): PeriodRecord => ({
+const period = (
+  id: string,
+  startDate: string,
+  endDate: string | null = null,
+): PeriodRecord => ({
   id,
   startDate,
   endDate,
