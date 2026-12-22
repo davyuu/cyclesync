@@ -56,7 +56,8 @@ export function validatePeriodInput(
       (period) => period.id !== excludeId && overlaps(input, period),
     );
     if (conflict) {
-      errors.overlap = 'This period overlaps another recorded period. Update the existing dates first.';
+      errors.overlap =
+        'This period overlaps another recorded period. Update the existing dates first.';
     }
   }
   return errors;
