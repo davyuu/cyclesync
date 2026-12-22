@@ -82,6 +82,13 @@ export function createShareInvite(input: {
   );
 }
 
+export function previewShareInvite(token: string) {
+  return callable<
+    { token: string },
+    { inviteId: string; ownerDisplayName: string; permissionLevel: SharePermissionLevel; expiresAt: string }
+  >('previewShareInvite', { token });
+}
+
 export function acceptShareInvite(token: string) {
   return callable<{ token: string }, { shareId: string }>('acceptShareInvite', { token });
 }
