@@ -1,8 +1,4 @@
-import {
-  onAuthStateChanged,
-  signOut as firebaseSignOut,
-  type User,
-} from 'firebase/auth';
+import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import {
