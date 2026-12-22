@@ -37,8 +37,8 @@ jobs:
       - name: Show Prettier formatting patch
         if: failure()
         run: |
-          npx prettier --write "app/(tabs)/calendar.tsx" "app/(tabs)/index.tsx" "app/(tabs)/tracking.tsx" src/features/onboarding/firestore.rules.test.ts src/features/tracking/*.ts
-          git diff -- "app/(tabs)/calendar.tsx" "app/(tabs)/index.tsx" "app/(tabs)/tracking.tsx" src/features/onboarding/firestore.rules.test.ts src/features/tracking
+          npx prettier --write docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/PROGRESS.md
+          git diff -- docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/PROGRESS.md
       - name: Lint
         run: npm run lint
       - name: Typecheck
