@@ -8,8 +8,6 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  setDoc,
-  updateDoc,
   where,
 } from 'firebase/firestore';
 import { getFirebaseClient } from '@/firebase/client';
