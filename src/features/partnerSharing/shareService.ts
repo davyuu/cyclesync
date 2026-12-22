@@ -1,0 +1,108 @@
+import {
+  collection,
+  getDocs,
+  getFirestore,
+  query,
+  where,
+} from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
+import { getFirebaseClient } from '@/firebase/client';
+import { getFirebaseFunctions } from '@/firebase/functions';
+import type { SharePermissionLevel } from '../../../functions/src/domain';
+
+export type ShareRecord = {
+  id: string;
+  ownerId: string;
+  profileId: string;
+  partnerId: string;
+  partnerEmail: string;
+  partnerDisplayName: string;
+  ownerDisplayName: string;
+  permissionLevel: SharePermissionLevel;
+  status: 'active' | 'revoked' | 'left';
+  createdAt?: unknown;
+};
+
+export type ShareInvite = {
+  inviteId: string;
+  ownerId: string;
+  profileId: string;
+  recipientEmail: string;
+  ownerDisplayName: string | null;
+  permissionLevel: SharePermissionLevel;
+  status: string;
+  expiresAt: string | null;
+};
+
+function getDatabase() {
+  const app = getFirebaseClient();
+  if (!app) throw new Error('Partner sharing is unavailable in mock mode.');
+  return getFirestore(app);
+}
+
+function callable<TInput extends object, TOutput>(name: string, input: TInput) {
+  return httpsCallable<TInput, TOutput>(getFirebaseFunctions(), name)(input).then(
+    (result) => result.data,
+  );
+}
+
+export async function getShares(uid: string): Promise<ShareRecord[]> {
+  if (!uid.trim()) throw new Error('A signed-in account is required.');
+  const shares = collection(getDatabase(), 'shares');
+  const [owned, joined] = await Promise.all([
+    getDocs(query(shares, where('ownerId', '==', uid))),
+    getDocs(query(shares, where('partnerId', '==', uid))),
+  ]);
+  const byId = new Map<string, ShareRecord>();
+  for (const item of [...owned.docs, ...joined.docs]) {
+    byId.set(item.id, { id: item.id, ...item.data() } as ShareRecord);
+  }
+  return [...byId.values()].sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+    return a.partnerDisplayName.localeCompare(b.partnerDisplayName);
+  });
+}
+
+export function listShareInvites() {
+  return callable<Record<string, never>, { outgoing: ShareInvite[]; incoming: ShareInvite[] }>(
+    'listShareInvites',
+    {},
+  );
+}
+
+export function createShareInvite(input: {
+  recipientEmail: string;
+  permissionLevel: SharePermissionLevel;
+}) {
+  return callable<typeof input, { inviteId: string; token: string; permissionLevel: SharePermissionLevel; expiresAt: string }>(
+    'createShareInvite',
+    input,
+  );
+}
+
+export function acceptShareInvite(token: string) {
+  return callable<{ token: string }, { shareId: string }>('acceptShareInvite', { token });
+}
+
+export function declineShareInvite(token: string) {
+  return callable<{ token: string }, { declined: boolean }>('declineShareInvite', { token });
+}
+
+export function revokeShareInvite(inviteId: string) {
+  return callable<{ inviteId: string }, { revoked: boolean }>('revokeShareInvite', { inviteId });
+}
+
+export function updateSharePermission(shareId: string, permissionLevel: SharePermissionLevel) {
+  return callable<
+    { shareId: string; permissionLevel: SharePermissionLevel },
+    { updated: boolean; permissionLevel: SharePermissionLevel }
+  >('updateSharePermission', { shareId, permissionLevel });
+}
+
+export function revokeShare(shareId: string) {
+  return callable<{ shareId: string }, { revoked: boolean }>('revokeShare', { shareId });
+}
+
+export function leaveShare(shareId: string) {
+  return callable<{ shareId: string }, { left: boolean }>('leaveShare', { shareId });
+}
