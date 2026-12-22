@@ -1,10 +1,12 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { completeGoogleSignIn } from './googleSignIn';
 
 jest.mock('firebase/auth', () => ({
   GoogleAuthProvider: jest.fn(),
   signInWithPopup: jest.fn(),
 }));
+
+const { completeGoogleSignIn } = require('./googleSignIn.ts') as typeof import('./googleSignIn');
 
 describe('completeGoogleSignIn for web', () => {
   it('uses Firebase Google popup authentication', async () => {

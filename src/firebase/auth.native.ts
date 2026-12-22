@@ -5,7 +5,6 @@ import { getReactNativePersistence } from 'firebase/auth';
 import { getFirebaseClient } from '@/firebase/client';
 
 let cachedAuth: Auth | null = null;
-let emulatorConnected = false;
 
 export function getFirebaseAuth(): Auth {
   if (cachedAuth) {
@@ -34,15 +33,14 @@ export function getFirebaseAuth(): Auth {
       throw error;
     }
   }
-  cachedAuth = auth;
 
   const emulatorHost = process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST;
-  if (__DEV__ && emulatorHost && !emulatorConnected) {
+  if (__DEV__ && emulatorHost) {
     connectAuthEmulator(auth, `http://${emulatorHost}:9099`, {
       disableWarnings: true,
     });
-    emulatorConnected = true;
   }
 
+  cachedAuth = auth;
   return auth;
 }
