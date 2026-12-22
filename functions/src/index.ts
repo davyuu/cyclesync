@@ -6,17 +6,18 @@ import {
   type DocumentData,
   type DocumentSnapshot,
   type QueryDocumentSnapshot,
+  type DocumentSnapshot,
 } from 'firebase-admin/firestore';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall, type CallableRequest } from 'firebase-functions/v2/https';
 import { addDays } from '../../src/features/cycles/dateOnly.js';
+import type { SharePermissionLevel } from '../../src/features/partnerSharing/types.js';
 import {
   buildShareProjection,
   createInviteToken,
   hashInviteToken,
   isSharePermissionLevel,
   type ShareDailyLog,
-  type SharePermissionLevel,
 } from './domain.js';
 
 const REGION = 'us-central1';
@@ -510,8 +511,8 @@ async function refreshOwnerShares(ownerId: string, profileId: string) {
 }
 
 function sourceOwnerAndProfile(
-  before: QueryDocumentSnapshot<DocumentData> | undefined,
-  after: QueryDocumentSnapshot<DocumentData> | undefined,
+  before: DocumentSnapshot<DocumentData> | undefined,
+  after: DocumentSnapshot<DocumentData> | undefined,
 ) {
   const data = after?.data() ?? before?.data();
   if (!data?.ownerId || !data?.profileId) return null;
