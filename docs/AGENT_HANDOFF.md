@@ -74,3 +74,18 @@ Branch: `milestone/03-cycle-engine`, based on main commit `947f52578135f1be64679
 Added `src/features/cycles/dateOnly.ts` and `cycleEngine.ts` with tests. The engine accepts actual period records, cycle/period preferences, an optional last-period anchor, and an explicit date-only reference date. It returns actual periods separately from predicted next period/range, estimated ovulation, fertile window, cycle day, phase, observed summaries and confidence reasons. Date arithmetic uses UTC calendar days. It does not persist period history; that is M4.
 
 The M3 implementation and CI are in progress. Review the cycle algorithm and test output before merging. Continue automatically into M4 after M3 is validated.
+
+
+## Current Milestone 3 and 4 checkpoint
+
+Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. The cycle engine uses strict date-only UTC arithmetic, up to six recent plausible intervals, median estimates, conservative outlier handling, a preference fallback, phase/day estimates, ovulation/fertile window estimates, uncertainty ranges and confidence metadata. CI passed 16 suites / 80 tests; 97.5% statements, 95.23% branches, 98.43% functions and 98.83% lines.
+
+Milestone 4 branch: `milestone/04-calendar`, based on main commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Current changes add:
+- `src/features/tracking/validation.ts` for period overlap/date validation and daily log validation.
+- `src/features/tracking/trackingService.ts` for owner-scoped period and daily-log CRUD.
+- Separate `dailyLogs` and `privateDailyDetails` documents. Private notes and sexual activity must never be put in `dailyLogs`.
+- Firestore owner-only rules and indexes for period/log reads; partner sharing and invite collections remain denied.
+- Calendar grid/day markers and initial Calendar, Tracking and dashboard screens.
+- Tests for date grid, marker logic, validation, service behavior and Firestore security.
+
+M4 CI has not yet been validated. Review rules carefully, especially optional missing-document reads in `dailyLogs` and `privateDailyDetails`, before treating security as verified. Continue autonomously through M4 and subsequent milestones.
