@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+// @ts-expect-error node-fetch v2 is used as a test-only fetch polyfill and has no bundled types.
+import nodeFetch from 'node-fetch';
 import {
   assertFails,
   assertSucceeds,
@@ -14,12 +16,14 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  query,
+  where,
 } from 'firebase/firestore';
 
 let testEnv: RulesTestEnvironment;
 
 // Use node-fetch explicitly: Jest's VM fetch implementation is not suitable for emulator HTTP calls.
-globalThis.fetch = require('node-fetch') as typeof globalThis.fetch;
+globalThis.fetch = nodeFetch as typeof globalThis.fetch;
 
 const accountData = (uid: string, email: string) => ({
   uid,
@@ -36,6 +40,39 @@ const cycleData = (ownerId: string) => ({
   periodLengthPreference: 5,
   lastPeriodStartDate: null,
   onboardingCompleted: true,
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
+
+const periodData = (uid: string) => ({
+  ownerId: uid,
+  profileId: uid,
+  startDate: '2026-03-01',
+  endDate: '2026-03-05',
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
+
+const dailyLogData = (uid: string) => ({
+  ownerId: uid,
+  profileId: uid,
+  date: '2026-03-03',
+  flow: 'light',
+  mood: 'calm',
+  symptoms: ['cramps', 'headache'],
+  energy: 3,
+  sleepHours: 7.5,
+  sleepQuality: 4,
+  exerciseNote: 'Walked',
+  createdAt: serverTimestamp(),
+  updatedAt: serverTimestamp(),
+});
+
+const privateDetailsData = (uid: string) => ({
+  ownerId: uid,
+  profileId: uid,
+  privateNotes: 'Only the owner can read this.',
+  sexualActivity: 'Private detail',
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
 });
@@ -163,9 +200,169 @@ describe('Firestore owner profile rules', () => {
     );
   });
 
-  it('keeps other collections denied until their own milestones', async () => {
+  it('keeps the period overlap index private to its owner', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    const indexRef = doc(ownerDb, 'periodIndexes/owner');
+    await assertSucceeds(
+      setDoc(indexRef, {
+        ownerId: 'owner',
+        profileId: 'owner',
+        periods: [{ id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' }],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(getDoc(indexRef));
+    await assertSucceeds(
+      updateDoc(indexRef, {
+        periods: [],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(getDoc(doc(partnerDb, 'periodIndexes/owner')));
+  });
+
+  it('allows an owner to create, query, update and delete their own periods', async () => {
     const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
-    await assertFails(setDoc(doc(db, 'dailyLogs/log-1'), { ownerId: 'owner' }));
-    await assertFails(getDoc(doc(db, 'privateDailyDetails/detail-1')));
+    const periodRef = doc(db, 'periods/period-1');
+    await assertSucceeds(setDoc(periodRef, periodData('owner')));
+    await assertSucceeds(getDoc(periodRef));
+    const ownPeriods = query(
+      collection(db, 'periods'),
+      where('ownerId', '==', 'owner'),
+      where('profileId', '==', 'owner'),
+    );
+    await assertSucceeds(getDocs(ownPeriods));
+    await assertSucceeds(
+      updateDoc(periodRef, {
+        endDate: '2026-03-06',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(deleteDoc(periodRef));
+  });
+
+  it('rejects invalid period dates, reversed ranges, spoofed ownership and extra fields', async () => {
+    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    await assertFails(
+      setDoc(doc(db, 'periods/invalid-date'), {
+        ...periodData('owner'),
+        startDate: '2026-2-30',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(db, 'periods/reversed'), {
+        ...periodData('owner'),
+        startDate: '2026-03-05',
+        endDate: '2026-03-01',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(db, 'periods/spoofed'), {
+        ...periodData('partner'),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(db, 'periods/extra'), {
+        ...periodData('owner'),
+        notes: 'Should not be in the period document.',
+      }),
+    );
+  });
+
+  it('prevents another signed-in user from reading or changing an owner period', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    await assertSucceeds(setDoc(doc(ownerDb, 'periods/period-1'), periodData('owner')));
+    await assertFails(getDoc(doc(partnerDb, 'periods/period-1')));
+    await assertFails(
+      updateDoc(doc(partnerDb, 'periods/period-1'), {
+        endDate: '2026-03-07',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(deleteDoc(doc(partnerDb, 'periods/period-1')));
+  });
+
+  it('stores owner daily logs separately from private details', async () => {
+    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    const logRef = doc(db, 'dailyLogs/owner_2026-03-03');
+    const detailRef = doc(db, 'privateDailyDetails/owner_2026-03-03');
+    await assertSucceeds(getDoc(logRef));
+    await assertSucceeds(getDoc(detailRef));
+    await assertSucceeds(setDoc(logRef, dailyLogData('owner')));
+    await assertSucceeds(setDoc(detailRef, privateDetailsData('owner')));
+    const logSnapshot = await getDoc(logRef);
+    expect(logSnapshot.data()).not.toHaveProperty('privateNotes');
+    expect(logSnapshot.data()).not.toHaveProperty('sexualActivity');
+    await assertSucceeds(getDoc(detailRef));
+    const ownLogs = query(
+      collection(db, 'dailyLogs'),
+      where('ownerId', '==', 'owner'),
+      where('profileId', '==', 'owner'),
+      where('date', '>=', '2026-03-01'),
+      where('date', '<=', '2026-03-31'),
+    );
+    await assertSucceeds(getDocs(ownLogs));
+  });
+
+  it('rejects invalid daily log values and fields', async () => {
+    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    await assertFails(
+      setDoc(doc(db, 'dailyLogs/invalid'), {
+        ...dailyLogData('owner'),
+        energy: 9,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(db, 'dailyLogs/invalid-mood'), {
+        ...dailyLogData('owner'),
+        mood: 'unknown',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(db, 'dailyLogs/extra'), {
+        ...dailyLogData('owner'),
+        privateNotes: 'Private data must be stored separately.',
+      }),
+    );
+  });
+
+  it('prevents partners from reading owner logs and private details', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    await assertSucceeds(setDoc(doc(ownerDb, 'dailyLogs/owner_2026-03-03'), dailyLogData('owner')));
+    await assertSucceeds(
+      setDoc(doc(ownerDb, 'privateDailyDetails/owner_2026-03-03'), privateDetailsData('owner')),
+    );
+    await assertFails(getDoc(doc(partnerDb, 'dailyLogs/owner_2026-03-03')));
+    await assertFails(getDoc(doc(partnerDb, 'privateDailyDetails/owner_2026-03-03')));
+    await assertFails(getDoc(doc(partnerDb, 'dailyLogs/another-user_2026-03-03')));
+    await assertFails(getDoc(doc(partnerDb, 'privateDailyDetails/another-user_2026-03-03')));
+    await assertFails(
+      updateDoc(doc(partnerDb, 'privateDailyDetails/owner_2026-03-03'), {
+        privateNotes: 'Changed',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it('keeps invitation and shared projection collections denied', async () => {
+    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    await assertFails(setDoc(doc(db, 'shareInvites/invite-1'), { ownerId: 'owner' }));
+    await assertFails(getDoc(doc(db, 'sharedProfiles/share-1')));
   });
 });

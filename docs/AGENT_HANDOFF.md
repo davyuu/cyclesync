@@ -74,3 +74,18 @@ Branch: `milestone/03-cycle-engine`, based on main commit `947f52578135f1be64679
 Added `src/features/cycles/dateOnly.ts` and `cycleEngine.ts` with tests. The engine accepts actual period records, cycle/period preferences, an optional last-period anchor, and an explicit date-only reference date. It returns actual periods separately from predicted next period/range, estimated ovulation, fertile window, cycle day, phase, observed summaries and confidence reasons. Date arithmetic uses UTC calendar days. It does not persist period history; that is M4.
 
 The M3 implementation and CI are in progress. Review the cycle algorithm and test output before merging. Continue automatically into M4 after M3 is validated.
+
+## Current Milestone 3 and 4 checkpoint
+
+Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. The cycle engine uses strict date-only UTC arithmetic, up to six recent plausible intervals, median estimates, conservative outlier handling, a preference fallback, phase/day estimates, ovulation/fertile window estimates, uncertainty ranges and confidence metadata. CI passed 16 suites / 80 tests; 97.5% statements, 95.23% branches, 98.43% functions and 98.83% lines.
+
+Milestone 4 branch: `milestone/04-calendar`, based on main commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Current changes add:
+
+- `src/features/tracking/validation.ts` for period overlap/date validation and daily log validation.
+- `src/features/tracking/trackingService.ts` for owner-scoped period and daily-log CRUD.
+- Separate `dailyLogs` and `privateDailyDetails` documents. Private notes and sexual activity must never be put in `dailyLogs`.
+- Firestore owner-only rules and indexes for period/log reads; partner sharing and invite collections remain denied.
+- Calendar grid/day markers and initial Calendar, Tracking and dashboard screens.
+- Tests for date grid, marker logic, validation, service behavior and Firestore security.
+
+M4 automated validation passed on commit `a8f39ba08fa6de8000bd574bb6e9833e4a13c045`: 19 Jest suites / 105 tests, 97.22% statements, 93.2% branches, 97.82% functions, 98.52% lines; 15 Firestore Emulator rules tests; Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript and web export all passed. Optional missing-document reads are restricted to owner-prefixed deterministic IDs; existing documents require owner/profile matches. Full npm audit still reports 15 high / 19 moderate / zero critical advisories (D-016). No manual browser/device verification has been done. Open the M4 PR, wait for PR CI, merge if green, then continue to M5.

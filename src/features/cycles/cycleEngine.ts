@@ -33,7 +33,7 @@ export type CycleInsights = {
   confidence: Confidence;
   confidenceReasons: string[];
   isUsingPreferenceFallback: boolean;
-  actualPeriods: Array<{ id: string; startDate: DateOnly; endDate: DateOnly | null }>;
+  actualPeriods: { id: string; startDate: DateOnly; endDate: DateOnly | null }[];
 };
 
 const MIN_CYCLE_DAYS = 15;

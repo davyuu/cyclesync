@@ -9,6 +9,10 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function validDateOnly(value) {
+      return value is string && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
     function validAccount(uid) {
       return request.resource.data.keys().hasAll([
           'uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'
@@ -55,12 +59,87 @@ service cloud.firestore {
         && request.resource.data.periodLengthPreference <= request.resource.data.cycleLengthPreference
         && (
           request.resource.data.lastPeriodStartDate == null
-          || (
-            request.resource.data.lastPeriodStartDate is string
-            && request.resource.data.lastPeriodStartDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
-          )
+          || validDateOnly(request.resource.data.lastPeriodStartDate)
         )
         && request.resource.data.onboardingCompleted == true
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validPeriod() {
+      return request.resource.data.keys().hasAll([
+          'ownerId', 'profileId', 'startDate', 'endDate', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'profileId', 'startDate', 'endDate', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.profileId == request.auth.uid
+        && validDateOnly(request.resource.data.startDate)
+        && (
+          request.resource.data.endDate == null
+          || (
+            validDateOnly(request.resource.data.endDate)
+            && request.resource.data.endDate >= request.resource.data.startDate
+          )
+        )
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validDailyLog() {
+      return request.resource.data.keys().hasAll([
+          'ownerId', 'profileId', 'date', 'flow', 'mood', 'symptoms',
+          'energy', 'sleepHours', 'sleepQuality', 'exerciseNote', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'profileId', 'date', 'flow', 'mood', 'symptoms',
+          'energy', 'sleepHours', 'sleepQuality', 'exerciseNote', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.profileId == request.auth.uid
+        && validDateOnly(request.resource.data.date)
+        && request.resource.data.flow in [null, 'none', 'spotting', 'light', 'medium', 'heavy']
+        && request.resource.data.mood in [null, 'happy', 'calm', 'energetic', 'sad', 'anxious', 'irritable']
+        && request.resource.data.symptoms is list
+        && request.resource.data.symptoms.size() <= 20
+        && (
+          request.resource.data.energy == null
+          || (request.resource.data.energy is int && request.resource.data.energy >= 1 && request.resource.data.energy <= 5)
+        )
+        && (
+          request.resource.data.sleepHours == null
+          || (request.resource.data.sleepHours is number && request.resource.data.sleepHours >= 0.5 && request.resource.data.sleepHours <= 24)
+        )
+        && (
+          request.resource.data.sleepQuality == null
+          || (request.resource.data.sleepQuality is int && request.resource.data.sleepQuality >= 1 && request.resource.data.sleepQuality <= 5)
+        )
+        && (
+          request.resource.data.exerciseNote == null
+          || (request.resource.data.exerciseNote is string && request.resource.data.exerciseNote.size() <= 280)
+        )
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validPrivateDailyDetails() {
+      return request.resource.data.keys().hasAll([
+          'ownerId', 'profileId', 'privateNotes', 'sexualActivity', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'profileId', 'privateNotes', 'sexualActivity', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.profileId == request.auth.uid
+        && (
+          request.resource.data.privateNotes == null
+          || (request.resource.data.privateNotes is string && request.resource.data.privateNotes.size() <= 2000)
+        )
+        && (
+          request.resource.data.sexualActivity == null
+          || (request.resource.data.sexualActivity is string && request.resource.data.sexualActivity.size() <= 120)
+        )
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
     }
@@ -78,7 +157,6 @@ service cloud.firestore {
     }
 
     match /cycleProfiles/{profileId} {
-      // A user may check their own profile path before onboarding creates it.
       allow get: if signedIn() && profileId == request.auth.uid;
       allow list: if false;
       allow create: if signedIn()
@@ -103,8 +181,116 @@ service cloud.firestore {
         ]);
     }
 
-    // Periods, daily logs, private details, invites and shared projections remain denied
-    // until their dedicated milestones define and test their access boundaries.
+    match /periodIndexes/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasAll([
+          'ownerId', 'profileId', 'periods', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'profileId', 'periods', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == uid
+        && request.resource.data.profileId == uid
+        && request.resource.data.periods is list
+        && request.resource.data.periods.size() <= 1000
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if isUser(uid)
+        && resource.data.ownerId == uid
+        && request.resource.data.ownerId == uid
+        && request.resource.data.profileId == uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.periods is list
+        && request.resource.data.periods.size() <= 1000
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'periods', 'updatedAt'
+        ]);
+      allow delete: if isUser(uid) && resource.data.ownerId == uid;
+    }
+
+    match /periods/{periodId} {
+      allow get, list: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid;
+      allow create: if signedIn() && validPeriod();
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validPeriod()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'startDate', 'endDate', 'updatedAt'
+        ]);
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid;
+    }
+
+    match /dailyLogs/{logId} {
+      // New deterministic IDs are owner-prefixed; existing documents must prove ownership.
+      allow get: if signedIn()
+        && (
+          (!exists(/databases/$(database)/documents/dailyLogs/$(logId))
+            && logId.matches('^' + request.auth.uid + '_.*'))
+          || (
+            resource.data.ownerId == request.auth.uid
+            && resource.data.profileId == request.auth.uid
+          )
+        );
+      allow list: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid;
+      allow create: if signedIn() && validDailyLog();
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.profileId == resource.data.profileId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validDailyLog()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'date', 'flow', 'mood', 'symptoms', 'energy', 'sleepHours',
+          'sleepQuality', 'exerciseNote', 'updatedAt'
+        ]);
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid;
+    }
+
+    match /privateDailyDetails/{detailId} {
+      // Private detail IDs follow the same owner-prefixed deterministic convention.
+      allow get: if signedIn()
+        && (
+          (!exists(/databases/$(database)/documents/privateDailyDetails/$(detailId))
+            && detailId.matches('^' + request.auth.uid + '_.*'))
+          || (
+            resource.data.ownerId == request.auth.uid
+            && resource.data.profileId == request.auth.uid
+          )
+        );
+      allow list: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid;
+      allow create: if signedIn() && validPrivateDailyDetails();
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.profileId == resource.data.profileId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validPrivateDailyDetails()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'privateNotes', 'sexualActivity', 'updatedAt'
+        ]);
+      allow delete: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.profileId == request.auth.uid;
+    }
+
+    // Invitations and partner projections remain denied until the sharing milestone.
     match /{document=**} {
       allow read, write: if false;
     }
