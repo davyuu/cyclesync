@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+// @ts-expect-error node-fetch v2 is used as a test-only fetch polyfill and has no bundled types.
 import nodeFetch from 'node-fetch';
 import {
   assertFails,
