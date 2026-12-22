@@ -145,7 +145,13 @@ describe('tracking service', () => {
       expect.objectContaining({
         ownerId: 'owner',
         periods: [
-          { id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' },
+          {
+            id: 'p1',
+            ownerId: 'owner',
+            profileId: 'owner',
+            startDate: '2026-03-01',
+            endDate: '2026-03-05',
+          },
           {
             id: 'generated-period',
             startDate: '2026-03-06',
