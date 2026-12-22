@@ -34,6 +34,11 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Check formatting
         run: npm run format:check
+      - name: Show Prettier formatting patch
+        if: failure()
+        run: |
+          npx prettier --write src/features/cycles/cycleEngine.ts
+          git diff -- src/features/cycles/cycleEngine.ts
       - name: Lint
         run: npm run lint
       - name: Typecheck
