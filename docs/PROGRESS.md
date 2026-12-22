@@ -49,7 +49,6 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 2. Perform manual browser interaction and, when a development Firebase project/OAuth client IDs are available, live OAuth and iOS/Android device checks.
 3. Implement and validate Milestone 3 cycle calculation engine, then proceed automatically to Milestone 4.
 
-
 ## Milestone 3 — Cycle calculation engine (in progress)
 
 - Added pure date-only calendar arithmetic using UTC calendar-day operations, avoiding local timezone shifts.
