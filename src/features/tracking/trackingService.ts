@@ -74,39 +74,77 @@ export async function savePeriod(
     where('profileId', '==', uid),
   );
   const snapshot = await getDocs(periodsQuery);
-  const existing = snapshot.docs.map((item) => ({
+  const queriedPeriods = snapshot.docs.map((item) => ({
     id: item.id,
     ...item.data(),
   })) as StoredPeriod[];
-  const errors = validatePeriodInput(input, existing, periodId);
-  if (Object.keys(errors).length > 0) {
-    throw new Error(Object.values(errors)[0]);
-  }
+  const indexRef = doc(db, 'periodIndexes', uid);
+  const periodRef = periodId ? doc(db, 'periods', periodId) : doc(collection(db, 'periods'));
 
-  const timestamp = serverTimestamp();
-  const values = {
-    ownerId: uid,
-    profileId: uid,
-    startDate: input.startDate,
-    endDate: input.endDate,
-    updatedAt: timestamp,
-  };
-  if (periodId) {
-    const periodRef = doc(db, 'periods', periodId);
-    const current = await getDoc(periodRef);
-    if (!current.exists()) throw new Error('This period could not be found.');
-    await updateDoc(periodRef, values);
-    return periodId;
-  }
+  return runTransaction(db, async (transaction) => {
+    const indexSnapshot = await transaction.get(indexRef);
+    const indexedPeriods = indexSnapshot.exists()
+      ? (indexSnapshot.data().periods as PeriodRecord[])
+      : queriedPeriods;
+    const current = periodId ? await transaction.get(periodRef) : null;
+    if (periodId && !current?.exists()) throw new Error('This period could not be found.');
 
-  const periodRef = doc(collection(db, 'periods'));
-  await setDoc(periodRef, { ...values, createdAt: timestamp });
-  return periodRef.id;
+    const errors = validatePeriodInput(input, indexedPeriods, periodId);
+    if (Object.keys(errors).length > 0) {
+      throw new Error(Object.values(errors)[0]);
+    }
+
+    const timestamp = serverTimestamp();
+    const values = {
+      ownerId: uid,
+      profileId: uid,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      updatedAt: timestamp,
+    };
+    const id = periodRef.id;
+    const nextIndex = [
+      ...indexedPeriods.filter((period) => period.id !== id),
+      { id, startDate: input.startDate, endDate: input.endDate },
+    ];
+
+    if (current?.exists()) {
+      transaction.update(periodRef, values);
+    } else {
+      transaction.set(periodRef, { ...values, createdAt: timestamp });
+    }
+    transaction.set(indexRef, {
+      ownerId: uid,
+      profileId: uid,
+      periods: nextIndex,
+      createdAt: indexSnapshot.exists() ? indexSnapshot.data().createdAt : timestamp,
+      updatedAt: timestamp,
+    });
+    return id;
+  });
 }
 
 export async function deletePeriod(uid: string, periodId: string): Promise<void> {
   assertUid(uid);
-  await deleteDoc(doc(database(), 'periods', periodId));
+  const db = database();
+  const periodRef = doc(db, 'periods', periodId);
+  const indexRef = doc(db, 'periodIndexes', uid);
+  await runTransaction(db, async (transaction) => {
+    const [periodSnapshot, indexSnapshot] = await Promise.all([
+      transaction.get(periodRef),
+      transaction.get(indexRef),
+    ]);
+    if (!periodSnapshot.exists()) return;
+    transaction.delete(periodRef);
+    if (indexSnapshot.exists()) {
+      const indexData = indexSnapshot.data();
+      transaction.set(indexRef, {
+        ...indexData,
+        periods: (indexData.periods as PeriodRecord[]).filter((period) => period.id !== periodId),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  });
 }
 
 export async function getDailyLogs(
