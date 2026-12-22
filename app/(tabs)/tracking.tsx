@@ -50,7 +50,9 @@ export default function TrackingScreen() {
       setLogs(nextLogs);
       setError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.');
+      setError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.',
+        );
     } finally {
       setLoading(false);
     }
