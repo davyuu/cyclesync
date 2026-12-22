@@ -18,6 +18,11 @@ import {
 
 let testEnv: RulesTestEnvironment;
 
+// Jest's VM does not expose Node's built-in fetch; the rules SDK uses it to load rules.
+if (typeof globalThis.fetch !== 'function') {
+  globalThis.fetch = require('node-fetch') as typeof globalThis.fetch;
+}
+
 const accountData = (uid: string, email: string) => ({
   uid,
   displayName: 'Taylor',
