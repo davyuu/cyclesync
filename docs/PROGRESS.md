@@ -1,88 +1,65 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-21  
-**Current phase:** Milestone 0 automated validation is green on the final code/config cleanup commit `fd6a7645519ef4d62b96e8c30065fe9f00fba245` (push run #182 and pull-request run #183). Owner review and any manual browser/device smoke testing remain; no iOS/Android simulator or physical-device build was run.
+**Current phase:** Milestone 1 Google authentication implementation is committed and all automated CI checks pass on `milestone/01-authentication`, commit `a58a71b3fb02b35bc1ed20450f8ef0dbd317e1a0`. Live OAuth/device verification remains an external configuration task. Milestones are progress reports, not approval gates.
 
-## Accepted checkpoints
+## Milestone status
 
-### Planning checkpoint
-
-- [x] Product specification, privacy/security, architecture, milestones, handoff and decision log.
-- [x] Planning documents committed to GitHub.
-- **Planning checkpoint commit:** `c4950f3a52abcadc61de2c03b1bd764eab65200d`
-
-## Implementation milestones
-
-- **Milestone 0 — Foundation:** Automated checks complete; awaiting owner review. Branch: `milestone/00-foundation`. Draft PR #1.
-- **Milestone 1 — Authentication:** Not started; blocked on Milestone 0 acceptance.
-- **Milestone 2 — Onboarding:** Not started.
-- **Milestone 3 — Cycle engine:** Not started.
-- **Milestone 4 — Calendar and tracking:** Not started.
+- **Milestone 0 — Foundation:** Automated checks pass on `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`. PR #1 remains open/draft and does not block implementation.
+- **Milestone 1 — Authentication:** Web and native Google sign-in source is implemented; browser/native persistence, auth-state restoration, sign-out, protected routes, emulator wiring and tests are in place. Final automated CI is green. Live OAuth and real device sign-in remain unverified because no Firebase development project or Google OAuth client IDs are configured.
+- **Milestone 2 — User profile and onboarding:** Next implementation branch.
+- **Milestone 3 — Cycle calculation engine:** Not started.
+- **Milestone 4 — Calendar and daily tracking:** Not started.
 - **Milestone 5 — Partner sharing:** Not started.
 - **Milestone 6 — Notifications and privacy lifecycle:** Not started.
-- **Milestone 7 — Final QA and deployment readiness:** Not started.
+- **Milestone 7 — Full QA and deployment readiness:** Not started.
 
-## Milestone 0 implementation
+## Milestone 0 validation
 
-- Expo Router app entry and five tab destinations with a responsive placeholder dashboard.
-- Shared theme tokens and reusable page/card/placeholder components.
-- Firebase client initialization scaffold and fail-closed environment validation; no authentication or data access.
-- Explicit development-only mock mode, which bypasses Firebase configuration only when selected.
-- Deny-all Firestore rules and local Auth/Firestore emulator configuration.
-- Jest tests for Firebase config/client behavior, five tab registrations, placeholder rendering and theme tokens.
-- ESLint, Prettier, TypeScript, coverage thresholds, web export and GitHub Actions quality workflow.
-- Setup documentation, environment template and committed npm lockfile.
-- Expo SDK 58 dependencies aligned with `npx expo install --check`.
-- Firebase JS SDK upgraded to 13.5.1; Firestore resolves to 4.21.0 and gRPC JS to 1.14.7, removing the previously flagged vulnerable gRPC 1.9.16.
+- Expo SDK 58 foundation, five tabs, theme tokens, reusable components, Firebase configuration guard, explicit development-only mock mode, deny-all Firestore rules.
+- Automated checks passed: clean `npm ci`, Expo compatibility/config/prebuild, format, lint, typecheck, 5 Jest suites / 13 tests, and web export.
+- Coverage: 96.29% statements, 100% branches, 85.71% functions, 96.15% lines.
+- Full npm audit: 15 high, 19 moderate, zero critical. Remaining findings are documented in D-016; do not describe the dependency tree as vulnerability-free.
+- No native build, simulator/device launch or manual browser tapping was performed.
 
-## Final automated validation evidence
+## Milestone 1 implementation
 
-### GitHub Actions runs #158 (push) and #159 (pull request)
+- Firebase Auth initializes browser persistence on web and AsyncStorage-backed persistence on native.
+- Web Google sign-in uses Firebase `GoogleAuthProvider` and `signInWithPopup`.
+- Native Google sign-in uses Expo AuthSession's Google ID-token flow, then exchanges the ID token for a Firebase credential.
+- Platform-specific Firebase and Google sign-in adapters keep browser-only popup APIs out of native bundles.
+- Expo AuthSession, Expo WebBrowser and AsyncStorage dependencies are pinned to SDK-compatible versions in package.json and package-lock.json.
+- Google OAuth client IDs are supplied through public environment variables per platform; no credentials or secrets are committed.
+- Auth state is observed centrally, routes are guarded, and settings exposes account identity and sign-out.
+- Auth Emulator connection is available in development; a manual emulator smoke-test procedure is documented.
+- Firestore remains deny-all; profile creation and cycle data writes are not part of this milestone.
 
-Both runs passed on final cleanup commit `fd6a7645519ef4d62b96e8c30065fe9f00fba245` (push run #182 and pull-request run #183). The earlier implementation checkpoint also passed runs #158/#159.
+## Milestone 1 automated validation
 
-- `npm ci`: passed.
-- Full dependency audit report: completed and retained in CI logs.
-- Critical dependency audit gate: passed (no critical findings).
-- `npx expo install --check`: passed.
-- `npx expo config --type public`: passed.
-- `npx expo prebuild --no-install --platform all --clean`: passed for iOS and Android project generation. The initial prebuild surfaced two config warnings: `android.edgeToEdgeEnabled` is obsolete because Android 16 enforces edge-to-edge, and `userInterfaceStyle` needs `expo-system-ui` to have native effect. Since Milestone 0 does not require a locked system appearance, both config flags were removed rather than adding an otherwise unused native dependency. The final prebuild completed without either warning.
-- `npm run format:check`: passed.
-- `npm run lint`: passed.
-- `npm run typecheck`: passed.
-- `npm test -- --coverage`: passed — 5 suites, 13 tests.
-- `npm run export:web`: passed — Expo generated 12 static routes, including Home, Calendar, Tracking, Partner and Settings route entries.
+Final validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0dbd317e1a0`:
 
-### Test coverage
+- `npm ci`
+- `npx expo install --check`
+- `npx expo config --type public`
+- `npx expo prebuild --no-install --platform all --clean`
+- Prettier, ESLint and TypeScript
+- Jest: 10 suites / 29 tests
+- Coverage: 96.92% statements, 93.05% branches, 95.45% functions, 99.2% lines
+- Expo web static export succeeds, including the sign-in route.
 
-- Statements: 96.29%.
-- Branches: 100%.
-- Functions: 85.71%.
-- Lines: 96.15%.
-- Jest enforces minimum global thresholds: 90% statements, 90% branches, 80% functions and 90% lines.
-- Firebase client module coverage is 100%; tests cover mock-mode bypass, first initialization, existing-app reuse and fail-closed configuration.
+Full npm audit reports 15 high, 19 moderate, zero critical. The critical-advisory gate passes. Remaining findings are documented in D-016; do not force a downgrade to Expo 52 to silence the audit.
 
-### Dependency audit and residual risk
+## Manual / external validation still needed
 
-- The full audit reports 34 findings: 19 moderate and 15 high; zero critical.
-- Firebase 12.19.0 pinned vulnerable `@grpc/grpc-js@1.9.16`. Firebase 13.5.1 resolves this to `@grpc/grpc-js@1.14.7`.
-- Remaining high findings are in the Expo SDK 58 config/prebuild dependency tree (including xcode/plist) and jsdom test tooling. npm's suggested forced fix downgrades Expo to 52.0.49, so it is not an acceptable automatic remediation for this SDK 58 foundation.
-- The `npm audit --omit=dev` report still includes transitive toolchain findings and is not treated as a reliable runtime-only classification. CI reports the full audit and blocks critical findings. High findings remain a pre-production security review item.
-- See D-015 and D-016 in `docs/DECISIONS.md` for the Firebase upgrade and residual-risk policy. Do not call the dependency tree vulnerability-free.
+- Live web Google OAuth against a configured Firebase development project.
+- Auth Emulator sign-in/session-restore/sign-out smoke test (procedure documented, not executed).
+- iOS/Android development builds and real device OAuth callback verification.
+- No production Firebase project or OAuth client IDs are configured in the repository.
+- No cycle/profile persistence, partner sharing or production deployment is included yet.
 
-## Current branch and scope
+## Next implementation work
 
-- Branch: `milestone/00-foundation`.
-- PR #1 remains a draft; do not merge without owner acceptance.
-- Temporary CI lockfile-refresh and formatting steps have been removed. Workflow permissions are read-only and CI uses `npm ci`.
-- Final cleanup commit `60a86f91a7b21d08858526f50a944fadfa367b7d` removes the obsolete `edgeToEdgeEnabled` and unsupported `userInterfaceStyle` config flags. Commit `cec1f6b2f4470f0b0231601f6b246911b07dcd2e` updates `actions/checkout` and `actions/setup-node` to v5; the Node 20 deprecation warning is gone. App config and workflow cleanup were revalidated on the final branch head in runs #182/#183.
-- `ios/` and `android/` generated native projects are ignored; prebuild validation does not mean an iOS/Android native build or simulator/device test was run.
-- Tab registration is unit-tested and web static export includes the five destinations. Manual tapping/browser interaction and native runtime testing were not performed.
-- Firestore rules remain deny-all; no authentication, cycle data persistence or partner sharing is implemented.
-- No production Firebase project, secrets, deployment or paid resources were added.
-
-## Next actions
-
-1. Owner reviews the draft PR and accepts Milestone 0 or requests changes.
-2. If desired, perform a manual browser smoke test and iOS/Android simulator/device launch; record results separately from CI prebuild.
-3. Do not start Milestone 1 until Milestone 0 is explicitly accepted.
+1. Start Milestone 2 profile and onboarding on a branch based on the current authentication checkpoint.
+2. Add owner-scoped profile persistence and Firestore rules/tests; keep profile data separate from cycle event data.
+3. Route first-time/incomplete users to onboarding and returning users to the dashboard.
+4. Keep the live OAuth/device checklist visible while progressing with independent milestones.
