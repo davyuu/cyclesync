@@ -200,7 +200,16 @@ service cloud.firestore {
     }
 
     match /dailyLogs/{logId} {
-      allow get, list: if signedIn()
+      // Deterministic owner-prefixed IDs allow a safe existence check before first save.
+      allow get: if signedIn()
+        && (
+          !exists(/databases/$(database)/documents/dailyLogs/$(logId))
+          || (
+            resource.data.ownerId == request.auth.uid
+            && resource.data.profileId == request.auth.uid
+          )
+        );
+      allow list: if signedIn()
         && resource.data.ownerId == request.auth.uid
         && resource.data.profileId == request.auth.uid;
       allow create: if signedIn() && validDailyLog();
@@ -221,7 +230,16 @@ service cloud.firestore {
     }
 
     match /privateDailyDetails/{detailId} {
-      allow get, list: if signedIn()
+      // The details document is optional, so owners may check their own deterministic path.
+      allow get: if signedIn()
+        && (
+          !exists(/databases/$(database)/documents/privateDailyDetails/$(detailId))
+          || (
+            resource.data.ownerId == request.auth.uid
+            && resource.data.profileId == request.auth.uid
+          )
+        );
+      allow list: if signedIn()
         && resource.data.ownerId == request.auth.uid
         && resource.data.profileId == request.auth.uid;
       allow create: if signedIn() && validPrivateDailyDetails();
