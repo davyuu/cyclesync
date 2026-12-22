@@ -3,12 +3,6 @@ name: Quality checks
 on:
   push:
     branches: [main, 'milestone/**']
-    paths-ignore:
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig.json'
-      - '.github/workflows/quality.yml'
-      - '.github/workflows/resolve-node-types.yml'
   pull_request:
     branches: [main, 'milestone/**']
 
