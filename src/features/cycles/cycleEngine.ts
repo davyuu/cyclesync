@@ -159,7 +159,9 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
       ? differenceInDays(input.asOfDate, anchorStartDate) + 1
       : null;
   let phase: CyclePhase = 'unknown';
-  if (cycleDay !== null && latestPeriod && input.asOfDate <= addDays(anchorStartDate as string, typicalPeriodLength - 1)) {
+  const menstrualEndDate =
+    latestPeriod?.endDate ?? (anchorStartDate ? addDays(anchorStartDate, typicalPeriodLength - 1) : null);
+  if (cycleDay !== null && menstrualEndDate && input.asOfDate <= menstrualEndDate) {
     phase = 'menstrual';
   } else if (estimatedOvulationDate && fertileWindow && input.asOfDate >= fertileWindow.start && input.asOfDate <= fertileWindow.end) {
     phase = 'ovulation';
