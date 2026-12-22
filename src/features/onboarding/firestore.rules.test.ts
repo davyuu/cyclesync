@@ -42,7 +42,6 @@ const cycleData = (ownerId: string) => ({
   updatedAt: serverTimestamp(),
 });
 
-
 const periodData = (uid: string) => ({
   ownerId: uid,
   profileId: uid,
@@ -199,7 +198,6 @@ describe('Firestore owner profile rules', () => {
     );
   });
 
-
   it('allows an owner to create, query, update and delete their own periods', async () => {
     const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
     const periodRef = doc(db, 'periods/period-1');
@@ -249,8 +247,12 @@ describe('Firestore owner profile rules', () => {
   });
 
   it('prevents another signed-in user from reading or changing an owner period', async () => {
-    const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
-    const partnerDb = testEnv.authenticatedContext('partner', { email: 'partner@example.com' }).firestore();
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
     await assertSucceeds(setDoc(doc(ownerDb, 'periods/period-1'), periodData('owner')));
     await assertFails(getDoc(doc(partnerDb, 'periods/period-1')));
     await assertFails(
@@ -309,14 +311,9 @@ describe('Firestore owner profile rules', () => {
   it('prevents partners from reading owner logs and private details', async () => {
     const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
     const partnerDb = testEnv.authenticatedContext('partner', { email: 'partner@example.com' }).firestore();
+    await assertSucceeds(setDoc(doc(ownerDb, 'dailyLogs/owner_2026-03-03'), dailyLogData('owner')));
     await assertSucceeds(
-      setDoc(doc(ownerDb, 'dailyLogs/owner_2026-03-03'), dailyLogData('owner')),
-    );
-    await assertSucceeds(
-      setDoc(
-        doc(ownerDb, 'privateDailyDetails/owner_2026-03-03'),
-        privateDetailsData('owner'),
-      ),
+      setDoc(doc(ownerDb, 'privateDailyDetails/owner_2026-03-03'), privateDetailsData('owner')),
     );
     await assertFails(getDoc(doc(partnerDb, 'dailyLogs/owner_2026-03-03')));
     await assertFails(getDoc(doc(partnerDb, 'privateDailyDetails/owner_2026-03-03')));
