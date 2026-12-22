@@ -200,9 +200,11 @@ service cloud.firestore {
     }
 
     match /dailyLogs/{logId} {
-      // Deterministic owner-prefixed IDs allow a safe existence check before first save.
+      // New deterministic IDs are owner-prefixed; existing documents must prove ownership.
       allow get: if signedIn()
-        && logId.matches('^' + request.auth.uid + '_.*
+        && (
+          (!exists(/databases/$(database)/documents/dailyLogs/$(logId))
+            && logId.matches('^' + request.auth.uid + '_.*'))
           || (
             resource.data.ownerId == request.auth.uid
             && resource.data.profileId == request.auth.uid
@@ -229,168 +231,11 @@ service cloud.firestore {
     }
 
     match /privateDailyDetails/{detailId} {
-      // The details document is optional, so owners may check their own deterministic path.
-      allow get: if signedIn()
-        && detailId.matches('^' + request.auth.uid + '_.*
-          || (
-            resource.data.ownerId == request.auth.uid
-            && resource.data.profileId == request.auth.uid
-          )
-        );
-      allow list: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-      allow create: if signedIn() && validPrivateDailyDetails();
-      allow update: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.profileId == resource.data.profileId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && validPrivateDailyDetails()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'privateNotes', 'sexualActivity', 'updatedAt'
-        ]);
-      allow delete: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-    }
-
-    // Invitations and partner projections remain denied until the sharing milestone.
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
-        && (
-          !exists(/databases/$(database)/documents/dailyLogs/$(logId))
-          || (
-            resource.data.ownerId == request.auth.uid
-            && resource.data.profileId == request.auth.uid
-          )
-        );
-      allow list: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-      allow create: if signedIn() && validDailyLog();
-      allow update: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.profileId == resource.data.profileId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && validDailyLog()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'date', 'flow', 'mood', 'symptoms', 'energy', 'sleepHours',
-          'sleepQuality', 'exerciseNote', 'updatedAt'
-        ]);
-      allow delete: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-    }
-
-    match /privateDailyDetails/{detailId} {
-      // The details document is optional, so owners may check their own deterministic path.
+      // Private detail IDs follow the same owner-prefixed deterministic convention.
       allow get: if signedIn()
         && (
-          !exists(/databases/$(database)/documents/privateDailyDetails/$(detailId))
-          || (
-            resource.data.ownerId == request.auth.uid
-            && resource.data.profileId == request.auth.uid
-          )
-        );
-      allow list: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-      allow create: if signedIn() && validPrivateDailyDetails();
-      allow update: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.profileId == resource.data.profileId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && validPrivateDailyDetails()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'privateNotes', 'sexualActivity', 'updatedAt'
-        ]);
-      allow delete: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-    }
-
-    // Invitations and partner projections remain denied until the sharing milestone.
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
-        && (
-          !exists(/databases/$(database)/documents/privateDailyDetails/$(detailId))
-          || (
-            resource.data.ownerId == request.auth.uid
-            && resource.data.profileId == request.auth.uid
-          )
-        );
-      allow list: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-      allow create: if signedIn() && validPrivateDailyDetails();
-      allow update: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.profileId == resource.data.profileId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && validPrivateDailyDetails()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'privateNotes', 'sexualActivity', 'updatedAt'
-        ]);
-      allow delete: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-    }
-
-    // Invitations and partner projections remain denied until the sharing milestone.
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
-        && (
-          !exists(/databases/$(database)/documents/dailyLogs/$(logId))
-          || (
-            resource.data.ownerId == request.auth.uid
-            && resource.data.profileId == request.auth.uid
-          )
-        );
-      allow list: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-      allow create: if signedIn() && validDailyLog();
-      allow update: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId
-        && request.resource.data.profileId == resource.data.profileId
-        && request.resource.data.createdAt == resource.data.createdAt
-        && validDailyLog()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'date', 'flow', 'mood', 'symptoms', 'energy', 'sleepHours',
-          'sleepQuality', 'exerciseNote', 'updatedAt'
-        ]);
-      allow delete: if signedIn()
-        && resource.data.ownerId == request.auth.uid
-        && resource.data.profileId == request.auth.uid;
-    }
-
-    match /privateDailyDetails/{detailId} {
-      // The details document is optional, so owners may check their own deterministic path.
-      allow get: if signedIn()
-        && (
-          !exists(/databases/$(database)/documents/privateDailyDetails/$(detailId))
+          (!exists(/databases/$(database)/documents/privateDailyDetails/$(detailId))
+            && detailId.matches('^' + request.auth.uid + '_.*'))
           || (
             resource.data.ownerId == request.auth.uid
             && resource.data.profileId == request.auth.uid
