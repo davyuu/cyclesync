@@ -8,7 +8,7 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import { getFirebaseClient } from '@/firebase/client';
 import { getFirebaseFunctions } from '@/firebase/functions';
-import type { SharePermissionLevel } from '../../../functions/src/domain';
+import type { SharePermissionLevel } from './types';
 
 export type ShareRecord = {
   id: string;
