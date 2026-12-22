@@ -45,11 +45,10 @@ export default function TrackingScreen() {
 
   const reload = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
-    setError(null);
     try {
       const nextLogs = await getDailyLogs(user.uid, gridDates[0], gridDates[gridDates.length - 1]);
       setLogs(nextLogs);
+      setError(null);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.');
     } finally {
@@ -67,7 +66,10 @@ export default function TrackingScreen() {
 
   const updateDate = (value: string) => {
     updateForm('date', value);
-    if (isDateOnly(value)) setMonthDate(monthDateFor(value));
+    if (isDateOnly(value)) {
+      setLoading(true);
+      setMonthDate(monthDateFor(value));
+    }
   };
 
   const submit = async () => {
