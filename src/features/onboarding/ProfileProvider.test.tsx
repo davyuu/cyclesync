@@ -105,10 +105,8 @@ describe('ProfileProvider', () => {
   });
 
   it('ignores profile results that arrive after the provider unmounts', async () => {
-    let resolveProfile: (value: {
-      accountProfile: null;
-      cycleProfile: null;
-    }) => void = () => undefined;
+    let resolveProfile: (value: { accountProfile: null; cycleProfile: null }) => void = () =>
+      undefined;
     const pending = new Promise<{ accountProfile: null; cycleProfile: null }>((resolve) => {
       resolveProfile = resolve;
     });
