@@ -75,7 +75,12 @@ export default function CalendarScreen() {
 
   const cycleProfile = profile?.cycleProfile;
   const periodRecords = useMemo<PeriodRecord[]>(
-    () => periods.map(({ id, startDate: start, endDate: end }) => ({ id, startDate: start, endDate: end })),
+    () =>
+      periods.map(({ id, startDate: start, endDate: end }) => ({
+        id,
+        startDate: start,
+        endDate: end,
+      })),
     [periods],
   );
   const insights = useMemo(
@@ -141,7 +146,9 @@ export default function CalendarScreen() {
       await deletePeriod(user.uid, periodId);
       await reload();
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : 'Unable to delete this period.');
+      setError(
+        deleteError instanceof Error ? deleteError.message : 'Unable to delete this period.',
+      );
     } finally {
       setSaving(false);
     }
@@ -191,7 +198,9 @@ export default function CalendarScreen() {
 
           <View style={styles.weekRow}>
             {WEEKDAYS.map((day) => (
-              <Text key={day} style={styles.weekday}>{day}</Text>
+              <Text key={day} style={styles.weekday}>
+                {day}
+              </Text>
             ))}
           </View>
 
@@ -224,7 +233,12 @@ export default function CalendarScreen() {
                     selected && styles.selectedDay,
                   ]}
                 >
-                  <Text style={[styles.dayNumber, !isDateInMonth(date, monthDate) && styles.outsideNumber]}>
+                  <Text
+                    style={[
+                      styles.dayNumber,
+                      !isDateInMonth(date, monthDate) && styles.outsideNumber,
+                    ]}
+                  >
                     {Number(date.slice(-2))}
                   </Text>
                   <Text style={styles.markerText}>
@@ -273,22 +287,30 @@ export default function CalendarScreen() {
                 <Text style={styles.estimateValue}>
                   {insights.nextPeriodDate ? dateLabel(insights.nextPeriodDate) : 'Not enough data'}
                 </Text>
-                {predictedPeriodEnd ? <Text style={styles.smallCopy}>Estimated through {predictedPeriodEnd}</Text> : null}
+                {predictedPeriodEnd ? (
+                  <Text style={styles.smallCopy}>Estimated through {predictedPeriodEnd}</Text>
+                ) : null}
               </View>
               <View style={styles.estimate}>
                 <Text style={styles.estimateLabel}>Cycle day</Text>
                 <Text style={styles.estimateValue}>{insights.cycleDay ?? '—'}</Text>
-                <Text style={styles.smallCopy}>{insights.phase === 'unknown' ? 'Phase uncertain' : `${insights.phase} phase`}</Text>
+                <Text style={styles.smallCopy}>
+                  {insights.phase === 'unknown' ? 'Phase uncertain' : `${insights.phase} phase`}
+                </Text>
               </View>
             </View>
             <Text style={styles.copy}>
-              Estimated ovulation: {insights.estimatedOvulationDate ? dateLabel(insights.estimatedOvulationDate) : 'Not available'}
+              Estimated ovulation:{' '}
+              {insights.estimatedOvulationDate
+                ? dateLabel(insights.estimatedOvulationDate)
+                : 'Not available'}
             </Text>
             <Text style={styles.copy}>
               Estimate confidence: {insights.confidence}. {insights.confidenceReasons.join(' ')}
             </Text>
             <Text style={styles.disclaimer}>
-              Cycle and fertile-window estimates are informational only, not medical advice or contraception.
+              Cycle and fertile-window estimates are informational only, not medical advice or
+              contraception.
             </Text>
           </Card>
         ) : null}
@@ -296,7 +318,11 @@ export default function CalendarScreen() {
         <Card>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Period history</Text>
-            <Pressable accessibilityRole="button" onPress={openNewPeriod} style={styles.smallButton}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={openNewPeriod}
+              style={styles.smallButton}
+            >
               <Text style={styles.smallButtonText}>Add period</Text>
             </Pressable>
           </View>
@@ -322,10 +348,19 @@ export default function CalendarScreen() {
                 value={endDate}
               />
               <View style={styles.actionRow}>
-                <Pressable accessibilityRole="button" disabled={saving} onPress={() => void submitPeriod()} style={styles.primaryButton}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={saving}
+                  onPress={() => void submitPeriod()}
+                  style={styles.primaryButton}
+                >
                   <Text style={styles.primaryButtonText}>{saving ? 'Saving…' : 'Save period'}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" onPress={() => setFormOpen(false)} style={styles.secondaryButton}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setFormOpen(false)}
+                  style={styles.secondaryButton}
+                >
                   <Text style={styles.secondaryButtonText}>Cancel</Text>
                 </Pressable>
               </View>
@@ -333,7 +368,9 @@ export default function CalendarScreen() {
           ) : null}
           {loading ? <Text style={styles.copy}>Loading your period history…</Text> : null}
           {!loading && periods.length === 0 ? (
-            <Text style={styles.copy}>No recorded periods yet. Add your first period to build your history.</Text>
+            <Text style={styles.copy}>
+              No recorded periods yet. Add your first period to build your history.
+            </Text>
           ) : null}
           {[...periods].reverse().map((period) => (
             <View key={period.id} style={styles.periodRow}>
@@ -343,16 +380,29 @@ export default function CalendarScreen() {
                   {period.endDate ? `Through ${dateLabel(period.endDate)}` : 'Ongoing period'}
                 </Text>
               </View>
-              <Pressable accessibilityRole="button" onPress={() => openEditPeriod(period)} style={styles.textButton}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => openEditPeriod(period)}
+                style={styles.textButton}
+              >
                 <Text style={styles.textButtonText}>Edit</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void removePeriod(period.id)} style={styles.textButton}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={saving}
+                onPress={() => void removePeriod(period.id)}
+                style={styles.textButton}
+              >
                 <Text style={styles.deleteText}>Delete</Text>
               </Pressable>
             </View>
           ))}
         </Card>
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
       </ScrollView>
     </Page>
   );
@@ -381,7 +431,13 @@ const styles = StyleSheet.create({
   },
   monthArrowText: { color: colors.plum, fontSize: 26, lineHeight: 30 },
   weekRow: { flexDirection: 'row' },
-  weekday: { width: '14.2857%', textAlign: 'center', color: colors.muted, fontSize: 11, fontWeight: '700' },
+  weekday: {
+    width: '14.2857%',
+    textAlign: 'center',
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: '700',
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   day: {
     width: '14.2857%',
@@ -404,7 +460,12 @@ const styles = StyleSheet.create({
   markerText: { color: colors.plum, fontSize: 10, height: 13, fontWeight: '800' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   legendItem: { color: colors.secondaryInk, fontSize: 11 },
-  selectedSummary: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, gap: spacing.xs },
+  selectedSummary: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.md,
+    gap: spacing.xs,
+  },
   selectedTitle: { color: colors.ink, fontWeight: '700', fontSize: 14 },
   sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '700' },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -415,17 +476,53 @@ const styles = StyleSheet.create({
   smallCopy: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   copy: { color: colors.secondaryInk, fontSize: 13, lineHeight: 19 },
   disclaimer: { color: colors.muted, fontSize: 11, lineHeight: 16 },
-  smallButton: { backgroundColor: colors.blush, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  smallButton: {
+    backgroundColor: colors.blush,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   smallButtonText: { color: colors.plum, fontSize: 12, fontWeight: '700' },
-  form: { backgroundColor: colors.canvas, borderRadius: radius.control, padding: spacing.md, gap: spacing.sm },
+  form: {
+    backgroundColor: colors.canvas,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   fieldLabel: { color: colors.secondaryInk, fontSize: 12, fontWeight: '700' },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.control, backgroundColor: colors.surface, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.ink, fontSize: 14 },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    color: colors.ink,
+    fontSize: 14,
+  },
   actionRow: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  primaryButton: { backgroundColor: colors.plum, borderRadius: radius.control, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  primaryButton: {
+    backgroundColor: colors.plum,
+    borderRadius: radius.control,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
   primaryButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
-  secondaryButton: { backgroundColor: colors.surface, borderRadius: radius.control, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  secondaryButton: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.control,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
   secondaryButtonText: { color: colors.secondaryInk, fontWeight: '700', fontSize: 13 },
-  periodRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm },
+  periodRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+  },
   periodText: { flex: 1, gap: 3 },
   periodDate: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   textButton: { padding: spacing.xs },
