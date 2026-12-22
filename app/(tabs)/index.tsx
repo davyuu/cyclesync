@@ -1,9 +1,63 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { Card } from '@/components/Card';
 import { Page } from '@/components/Page';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useProfile } from '@/features/onboarding/ProfileProvider';
+import { getLocalTodayDateOnly } from '@/features/onboarding/validation';
+import { calculateCycleInsights } from '@/features/cycles/cycleEngine';
+import { getPeriods, type StoredPeriod } from '@/features/tracking/trackingService';
 import { colors, radius, spacing } from '@/theme/tokens';
 
+function dateLabel(date: string) {
+  return new Intl.DateTimeFormat('en', {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00.000Z`));
+}
+
 export default function DashboardScreen() {
+  const { user } = useAuth();
+  const { profile } = useProfile();
+  const [periods, setPeriods] = useState<StoredPeriod[]>([]);
+  const [loading, setLoading] = useState(true);
+  const today = getLocalTodayDateOnly();
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    getPeriods(user.uid)
+      .then((items) => {
+        if (active) setPeriods(items);
+      })
+      .catch(() => {
+        if (active) setPeriods([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const cycleProfile = profile?.cycleProfile;
+  const insights = useMemo(
+    () =>
+      cycleProfile
+        ? calculateCycleInsights({
+            periods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
+            cycleLengthPreference: cycleProfile.cycleLengthPreference,
+            periodLengthPreference: cycleProfile.periodLengthPreference,
+            lastPeriodStartDate: cycleProfile.lastPeriodStartDate,
+            asOfDate: today,
+          })
+        : null,
+    [cycleProfile, periods, today],
+  );
+
   return (
     <Page>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -19,32 +73,74 @@ export default function DashboardScreen() {
 
         <Card style={styles.hero}>
           <Text style={styles.heroLabel}>YOUR CYCLE</Text>
-          <Text style={styles.heroTitle}>Your space, your pace.</Text>
-          <Text style={styles.heroCopy}>
-            Your cycle insights will appear here once you add your first period.
-          </Text>
-          <View style={styles.pill}>
-            <Text style={styles.pillText}>Getting started</Text>
-          </View>
+          {loading ? (
+            <Text style={styles.heroTitle}>Loading your cycle…</Text>
+          ) : insights?.anchorStartDate ? (
+            <>
+              <Text style={styles.heroTitle}>
+                {insights.cycleDay ? `Cycle day ${insights.cycleDay}` : 'Cycle estimate'}
+              </Text>
+              <Text style={styles.heroCopy}>
+                {insights.phase === 'unknown'
+                  ? 'Your current phase is uncertain.'
+                  : `Estimated ${insights.phase} phase.`}
+              </Text>
+              <View style={styles.pill}>
+                <Text style={styles.pillText}>Confidence: {insights.confidence}</Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.heroTitle}>Your space, your pace.</Text>
+              <Text style={styles.heroCopy}>
+                Add a period date to begin building your cycle history and estimates.
+              </Text>
+              <View style={styles.pill}>
+                <Text style={styles.pillText}>Getting started</Text>
+              </View>
+            </>
+          )}
         </Card>
 
-        <Text style={styles.sectionTitle}>A little at a time</Text>
-        <Card>
-          <Text style={styles.cardTitle}>Start with a period date</Text>
-          <Text style={styles.cardCopy}>
-            Add the first day of your most recent period to begin building your cycle history.
-          </Text>
-        </Card>
-        <Card>
-          <Text style={styles.cardTitle}>Daily check-ins are optional</Text>
-          <Text style={styles.cardCopy}>
-            Mood, symptoms, energy and notes can help you spot patterns over time. Your private
-            notes stay private.
-          </Text>
-        </Card>
-        <Text style={styles.disclaimer}>
-          Cycle estimates are informational only and are not medical advice or contraception.
-        </Text>
+        {insights?.anchorStartDate ? (
+          <Card>
+            <Text style={styles.sectionTitle}>Coming up</Text>
+            <View style={styles.summaryRow}>
+              <View style={styles.summaryItem}>
+                <Text style={styles.summaryLabel}>Next period estimate</Text>
+                <Text style={styles.summaryValue}>
+                  {insights.nextPeriodDate ? dateLabel(insights.nextPeriodDate) : 'Not available'}
+                </Text>
+              </View>
+              <View style={styles.summaryItem}>
+                <Text style={styles.summaryLabel}>Ovulation estimate</Text>
+                <Text style={styles.summaryValue}>
+                  {insights.estimatedOvulationDate ? dateLabel(insights.estimatedOvulationDate) : 'Not available'}
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.cardCopy}>
+              {insights.confidenceReasons.join(' ')}
+            </Text>
+            <Text style={styles.disclaimer}>
+              Cycle estimates are informational only and are not medical advice or contraception.
+            </Text>
+          </Card>
+        ) : null}
+
+        <Text style={styles.sectionTitle}>Quick actions</Text>
+        <Link href="/(tabs)/calendar" asChild>
+          <Pressable accessibilityRole="button" style={styles.actionCard}>
+            <Text style={styles.cardTitle}>Manage period history</Text>
+            <Text style={styles.cardCopy}>Add, edit or review recorded period dates and estimates.</Text>
+          </Pressable>
+        </Link>
+        <Link href="/(tabs)/tracking" asChild>
+          <Pressable accessibilityRole="button" style={styles.actionCard}>
+            <Text style={styles.cardTitle}>Daily check-in</Text>
+            <Text style={styles.cardCopy}>Record flow, mood, symptoms, energy, sleep and private notes.</Text>
+          </Pressable>
+        </Link>
       </ScrollView>
     </Page>
   );
@@ -109,12 +205,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginTop: spacing.sm,
   },
+  summaryRow: { flexDirection: 'row', gap: spacing.md },
+  summaryItem: { flex: 1, gap: spacing.xs },
+  summaryLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  summaryValue: { color: colors.ink, fontSize: 15, fontWeight: '700' },
   cardTitle: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   cardCopy: {
     color: colors.secondaryInk,
     fontSize: 14,
     lineHeight: 21,
     marginTop: spacing.xs,
+  },
+  actionCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.lg,
   },
   disclaimer: {
     color: colors.muted,
