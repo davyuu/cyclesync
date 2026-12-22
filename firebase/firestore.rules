@@ -67,7 +67,8 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow create: if isUser(uid) && validAccount(uid);
-      allow read, delete: if isUser(uid);
+      allow get, delete: if isUser(uid);
+      allow list: if false;
       allow update: if isUser(uid)
         && validAccount(uid)
         && request.resource.data.createdAt == resource.data.createdAt

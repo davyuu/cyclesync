@@ -36,6 +36,14 @@ CycleSync stores intimate cycle and wellbeing information. Assume users may shar
 - Default-deny all unrecognized paths and fields.
 - Do not expose service-account credentials or privileged SDKs in clients.
 
+### Initial account and cycle profile boundary
+
+- `users/{uid}` stores only the account identity needed by the app (UID, display name, email and photo URL). Only the authenticated owner can read or modify that exact document; collection listing is denied.
+- `cycleProfiles/{uid}` stores cycle preferences and the optional last-period start date. Only the authenticated owner can get or modify their own UID-keyed profile; collection listing is denied.
+- The profile's owner ID and creation timestamp are immutable. Firestore rules validate allowed fields and cycle/period preference ranges.
+- The last-period date is sensitive health data. It is never exposed to a partner by these source documents.
+- Period history, daily logs, private notes, sexual activity, invitations and shared projections remain denied until their own milestones define dedicated schemas and rules.
+
 ## 4. Data separation and projection model
 
 Firestore cannot safely redact arbitrary fields from a document based on the reader. Therefore:

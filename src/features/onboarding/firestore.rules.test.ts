@@ -5,7 +5,16 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 
 let testEnv: RulesTestEnvironment;
 
@@ -46,6 +55,12 @@ describe('Firestore owner profile rules', () => {
     await testEnv.clearFirestore();
   });
 
+  it('allows an owner to check for their account document before onboarding', async () => {
+    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    await assertSucceeds(getDoc(doc(db, 'users/owner')));
+    await assertFails(getDocs(collection(db, 'users')));
+  });
+
   it('allows an owner to create, read and update their own account profile', async () => {
     const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
     const accountRef = doc(db, 'users/owner');
@@ -74,9 +89,7 @@ describe('Firestore owner profile rules', () => {
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();
-    await assertSucceeds(
-      setDoc(doc(ownerDb, 'users/owner'), accountData('owner', 'owner@example.com')),
-    );
+    await assertSucceeds(setDoc(doc(ownerDb, 'users/owner'), accountData('owner', 'owner@example.com')));
 
     await assertFails(getDoc(doc(partnerDb, 'users/owner')));
     await assertFails(

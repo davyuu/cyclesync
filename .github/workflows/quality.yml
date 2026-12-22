@@ -32,10 +32,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: Format diagnostic
-        run: |
-          npx prettier --write app/index.tsx src/features/onboarding/CycleProfileForm.tsx src/features/onboarding/firestore.rules.test.ts src/features/onboarding/ProfileProvider.test.tsx src/features/onboarding/ProfileProvider.tsx src/features/onboarding/profileService.test.ts src/features/onboarding/profileService.ts src/features/onboarding/validation.test.ts src/features/onboarding/validation.ts
-          git --no-pager diff --no-ext-diff --unified=1
       - name: Check formatting
         run: npm run format:check
       - name: Lint
