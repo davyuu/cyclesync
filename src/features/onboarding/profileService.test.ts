@@ -26,11 +26,9 @@ describe('profile service', () => {
     jest.clearAllMocks();
     jest.mocked(getFirebaseClient).mockReturnValue({ name: '[DEFAULT]' } as never);
     jest.mocked(getFirestore).mockReturnValue({} as never);
-    jest.mocked(doc).mockImplementation(
-      ((_db, collection, id) => ({
-        path: `${collection}/${id}`,
-      })) as never,
-    );
+    jest.mocked(doc).mockImplementation(((_db, collection, id) => ({
+      path: `${collection}/${id}`,
+    })) as never);
     jest.mocked(serverTimestamp).mockReturnValue('server-timestamp' as never);
   });
 
@@ -66,9 +64,7 @@ describe('profile service', () => {
     };
     jest
       .mocked(runTransaction)
-      .mockImplementation(
-        (async (_database, callback) => callback(transaction as never)) as never,
-      );
+      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
 
     await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
@@ -111,9 +107,7 @@ describe('profile service', () => {
     };
     jest
       .mocked(runTransaction)
-      .mockImplementation(
-        (async (_database, callback) => callback(transaction as never)) as never,
-      );
+      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
 
     await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
