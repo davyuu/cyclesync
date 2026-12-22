@@ -1,3 +1,25 @@
+import {
+  deleteDailyLog,
+  deletePeriod,
+  getDailyLogs,
+  getPeriods,
+  saveDailyLog,
+  savePeriod,
+} from './trackingService';
+import { emptyDailyLog } from './validation';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  query,
+  runTransaction,
+  serverTimestamp,
+  where,
+} from 'firebase/firestore';
+
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(() => ({ name: 'test-app' })),
 }));
@@ -27,28 +49,6 @@ jest.mock('firebase/firestore', () => ({
   where: jest.fn((field, operator, value) => ({ field, operator, value })),
 }));
 
-import {
-  deleteDailyLog,
-  deletePeriod,
-  getDailyLogs,
-  getPeriods,
-  saveDailyLog,
-  savePeriod,
-} from './trackingService';
-import { emptyDailyLog } from './validation';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  getFirestore,
-  query,
-  runTransaction,
-  serverTimestamp,
-  where,
-} from 'firebase/firestore';
-
 const mockFirestore = jest.mocked({
   collection,
   deleteDoc,
@@ -67,7 +67,7 @@ const snapshot = (data?: Record<string, unknown>) => ({
   exists: () => Boolean(data),
   data: () => data ?? {},
 });
-const docs = (items: Array<{ id: string; data: Record<string, unknown> }>) => ({
+const docs = (items: { id: string; data: Record<string, unknown> }[]) => ({
   docs: items.map((item) => ({
     id: item.id,
     data: () => item.data,
@@ -84,7 +84,7 @@ const period = (id: string, startDate: string, endDate: string | null) => ({
 
 describe('tracking service', () => {
   let stored: Map<string, Record<string, unknown>>;
-  let queryDocs: Array<{ id: string; data: Record<string, unknown> }>;
+  let queryDocs: { id: string; data: Record<string, unknown> }[];
   let transaction: {
     get: jest.Mock;
     set: jest.Mock;
