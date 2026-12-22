@@ -148,6 +148,34 @@ describe('calculateCycleInsights', () => {
     ).toThrow('periodLengthPreference');
   });
 
+  it('accepts the shortest and longest plausible cycle lengths and ignores out-of-range intervals', () => {
+    const result = calculateCycleInsights({
+      ...base,
+      periods: [
+        period('p1', '2025-01-01'),
+        period('too-short', '2025-01-15'),
+        period('p2', '2025-01-30'),
+        period('p3', '2025-03-31'),
+        period('too-long', '2025-05-31'),
+      ],
+    });
+    expect(result.observedCycleLengths).toEqual([15, 60]);
+    expect(result.typicalCycleLength).toBe(38);
+    expect(result.nextPeriodDate).toBe('2025-07-08');
+  });
+
+  it('returns an unknown phase after the predicted date range has passed', () => {
+    const result = calculateCycleInsights({
+      ...base,
+      asOfDate: '2026-04-15',
+      periods: [period('p1', '2026-02-01')],
+    });
+    expect(result.phase).toBe('unknown');
+    expect(result.confidenceReasons).toContain(
+      'The predicted date range has passed; the current phase is uncertain.',
+    );
+  });
+
   it('handles leap-year and year-end predictions', () => {
     const leap = calculateCycleInsights({
       ...base,
