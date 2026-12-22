@@ -95,7 +95,9 @@ export default function TrackingScreen() {
       if (form.date === log.date) setForm(emptyDailyLog(log.date));
       await reload();
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : 'Unable to delete this check-in.');
+      setError(
+        deleteError instanceof Error ? deleteError.message : 'Unable to delete this check-in.',
+      );
     } finally {
       setSaving(false);
     }
@@ -200,7 +202,10 @@ export default function TrackingScreen() {
             onChangeText={(value) =>
               updateForm(
                 'symptoms',
-                value.split(',').map((item) => item.trim()).filter(Boolean),
+                value
+                  .split(',')
+                  .map((item) => item.trim())
+                  .filter(Boolean),
               )
             }
             placeholder={SYMPTOM_HINT}
@@ -255,7 +260,8 @@ export default function TrackingScreen() {
           <View style={styles.privateSection}>
             <Text style={styles.privateTitle}>Private details</Text>
             <Text style={styles.helper}>
-              Private notes and sexual activity are stored separately from your daily log and are never included in partner sharing.
+              Private notes and sexual activity are stored separately from your daily log and are
+              never included in partner sharing.
             </Text>
             <Text style={styles.label}>Private notes</Text>
             <TextInput
@@ -277,7 +283,12 @@ export default function TrackingScreen() {
             />
           </View>
 
-          <Pressable accessibilityRole="button" disabled={saving} onPress={() => void submit()} style={styles.primaryButton}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={saving}
+            onPress={() => void submit()}
+            style={styles.primaryButton}
+          >
             <Text style={styles.primaryButtonText}>{saving ? 'Saving…' : 'Save check-in'}</Text>
           </Pressable>
           {savedMessage ? <Text style={styles.success}>{savedMessage}</Text> : null}
