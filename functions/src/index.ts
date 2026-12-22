@@ -192,6 +192,37 @@ export const listShareInvites = onCall({ region: REGION }, async (request) => {
   };
 });
 
+export const previewShareInvite = onCall({ region: REGION }, async (request) => {
+  const actor = requireAuth(request);
+  if (!actor.emailVerified) {
+    throw new HttpsError('failed-precondition', 'Verify your account email before viewing an invitation.');
+  }
+  const hash = inviteTokenHash(request.data.token);
+  const snapshot = await db.collection('shareInvites')
+    .where('tokenHash', '==', hash)
+    .limit(1)
+    .get();
+  if (snapshot.empty) {
+    throw new HttpsError('not-found', 'This invitation link is invalid or has already been used.');
+  }
+  const invite = snapshot.docs[0];
+  const data = invite.data();
+  if (data.status !== 'pending') inviteStateError(data.status);
+  if (inviteExpiry(data.expiresAt).toMillis() <= Date.now()) {
+    throw new HttpsError('deadline-exceeded', 'This invitation has expired. Ask the owner to send a new one.');
+  }
+  if (data.recipientEmailLower !== actor.email) {
+    throw new HttpsError('permission-denied', 'This invitation was sent to a different email address.');
+  }
+  const owner = await db.doc(`users/${String(data.ownerId)}`).get();
+  return {
+    inviteId: invite.id,
+    ownerDisplayName: String(owner.data()?.displayName ?? 'CycleSync user'),
+    permissionLevel: requirePermission(data.permissionLevel),
+    expiresAt: inviteExpiry(data.expiresAt).toDate().toISOString(),
+  };
+});
+
 export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {
