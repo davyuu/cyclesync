@@ -35,7 +35,7 @@ Automated evidence: 10 Jest suites / 29 tests; 96.92% statements, 93.05% branche
 ## Milestone 2 — User profile and onboarding
 
 **Branch:** `milestone/02-onboarding-mainline`  
-**Status:** Implementation and automated CI complete at `d430b8ac200f7ff3c70e9dbdf75aaa955ac3680f`; PR #5 is open. Final push CI passed including 14 Jest suites / 61 tests, 9 Firestore Emulator security tests, Expo prebuild, lint, format, typecheck and web export. PR-triggered CI is pending. Live OAuth and native device checks remain external.
+**Status:** Merged to `main` via PR #5 at merge commit `947f52578135f1be64679c13157efad48899e65d`. Final push and PR workflows passed including 14 Jest suites / 61 tests, 9 Firestore Emulator security tests, Expo prebuild, lint, format, typecheck and web export. Live OAuth and native device checks remain external.
 
 Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence, and new-vs-returning/incomplete-onboarding routing.
 
