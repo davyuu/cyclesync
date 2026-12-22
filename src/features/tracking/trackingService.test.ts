@@ -17,8 +17,6 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  setDoc,
-  updateDoc,
   where,
 } from 'firebase/firestore';
 
@@ -48,8 +46,6 @@ jest.mock('firebase/firestore', () => ({
   })),
   runTransaction: jest.fn(),
   serverTimestamp: jest.fn(() => 'server-time'),
-  setDoc: jest.fn(async () => undefined),
-  updateDoc: jest.fn(async () => undefined),
   where: jest.fn((field, operator, value) => ({ field, operator, value })),
 }));
 
@@ -63,8 +59,6 @@ const mockFirestore = jest.mocked({
   query,
   runTransaction,
   serverTimestamp,
-  setDoc,
-  updateDoc,
   where,
 });
 
@@ -142,9 +136,20 @@ describe('tracking service', () => {
     queryDocs = [{ id: 'p1', data: period('p1', '2026-03-01', '2026-03-05') }];
     const id = await savePeriod('owner', { startDate: '2026-03-06', endDate: '2026-03-09' });
     expect(id).toBe('generated-period');
-    expect(mockFirestore.setDoc).toHaveBeenCalledWith(
+    expect(transaction.set).toHaveBeenCalledWith(
       expect.objectContaining({ path: 'periods/generated-period' }),
       expect.objectContaining({ ownerId: 'owner', startDate: '2026-03-06' }),
+    );
+    expect(transaction.set).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'periodIndexes/owner' }),
+      expect.objectContaining({
+        ownerId: 'owner',
+        periods: [{ id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' }, {
+          id: 'generated-period',
+          startDate: '2026-03-06',
+          endDate: '2026-03-09',
+        }],
+      }),
     );
   });
 
@@ -153,7 +158,7 @@ describe('tracking service', () => {
     await expect(
       savePeriod('owner', { startDate: '2026-03-04', endDate: '2026-03-07' }),
     ).rejects.toThrow('overlaps');
-    expect(mockFirestore.setDoc).not.toHaveBeenCalled();
+    expect(transaction.set).not.toHaveBeenCalled();
   });
 
   it('updates an existing period and rejects a missing period id', async () => {
@@ -163,16 +168,27 @@ describe('tracking service', () => {
     await expect(
       savePeriod('owner', { startDate: '2026-03-02', endDate: '2026-03-06' }, 'p1'),
     ).resolves.toBe('p1');
-    expect(mockFirestore.updateDoc).toHaveBeenCalled();
+    expect(transaction.update).toHaveBeenCalled();
     await expect(
       savePeriod('owner', { startDate: '2026-04-01', endDate: null }, 'missing'),
     ).rejects.toThrow('could not be found');
   });
 
-  it('deletes a period document', async () => {
+  it('deletes a period and removes it from the owner period index', async () => {
+    stored.set('periods/p1', period('p1', '2026-03-01', '2026-03-05'));
+    stored.set('periodIndexes/owner', {
+      ownerId: 'owner',
+      profileId: 'owner',
+      periods: [{ id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' }],
+      createdAt: 'created',
+    });
     await deletePeriod('owner', 'p1');
-    expect(mockFirestore.deleteDoc).toHaveBeenCalledWith(
+    expect(transaction.delete).toHaveBeenCalledWith(
       expect.objectContaining({ path: 'periods/p1' }),
+    );
+    expect(transaction.set).toHaveBeenCalledWith(
+      expect.objectContaining({ path: 'periodIndexes/owner' }),
+      expect.objectContaining({ periods: [] }),
     );
   });
 
