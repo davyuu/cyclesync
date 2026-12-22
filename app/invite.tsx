@@ -28,20 +28,20 @@ export default function InviteScreen() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [previewToken, setPreviewToken] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || !token) {
-      setLoading(false);
-      return;
-    }
+    if (!user || !token) return;
     let active = true;
     previewShareInvite(token)
       .then((result) => {
-        if (active) setPreview(result);
+        if (active) {
+          setPreview(result);
+          setPreviewToken(token);
+        }
       })
       .catch((previewError) => {
         if (active)
@@ -51,9 +51,7 @@ export default function InviteScreen() {
               : 'This invitation is unavailable.',
           );
       })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      ;
     return () => {
       active = false;
     };
@@ -92,7 +90,7 @@ export default function InviteScreen() {
     }
   };
 
-  if (authLoading || loading) {
+  if (authLoading || (user && token && previewToken !== token)) {
     return (
       <Page>
         <View style={styles.center}>
