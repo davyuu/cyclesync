@@ -105,13 +105,13 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
 
   const periods = validPeriodRecords(input.periods);
   const cycleLengths = observedLengths(periods);
-  const typicalCycleLength = median(removeOutliers(cycleLengths)) ?? input.cycleLengthPreference;
+  const typicalCycleLength = Math.round(median(removeOutliers(cycleLengths)) ?? input.cycleLengthPreference);
   const periodLengths = periods
     .filter((period) => period.endDate !== null)
     .map((period) => differenceInDays(period.endDate as string, period.startDate) + 1)
     .filter((length) => length >= 1 && length <= 15)
     .slice(-MAX_HISTORY);
-  const typicalPeriodLength = median(periodLengths) ?? input.periodLengthPreference;
+  const typicalPeriodLength = Math.round(median(periodLengths) ?? input.periodLengthPreference);
 
   const latestPeriod = periods[periods.length - 1] ?? null;
   const anchorStartDate =
