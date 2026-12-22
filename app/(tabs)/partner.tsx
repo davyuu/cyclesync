@@ -75,7 +75,6 @@ export default function PartnerScreen() {
 
   const refresh = useCallback(async () => {
     if (!user) return;
-    setError(null);
     try {
       const [nextShares, nextInvites] = await Promise.all([
         getShares(user.uid),
@@ -84,6 +83,7 @@ export default function PartnerScreen() {
       setShares(nextShares);
       setOutgoing(nextInvites.outgoing);
       setIncoming(nextInvites.incoming);
+      setError(null);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load partner sharing.');
     } finally {
