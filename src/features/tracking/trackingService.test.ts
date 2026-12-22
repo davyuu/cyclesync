@@ -8,12 +8,20 @@ jest.mock('firebase/firestore', () => ({
   doc: jest.fn((first, second, third) => {
     if (third) return { collection: second, id: third, path: `${second}/${third}` };
     if (second) return { collection: second, id: undefined, path: second };
-    return { collection: first.collection, id: 'generated-period', path: `${first.collection}/generated-period` };
+    return {
+      collection: first.collection,
+      id: 'generated-period',
+      path: `${first.collection}/generated-period`,
+    };
   }),
   getDoc: jest.fn(),
   getDocs: jest.fn(),
   getFirestore: jest.fn(() => ({ name: 'test-db' })),
-  query: jest.fn((collectionRef, ...conditions) => ({ kind: 'query', collection: collectionRef.collection, conditions })),
+  query: jest.fn((collectionRef, ...conditions) => ({
+    kind: 'query',
+    collection: collectionRef.collection,
+    conditions,
+  })),
   runTransaction: jest.fn(),
   serverTimestamp: jest.fn(() => 'server-time'),
   where: jest.fn((field, operator, value) => ({ field, operator, value })),
@@ -108,8 +116,8 @@ describe('tracking service', () => {
       callback(transaction as never),
     );
     mockFirestore.getDocs.mockImplementation(async () => docs(queryDocs) as never);
-    mockFirestore.getDoc.mockImplementation(async (ref: { path: string }) =>
-      snapshot(stored.get(ref.path)) as never,
+    mockFirestore.getDoc.mockImplementation(
+      async (ref: { path: string }) => snapshot(stored.get(ref.path)) as never,
     );
   });
 
