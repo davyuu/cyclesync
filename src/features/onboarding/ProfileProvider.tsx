@@ -21,32 +21,33 @@ const ProfileContext = createContext<ProfileContextValue | undefined>(undefined)
 
 export function ProfileProvider({ children }: PropsWithChildren) {
   const { user } = useAuth();
+  const uid = user?.uid;
   const [profile, setProfile] = useState<ProfileSnapshot | null>(null);
   const [loadedForUid, setLoadedForUid] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!uid) return;
 
     let active = true;
-    getProfiles(user.uid)
+    getProfiles(uid)
       .then((nextProfile) => {
         if (!active) return;
         setProfile(nextProfile);
-        setLoadedForUid(user.uid);
+        setLoadedForUid(uid);
         setError(null);
       })
       .catch((loadError: unknown) => {
         if (!active) return;
         setError(loadError instanceof Error ? loadError.message : 'Unable to load your profile.');
-        setLoadedForUid(user.uid);
+        setLoadedForUid(uid);
       });
 
     return () => {
       active = false;
     };
-  }, [user?.uid]);
+  }, [uid]);
 
   const refreshProfile = useCallback(async () => {
     if (!user) return;
