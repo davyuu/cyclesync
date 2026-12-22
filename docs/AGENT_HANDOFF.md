@@ -53,7 +53,7 @@ Milestone 0 is merged to `main` via PR #1 (merge commit `159698404f9713073ad2a3f
 
 Milestone 1 is merged to `main` via PR #4 (merge commit `5fe5c02cc4b8fb376026738d9a63a83261959414`). Google sign-in, persistence, sign-out, protected routes and tests are implemented. Live OAuth, Auth Emulator smoke test and native device verification remain external manual checks because no development Firebase project/OAuth client IDs or device environment are configured.
 
-Milestone 2 implementation and push CI are complete on `milestone/02-onboarding-mainline`, commit `d430b8ac200f7ff3c70e9dbdf75aaa955ac3680f`; PR #5 is open. Final push workflow passed unit tests (14 suites / 61 tests), Firestore Emulator security tests (9/9), format, lint, typecheck, Expo compatibility/config/prebuild and web export. The PR-triggered workflow is pending. M2 includes:
+Milestone 2 is merged to `main` via PR #5 at merge commit `947f52578135f1be64679c13157efad48899e65d`. Push and PR workflows passed unit tests (14 suites / 61 tests), Firestore Emulator security tests (9/9), format, lint, typecheck, Expo compatibility/config/prebuild and web export. M2 includes:
 
 - Separate owner account and cycle profile documents.
 - Onboarding for display name, cycle length, period duration and optional last-period date.
@@ -61,8 +61,17 @@ Milestone 2 implementation and push CI are complete on `milestone/02-onboarding-
 - Editable cycle preferences in Settings.
 - Firestore owner-only rules; all other collections remain denied.
 - Unit/component/service tests and Firestore Emulator security tests.
-- CI and emulator validation are still being iterated; do not mark M2 complete until all checks pass.
+- CI and emulator validation passed; live OAuth/device checks remain external.
 
 ## Required final report after each checkpoint
 
 Include milestone and branch, commit SHA and PR URL, files changed, implemented features, exact checks/results, checks not run and why, security implications, known issues, and next work. Keep progress updates durable in docs/PROGRESS.md so a new session can resume without repeating discovery.
+
+
+## Current Milestone 3 work
+
+Branch: `milestone/03-cycle-engine`, based on main commit `947f52578135f1be64679c13157efad48899e65d`.
+
+Added `src/features/cycles/dateOnly.ts` and `cycleEngine.ts` with tests. The engine accepts actual period records, cycle/period preferences, an optional last-period anchor, and an explicit date-only reference date. It returns actual periods separately from predicted next period/range, estimated ovulation, fertile window, cycle day, phase, observed summaries and confidence reasons. Date arithmetic uses UTC calendar days. It does not persist period history; that is M4.
+
+The M3 implementation and CI are in progress. Review the cycle algorithm and test output before merging. Continue automatically into M4 after M3 is validated.
