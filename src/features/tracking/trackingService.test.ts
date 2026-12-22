@@ -144,11 +144,14 @@ describe('tracking service', () => {
       expect.objectContaining({ path: 'periodIndexes/owner' }),
       expect.objectContaining({
         ownerId: 'owner',
-        periods: [{ id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' }, {
-          id: 'generated-period',
-          startDate: '2026-03-06',
-          endDate: '2026-03-09',
-        }],
+        periods: [
+          { id: 'p1', startDate: '2026-03-01', endDate: '2026-03-05' },
+          {
+            id: 'generated-period',
+            startDate: '2026-03-06',
+            endDate: '2026-03-09',
+          },
+        ],
       }),
     );
   });
