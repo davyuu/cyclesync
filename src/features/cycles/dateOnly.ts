@@ -1,6 +1,6 @@
 export type DateOnly = string & { readonly __dateOnly: unique symbol };
 
-const DATE_ONLY_PATTERN = /^(\\d{4})-(\\d{2})-(\\d{2})$/;
+const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export function isDateOnly(value: string): value is DateOnly {
   const match = DATE_ONLY_PATTERN.exec(value);
