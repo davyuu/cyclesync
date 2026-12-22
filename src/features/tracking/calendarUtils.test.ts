@@ -56,7 +56,7 @@ describe('calendar date helpers', () => {
     expect(predicted.hasLog).toBe(true);
 
     const fertile = getCalendarDayMarkers(
-      '2026-03-10',
+      '2026-03-15',
       insights.actualPeriods,
       insights,
       [],
