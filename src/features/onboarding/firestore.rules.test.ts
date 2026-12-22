@@ -5,14 +5,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import {
-  deleteDoc,
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 
 let testEnv: RulesTestEnvironment;
 
@@ -75,13 +68,13 @@ describe('Firestore owner profile rules', () => {
   });
 
   it('prevents another signed-in user from reading, changing or deleting an account profile', async () => {
-    const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();
-    await assertSucceeds(
-      setDoc(doc(ownerDb, 'users/owner'), accountData('owner', 'owner@example.com')),
-    );
+    await assertSucceeds(setDoc(doc(ownerDb, 'users/owner'), accountData('owner', 'owner@example.com')));
 
     await assertFails(getDoc(doc(partnerDb, 'users/owner')));
     await assertFails(
@@ -91,6 +84,11 @@ describe('Firestore owner profile rules', () => {
       }),
     );
     await assertFails(deleteDoc(doc(partnerDb, 'users/owner')));
+  });
+
+  it('allows an owner to check for a cycle profile before onboarding', async () => {
+    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    await assertSucceeds(getDoc(doc(db, 'cycleProfiles/owner')));
   });
 
   it('allows an owner to create and update their own cycle profile', async () => {
@@ -108,15 +106,16 @@ describe('Firestore owner profile rules', () => {
   });
 
   it('prevents another signed-in user from reading, changing or deleting a cycle profile', async () => {
-    const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();
-    await assertSucceeds(
-      setDoc(doc(ownerDb, 'cycleProfiles/owner'), cycleData('owner')),
-    );
+    await assertSucceeds(setDoc(doc(ownerDb, 'cycleProfiles/owner'), cycleData('owner')));
 
     await assertFails(getDoc(doc(partnerDb, 'cycleProfiles/owner')));
+    await assertFails(getDoc(doc(ownerDb, 'cycleProfiles/other')));
     await assertFails(
       updateDoc(doc(partnerDb, 'cycleProfiles/owner'), {
         cycleLengthPreference: 32,
@@ -129,6 +128,7 @@ describe('Firestore owner profile rules', () => {
   it('prevents owner spoofing and invalid cycle values', async () => {
     const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
     await assertFails(setDoc(doc(db, 'cycleProfiles/owner'), cycleData('partner')));
+    await assertFails(setDoc(doc(db, 'cycleProfiles/other'), cycleData('owner')));
     await assertFails(
       setDoc(doc(db, 'cycleProfiles/owner'), {
         ...cycleData('owner'),
