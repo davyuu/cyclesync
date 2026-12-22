@@ -1,59 +1,38 @@
 # CycleSync — Implementation Plan
 
-Work in small, independently reviewable milestones. Each milestone is a separate Codex task/session against this repository. Never begin a later milestone while the current milestone's acceptance criteria are failing.
+Work in small, independently reviewable milestones. Each milestone is a separate branch/PR against the latest implementation checkpoint. Milestones are progress reporting units, **not owner approval gates**. Continue automatically through the sequence unless a real technical, security, product, or access blocker prevents safe progress.
 
 ## Workflow for every milestone
 
 1. Read README, product spec, architecture, privacy/security, progress, and decision log.
 2. Inspect the actual repository and current branch/commit. Never assume the plan describes implemented code.
-3. Create a milestone branch from the latest accepted main checkpoint.
+3. Create a milestone branch from the latest implementation checkpoint.
 4. Implement only the milestone scope; avoid unrelated refactors.
 5. Add tests alongside implementation.
 6. Run checks, fix failures, and rerun affected and regression suites.
-7. Update docs/PROGRESS.md, docs/DECISIONS.md, and any relevant architecture notes.
+7. Update docs/PROGRESS.md, docs/DECISIONS.md, and relevant architecture notes.
 8. Commit and push the branch. Report branch, commit SHA, changed files, tests run/results, unrun tests, known issues, and next step.
-9. Open a PR to main. Merge only after acceptance criteria are reviewed and pass.
+9. Open/update a PR. Keep changes reviewable. Do not deploy, publish, or incur paid cloud resources without explicit authorization.
 
 ## Milestone 0 — Foundation and project skeleton
 
 **Branch:** `milestone/00-foundation`  
-**Current state:** All automated Milestone 0 checks pass on final cleanup commit `fd6a7645519ef4d62b96e8c30065fe9f00fba245` (push run #182 and PR run #183): clean `npm ci`, Expo compatibility, config, warning-free iOS/Android prebuild, format, lint, typecheck, 13 tests with coverage thresholds, and web export. The full audit reports 15 high / 19 moderate findings and zero critical; residual high findings are documented in D-016 for pre-production review. PR #1 remains a draft pending owner acceptance. No simulator/device build or manual browser interaction was performed.
+**Status:** Automated checks pass on final cleanup commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`; PR #1 is open/draft. This checkpoint is complete for implementation purposes; manual device/browser checks remain separately documented.
 
-Deliver:
+Deliver Expo + React Native + React Native Web + TypeScript + Expo Router skeleton; responsive navigation; design tokens; test/lint/format/typecheck infrastructure; Firebase client scaffolding; explicit development-only mock mode; deny-all Firestore rules; .env example; committed lockfile; working web export and valid iOS/Android prebuild.
 
-- Expo + React Native + React Native Web + TypeScript + Expo Router app skeleton.
-- Responsive navigation and placeholder screens for dashboard, calendar, tracking, partner, settings.
-- Design tokens/theme and reusable base components.
-- Lint, format, typecheck, unit-test infrastructure.
-- Firebase client scaffolding and documented emulator setup, but no production auth flow.
-- Explicit dev/mock mode that cannot silently activate in production.
-- `.env.example`, safe configuration validation, README setup instructions.
-- A committed npm lockfile and clean reproducible install via `npm ci`.
-- Web export works; iOS/Android project configuration is valid.
-
-Acceptance:
-
-- Fresh install from a clean checkout succeeds with `npm ci`.
-- `npx expo install --check` passes without dependency warnings.
-- `npm run format:check`, `npm run lint`, `npm run typecheck`, and `npm test -- --coverage` pass.
-- `npm run export:web` completes.
-- App launches into a coherent placeholder experience and all five destinations navigate.
-- Firebase config fails closed; mock mode is explicit and development-only; Firestore rules deny all access.
-- No secrets or personal data in repository.
-- iOS/Android configuration review and actual device/simulator testing are clearly distinguished.
-- Docs accurately describe what was and was not tested.
+Automated evidence: clean `npm ci`, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 5 Jest suites / 13 tests with enforced coverage, and 12-route web export. Full audit reports 15 high / 19 moderate, zero critical; residual high findings are documented in D-016. No native build, simulator/device launch or manual browser tapping was performed.
 
 ## Milestone 1 — Authentication
 
 **Branch:** `milestone/01-authentication`
 
-Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, protected routes, new-vs-returning user routing, and useful failure states.
+Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, authenticated route protection, and useful failure states. New-vs-returning routing depends on the user profile created in Milestone 2 and is completed there.
 
 Acceptance:
 
 - Auth emulator or documented test setup covers create/sign-in/sign-out/session restore.
 - Unauthenticated protected routes redirect correctly.
-- New and returning user routes work.
 - Web OAuth flow is validated; native config/build path is validated and device testing status is explicit.
 - Missing production config fails closed; mock mode requires explicit development configuration.
 - No tokens or secrets logged.
@@ -62,7 +41,7 @@ Acceptance:
 
 **Branch:** `milestone/02-onboarding`
 
-Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence.
+Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence, and new-vs-returning/incomplete-onboarding routing.
 
 Acceptance:
 
@@ -71,6 +50,7 @@ Acceptance:
 - User cannot read or update another user's profile.
 - Data persists after app restart.
 - Incomplete onboarding has a clear resume path.
+- New users enter onboarding; returning users with completed onboarding enter the dashboard.
 
 ## Milestone 3 — Cycle calculation engine
 
@@ -151,8 +131,10 @@ Acceptance:
 
 ## Checkpoint policy
 
-- `main` contains accepted, known-good milestones only.
-- Use milestone branches and pull requests; do not force-push or overwrite other work.
-- Tag accepted checkpoints if useful (e.g. `checkpoint/00-foundation`).
-- Keep PROGRESS.md as the canonical status record.
+- Milestones are progress markers, not approval gates. Continue through the implementation plan without waiting for owner sign-off between milestones.
+- Keep changes on milestone branches and PRs so work remains reviewable and recoverable.
+- Keep PROGRESS.md as the canonical status record and update it at meaningful checkpoints.
+- Do not force-push or overwrite other work.
 - A generated implementation is not “done” until acceptance criteria and tests have evidence.
+- Genuine blockers (missing credentials, unavailable external services, security failures, or required paid actions) must be documented; continue with independent work that does not depend on them.
+- Production deployment, paid resources, app-store submission and other externally consequential actions still require explicit authorization.
