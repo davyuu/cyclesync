@@ -1,7 +1,104 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Milestone 0 intentionally denies all access. Add narrow owner rules with emulator tests.
-    match /{document=**} { allow read, write: if false; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validAccount(uid) {
+      return request.resource.data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 60
+        && (request.resource.data.photoURL == null || request.resource.data.photoURL is string)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validCycleProfile() {
+      return request.resource.data.keys().hasAll([
+          'ownerId',
+          'cycleLengthPreference',
+          'periodLengthPreference',
+          'lastPeriodStartDate',
+          'onboardingCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId',
+          'cycleLengthPreference',
+          'periodLengthPreference',
+          'lastPeriodStartDate',
+          'onboardingCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.cycleLengthPreference is int
+        && request.resource.data.cycleLengthPreference >= 15
+        && request.resource.data.cycleLengthPreference <= 60
+        && request.resource.data.periodLengthPreference is int
+        && request.resource.data.periodLengthPreference >= 1
+        && request.resource.data.periodLengthPreference <= 15
+        && request.resource.data.periodLengthPreference <= request.resource.data.cycleLengthPreference
+        && (
+          request.resource.data.lastPeriodStartDate == null
+          || (
+            request.resource.data.lastPeriodStartDate is string
+            && request.resource.data.lastPeriodStartDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          )
+        )
+        && request.resource.data.onboardingCompleted == true
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow create: if isUser(uid) && validAccount(uid);
+      allow read, delete: if isUser(uid);
+      allow update: if isUser(uid)
+        && validAccount(uid)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoURL', 'updatedAt'
+        ]);
+    }
+
+    match /cycleProfiles/{profileId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validCycleProfile();
+      allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validCycleProfile()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'cycleLengthPreference',
+          'periodLengthPreference',
+          'lastPeriodStartDate',
+          'onboardingCompleted',
+          'updatedAt'
+        ]);
+    }
+
+    // Periods, daily logs, private details, invites and shared projections remain denied
+    // until their dedicated milestones define and test their access boundaries.
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

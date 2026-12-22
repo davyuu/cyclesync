@@ -1,10 +1,20 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Page } from '@/components/Page';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
+import { CycleProfileForm } from '@/features/onboarding/CycleProfileForm';
+import { useProfile } from '@/features/onboarding/ProfileProvider';
+import { saveProfile } from '@/features/onboarding/profileService';
 
 export default function SettingsScreen() {
-  const { user, signOut, error } = useAuth();
+  const { user, signOut } = useAuth();
+  const { profile, refreshProfile } = useProfile();
+  const [saved, setSaved] = useState(false);
+
+  if (!user || !profile?.cycleProfile) {
+    return null;
+  }
 
   return (
     <Page>
@@ -12,21 +22,30 @@ export default function SettingsScreen() {
         <Text style={styles.eyebrow}>YOUR PREFERENCES</Text>
         <Text style={styles.title}>Settings</Text>
         <Text style={styles.label}>Signed in as</Text>
-        <Text style={styles.email}>{user?.email ?? 'Google account'}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            void signOut().catch(() => undefined);
+        <Text style={styles.email}>{user.email ?? 'Google account'}</Text>
+
+        <Text style={styles.sectionTitle}>Cycle preferences</Text>
+        <Text style={styles.copy}>
+          These settings help estimate your cycle. They are not a medical prediction.
+        </Text>
+        <CycleProfileForm
+          initialValues={{
+            displayName: profile.accountProfile?.displayName ?? user.displayName ?? '',
+            cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
+            periodLengthPreference: profile.cycleProfile.periodLengthPreference,
+            lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
           }}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-        >
-          <Text style={styles.buttonText}>Sign out</Text>
-        </Pressable>
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        ) : null}
+          onSubmit={async (input) => {
+            await saveProfile(user, input);
+            await refreshProfile();
+            setSaved(true);
+          }}
+          submitLabel="Save preferences"
+        />
+        {saved ? <Text style={styles.saved}>Your preferences were saved.</Text> : null}
+        <Text onPress={() => void signOut()} style={styles.signOut}>
+          Sign out
+        </Text>
       </View>
     </Page>
   );
@@ -44,16 +63,13 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 30, fontWeight: '700' },
   label: { color: colors.muted, fontSize: 13, marginTop: spacing.lg },
   email: { color: colors.ink, fontSize: 16 },
-  button: {
-    minHeight: 48,
-    alignSelf: 'flex-start',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    backgroundColor: colors.plum,
-    borderRadius: radius.control,
-    marginTop: spacing.md,
+  sectionTitle: { color: colors.ink, fontSize: 18, fontWeight: '700', marginTop: spacing.lg },
+  copy: { color: colors.secondaryInk, fontSize: 13, lineHeight: 20 },
+  saved: { color: colors.plum, fontSize: 13, fontWeight: '700' },
+  signOut: {
+    color: colors.secondaryInk,
+    fontSize: 14,
+    fontWeight: '700',
+    paddingVertical: spacing.md,
   },
-  pressed: { opacity: 0.85 },
-  buttonText: { color: '#FFFFFF', fontWeight: '700' },
-  error: { color: '#A33D50', fontSize: 13 },
 });
