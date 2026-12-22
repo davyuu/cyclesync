@@ -41,10 +41,6 @@ describe('Firestore owner profile rules', () => {
   beforeAll(async () => {
     testEnv = await initializeTestEnvironment({
       projectId: 'demo-cyclesync',
-      hub: {
-        host: '127.0.0.1',
-        port: 4400,
-      },
       firestore: {
         host: '127.0.0.1',
         port: 8080,
