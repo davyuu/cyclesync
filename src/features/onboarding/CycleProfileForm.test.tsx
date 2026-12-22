@@ -57,7 +57,8 @@ describe('CycleProfileForm', () => {
       />,
     );
 
-    await fireEvent.changeText(getByLabelText('Typical period duration in days'), '40');
+    await fireEvent.changeText(getByLabelText('Typical cycle length in days'), '10');
+    await fireEvent.changeText(getByLabelText('Typical period duration in days'), '12');
     await fireEvent.changeText(getByLabelText('Last period start date'), '2026-02-30');
     await fireEvent.press(getByText('Save profile'));
 
