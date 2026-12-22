@@ -16,8 +16,6 @@ import {
   FLOW_OPTIONS,
   MOOD_OPTIONS,
   type DailyLogInput,
-  type Flow,
-  type Mood,
 } from '@/features/tracking/validation';
 import { isDateOnly } from '@/features/cycles/dateOnly';
 import { colors, radius, spacing } from '@/theme/tokens';
