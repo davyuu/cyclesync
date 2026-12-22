@@ -49,23 +49,18 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 ## Current checkpoint
 
-Milestone 0 automated validation is complete on branch `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`. PR #1 remains open/draft and does not block the next milestone.
+Milestone 0 automated validation is complete on `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`.
 
-Milestone 1 authentication implementation is committed on `milestone/01-authentication`, commit `a58a71b3fb02b35bc1ed20450f8ef0dbd317e1a0`. PR #2 remains open/draft and does not block Milestone 2.
+Milestone 1 authentication implementation and automated CI are complete on `milestone/01-authentication`. PR #2 remains open/draft. Live OAuth, Auth Emulator smoke test and native device verification remain external manual checks because no development Firebase project/OAuth client IDs or device environment are configured.
 
-- Firebase Auth uses browser persistence on web and AsyncStorage-backed persistence on native.
-- Web uses Firebase Google popup sign-in; native uses Expo AuthSession's Google ID-token flow and Firebase credentials.
-- Platform-specific Firebase and Google sign-in adapters keep browser-only popup APIs out of native bundles.
-- Auth state is observed centrally; sign-in, sign-out, protected routes and settings account identity are wired.
-- Platform OAuth client IDs are environment-only; no secrets or user data are committed.
-- Auth Emulator connection is available in development; a manual smoke-test procedure is documented.
-- Automated CI passes: Expo dependency compatibility/config/prebuild, Prettier, ESLint, TypeScript, Jest (10 suites / 29 tests; 96.92% statements, 93.05% branches, 95.45% functions, 99.2% lines), and Expo web export.
-- Full npm audit reports 15 high / 19 moderate / zero critical; D-016 records remaining pre-production review.
-- Live Google OAuth, Auth Emulator smoke test, iOS/Android builds and device sign-in remain unverified because no development Firebase project/OAuth client IDs are configured and no simulator/device run was performed.
-
-## Next step
-
-Continue with Milestone 2 — user profile and onboarding, based on the current authentication branch. Use owner-scoped Firestore documents and rules; do not add partner reads to owner source records. New-vs-returning routing belongs here because it depends on persisted profile/onboarding state.
+Milestone 2 implementation is in progress on `milestone/02-onboarding`, PR #3:
+- Separate owner account and cycle profile documents.
+- Onboarding for display name, cycle length, period duration and optional last-period date.
+- Returning-user routing based on persisted onboarding completion.
+- Editable cycle preferences in Settings.
+- Firestore owner-only rules; all other collections remain denied.
+- Unit/component/service tests and Firestore Emulator security tests.
+- CI and emulator validation are still being iterated; do not mark M2 complete until all checks pass.
 
 ## Required final report after each checkpoint
 
