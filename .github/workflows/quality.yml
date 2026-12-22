@@ -34,11 +34,6 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Check formatting
         run: npm run format:check
-      - name: Show Prettier formatting patch
-        if: failure()
-        run: |
-          npx prettier --write docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/PROGRESS.md src/features/cycles/*.ts
-          git diff -- docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/PROGRESS.md src/features/cycles
       - name: Lint
         run: npm run lint
       - name: Typecheck
