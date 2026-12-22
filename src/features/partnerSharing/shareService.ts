@@ -1,12 +1,4 @@
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  getFirestore,
-  query,
-  where,
-} from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { getFirebaseClient } from '@/firebase/client';
 import { getFirebaseFunctions } from '@/firebase/functions';
@@ -43,9 +35,10 @@ function getDatabase() {
 }
 
 function callable<TInput extends object, TOutput>(name: string, input: TInput) {
-  return httpsCallable<TInput, TOutput>(getFirebaseFunctions(), name)(input).then(
-    (result) => result.data,
-  );
+  return httpsCallable<TInput, TOutput>(
+    getFirebaseFunctions(),
+    name,
+  )(input).then((result) => result.data);
 }
 
 export async function getShares(uid: string): Promise<ShareRecord[]> {
@@ -76,16 +69,21 @@ export function createShareInvite(input: {
   recipientEmail: string;
   permissionLevel: SharePermissionLevel;
 }) {
-  return callable<typeof input, { inviteId: string; token: string; permissionLevel: SharePermissionLevel; expiresAt: string }>(
-    'createShareInvite',
-    input,
-  );
+  return callable<
+    typeof input,
+    { inviteId: string; token: string; permissionLevel: SharePermissionLevel; expiresAt: string }
+  >('createShareInvite', input);
 }
 
 export function previewShareInvite(token: string) {
   return callable<
     { token: string },
-    { inviteId: string; ownerDisplayName: string; permissionLevel: SharePermissionLevel; expiresAt: string }
+    {
+      inviteId: string;
+      ownerDisplayName: string;
+      permissionLevel: SharePermissionLevel;
+      expiresAt: string;
+    }
   >('previewShareInvite', { token });
 }
 

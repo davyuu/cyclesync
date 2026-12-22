@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import { addDays, isDateOnly, type DateOnly } from '../../src/features/cycles/dateOnly';
-import {
-  calculateCycleInsights,
-  type PeriodRecord,
-} from '../../src/features/cycles/cycleEngine';
+import { calculateCycleInsights, type PeriodRecord } from '../../src/features/cycles/cycleEngine';
 
-import { SHARE_PERMISSION_LEVELS, type SharePermissionLevel } from '../../src/features/partnerSharing/types.js';
+import {
+  SHARE_PERMISSION_LEVELS,
+  type SharePermissionLevel,
+} from '../../src/features/partnerSharing/types.js';
 
 export type ShareDailyLog = {
   date: string;
@@ -54,8 +54,7 @@ export function hashInviteToken(token: string): string {
 
 export function isSharePermissionLevel(value: unknown): value is SharePermissionLevel {
   return (
-    typeof value === 'string' &&
-    SHARE_PERMISSION_LEVELS.includes(value as SharePermissionLevel)
+    typeof value === 'string' && SHARE_PERMISSION_LEVELS.includes(value as SharePermissionLevel)
   );
 }
 

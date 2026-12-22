@@ -361,7 +361,9 @@ describe('Firestore owner profile rules', () => {
   });
 
   it('keeps invitation records server-only and share metadata read-only', async () => {
-    const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();
@@ -387,16 +389,14 @@ describe('Firestore owner profile rules', () => {
     await assertSucceeds(getDoc(doc(ownerDb, 'shares/share-1')));
     await assertSucceeds(getDoc(doc(partnerDb, 'shares/share-1')));
     await assertFails(getDoc(doc(strangerDb, 'shares/share-1')));
-    await assertFails(
-      updateDoc(doc(partnerDb, 'shares/share-1'), { permissionLevel: 'DETAILED' }),
-    );
-    await assertFails(
-      setDoc(doc(ownerDb, 'shares/forged'), { ...share, partnerId: 'stranger' }),
-    );
+    await assertFails(updateDoc(doc(partnerDb, 'shares/share-1'), { permissionLevel: 'DETAILED' }));
+    await assertFails(setDoc(doc(ownerDb, 'shares/forged'), { ...share, partnerId: 'stranger' }));
   });
 
   it('allows only an active partner to read the matching per-share projection', async () => {
-    const ownerDb = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();

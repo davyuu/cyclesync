@@ -17,7 +17,12 @@ function dateLabel(value: unknown) {
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isNaN(date.getTime())
     ? 'Not available'
-    : new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
+    : new Intl.DateTimeFormat('en', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(date);
 }
 
 function eventLabels(day: ProjectionDay) {
@@ -56,7 +61,9 @@ export default function SharedProfileScreen() {
         setDays((projection.days as ProjectionDay[]).sort((a, b) => b.date.localeCompare(a.date)));
       } catch (loadError) {
         if (!active) return;
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load this shared profile.');
+        setError(
+          loadError instanceof Error ? loadError.message : 'Unable to load this shared profile.',
+        );
       } finally {
         if (active) setLoading(false);
       }
@@ -68,7 +75,13 @@ export default function SharedProfileScreen() {
   }, [shareId, user]);
 
   if (authLoading) {
-    return <Page><View style={styles.center}><ActivityIndicator color={colors.plum} /></View></Page>;
+    return (
+      <Page>
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.plum} />
+        </View>
+      </Page>
+    );
   }
 
   if (!user) {
@@ -76,17 +89,28 @@ export default function SharedProfileScreen() {
       <Page>
         <View style={styles.content}>
           <Text style={styles.title}>Sign in to view this profile</Text>
-          <Link href="/(auth)/sign-in" style={styles.link}>Continue to sign in</Link>
+          <Link href="/(auth)/sign-in" style={styles.link}>
+            Continue to sign in
+          </Link>
         </View>
       </Page>
     );
   }
 
   if (loading) {
-    return <Page><View style={styles.center}><ActivityIndicator color={colors.plum} /><Text style={styles.muted}>Loading shared profile…</Text></View></Page>;
+    return (
+      <Page>
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.plum} />
+          <Text style={styles.muted}>Loading shared profile…</Text>
+        </View>
+      </Page>
+    );
   }
 
-  const ownerName = String(summary?.ownerDisplayName ?? share?.ownerDisplayName ?? 'Shared profile');
+  const ownerName = String(
+    summary?.ownerDisplayName ?? share?.ownerDisplayName ?? 'Shared profile',
+  );
   const phase = String(summary?.phase ?? 'unknown');
   const cycleDay = typeof summary?.cycleDay === 'number' ? summary.cycleDay : null;
   const permission = share?.permissionLevel ?? 'BASIC';
@@ -100,12 +124,18 @@ export default function SharedProfileScreen() {
         <Text style={styles.eyebrow}>READ-ONLY SHARED PROFILE</Text>
         <Text style={styles.title}>{ownerName}</Text>
         <Text style={styles.muted}>Your access: {permission}</Text>
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
         {summary ? (
           <>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>Current cycle status</Text>
-              <Text style={styles.phase}>{phase === 'unknown' ? 'Uncertain' : phase[0].toUpperCase() + phase.slice(1)}</Text>
+              <Text style={styles.phase}>
+                {phase === 'unknown' ? 'Uncertain' : phase[0].toUpperCase() + phase.slice(1)}
+              </Text>
               <Text style={styles.summaryCopy}>
                 {cycleDay === null ? 'Cycle day unavailable' : `Cycle day ${cycleDay}`}
               </Text>
@@ -116,20 +146,29 @@ export default function SharedProfileScreen() {
             {permission !== 'BASIC' ? (
               <View style={styles.card}>
                 <Text style={styles.sectionTitle}>Cycle estimates</Text>
-                <Text style={styles.row}>Next expected period: {dateLabel(summary.nextPeriodDate)}</Text>
-                <Text style={styles.row}>Estimated ovulation: {dateLabel(summary.estimatedOvulationDate)}</Text>
                 <Text style={styles.row}>
-                  Fertile window: {dateLabel((summary.fertileWindow as { start?: string } | undefined)?.start)}
+                  Next expected period: {dateLabel(summary.nextPeriodDate)}
+                </Text>
+                <Text style={styles.row}>
+                  Estimated ovulation: {dateLabel(summary.estimatedOvulationDate)}
+                </Text>
+                <Text style={styles.row}>
+                  Fertile window:{' '}
+                  {dateLabel((summary.fertileWindow as { start?: string } | undefined)?.start)}
                   {' – '}
                   {dateLabel((summary.fertileWindow as { end?: string } | undefined)?.end)}
                 </Text>
-                <Text style={styles.muted}>These are estimates, not medical advice or contraception.</Text>
+                <Text style={styles.muted}>
+                  These are estimates, not medical advice or contraception.
+                </Text>
               </View>
             ) : null}
             {permission !== 'BASIC' ? (
               <View style={styles.card}>
                 <Text style={styles.sectionTitle}>Calendar history</Text>
-                {days.length === 0 ? <Text style={styles.muted}>No shared calendar events yet.</Text> : null}
+                {days.length === 0 ? (
+                  <Text style={styles.muted}>No shared calendar events yet.</Text>
+                ) : null}
                 {days.slice(0, 90).map((day) => {
                   const labels = eventLabels(day);
                   return (
@@ -140,8 +179,11 @@ export default function SharedProfileScreen() {
                       </View>
                       {permission === 'DETAILED' ? (
                         <Text style={styles.muted}>
-                          {[day.mood, Array.isArray(day.symptoms) ? day.symptoms.join(', ') : null,
-                            typeof day.energy === 'number' ? `Energy ${day.energy}/5` : null]
+                          {[
+                            day.mood,
+                            Array.isArray(day.symptoms) ? day.symptoms.join(', ') : null,
+                            typeof day.energy === 'number' ? `Energy ${day.energy}/5` : null,
+                          ]
                             .filter(Boolean)
                             .join(' · ') || 'No detailed entry shared'}
                         </Text>
@@ -149,12 +191,16 @@ export default function SharedProfileScreen() {
                     </View>
                   );
                 })}
-                {days.length > 90 ? <Text style={styles.muted}>Showing the 90 most recent shared calendar days.</Text> : null}
+                {days.length > 90 ? (
+                  <Text style={styles.muted}>Showing the 90 most recent shared calendar days.</Text>
+                ) : null}
               </View>
             ) : null}
           </>
         ) : (
-          <Text style={styles.copy}>The shared profile has not finished updating yet. Refresh in a moment.</Text>
+          <Text style={styles.copy}>
+            The shared profile has not finished updating yet. Refresh in a moment.
+          </Text>
         )}
       </ScrollView>
     </Page>
@@ -162,21 +208,44 @@ export default function SharedProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: spacing.lg, gap: spacing.md },
+  content: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   eyebrow: { color: colors.plum, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 },
   title: { color: colors.ink, fontSize: 26, fontWeight: '700' },
   link: { color: colors.plum, fontSize: 13, fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   copy: { color: colors.secondaryInk, fontSize: 14, lineHeight: 21 },
-  summaryCard: { backgroundColor: colors.lavender, borderRadius: radius.card, padding: spacing.lg, gap: spacing.xs },
+  summaryCard: {
+    backgroundColor: colors.lavender,
+    borderRadius: radius.card,
+    padding: spacing.lg,
+    gap: spacing.xs,
+  },
   summaryLabel: { color: colors.secondaryInk, fontSize: 12, fontWeight: '700' },
   phase: { color: colors.ink, fontSize: 24, fontWeight: '700' },
   summaryCopy: { color: colors.secondaryInk, fontSize: 13 },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.md, gap: spacing.sm },
+  card: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   sectionTitle: { color: colors.ink, fontSize: 16, fontWeight: '700' },
   row: { color: colors.secondaryInk, fontSize: 13, lineHeight: 20 },
-  dayRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, gap: spacing.xs },
+  dayRow: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+    gap: spacing.xs,
+  },
   dayHeader: { gap: 2 },
   dayDate: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   dayTags: { color: colors.plum, fontSize: 12, lineHeight: 18 },

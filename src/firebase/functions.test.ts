@@ -1,4 +1,3 @@
-
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(),
 }));
@@ -7,7 +6,6 @@ jest.mock('firebase/functions', () => ({
   connectFunctionsEmulator: jest.fn(),
   getFunctions: jest.fn(),
 }));
-
 
 describe('Firebase Functions client', () => {
   const originalHost = process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST;
@@ -46,11 +44,7 @@ describe('Firebase Functions client', () => {
     expect(getFirebaseFunctions()).toBe(functions);
     expect(getFirebaseFunctions()).toBe(functions);
     expect(sdk.getFunctions).toHaveBeenCalledTimes(1);
-    expect(sdk.connectFunctionsEmulator).toHaveBeenCalledWith(
-      functions,
-      '127.0.0.1',
-      5001,
-    );
+    expect(sdk.connectFunctionsEmulator).toHaveBeenCalledWith(functions, '127.0.0.1', 5001);
   });
 
   it('does not connect an emulator when no host is configured', () => {

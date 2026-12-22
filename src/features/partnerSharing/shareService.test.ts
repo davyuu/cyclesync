@@ -28,7 +28,10 @@ jest.mock('firebase/firestore', () => ({
   getDoc: jest.fn(),
   getDocs: jest.fn(),
   getFirestore: jest.fn(() => ({ name: 'test-db' })),
-  query: jest.fn((collectionRef, ...conditions) => ({ collection: collectionRef.name, conditions })),
+  query: jest.fn((collectionRef, ...conditions) => ({
+    collection: collectionRef.name,
+    conditions,
+  })),
   where: jest.fn((field, operator, value) => ({ field, operator, value })),
 }));
 
@@ -49,10 +52,8 @@ describe('partner sharing client service', () => {
   });
   beforeEach(() => {
     jest.clearAllMocks();
-    mockHttpsCallable.mockImplementation(
-      ((_functions: unknown, _name: string) =>
-        jest.fn(async () => ({ data: { ok: true } }))) as never,
-    );
+    mockHttpsCallable.mockImplementation(((_functions: unknown, _name: string) =>
+      jest.fn(async () => ({ data: { ok: true } }))) as never);
   });
 
   it('combines owner and partner shares without duplicating records', async () => {
@@ -127,18 +128,9 @@ describe('partner sharing client service', () => {
     await createShareInvite({ recipientEmail: 'partner@example.com', permissionLevel: 'BASIC' });
     await acceptShareInvite('a'.repeat(43));
     await declineShareInvite('b'.repeat(43));
-    expect(mockHttpsCallable).toHaveBeenCalledWith(
-      { name: 'test-functions' },
-      'listShareInvites',
-    );
-    expect(mockHttpsCallable).toHaveBeenCalledWith(
-      { name: 'test-functions' },
-      'createShareInvite',
-    );
-    expect(mockHttpsCallable).toHaveBeenCalledWith(
-      { name: 'test-functions' },
-      'acceptShareInvite',
-    );
+    expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'listShareInvites');
+    expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'createShareInvite');
+    expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'acceptShareInvite');
     expect(mockHttpsCallable).toHaveBeenCalledWith(
       { name: 'test-functions' },
       'declineShareInvite',

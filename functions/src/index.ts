@@ -32,7 +32,9 @@ function requireAuth(request: AuthenticatedRequest) {
     throw new HttpsError('unauthenticated', 'Sign in to manage partner sharing.');
   }
   const uid = request.auth.uid;
-  const email = String(request.auth.token.email ?? '').trim().toLowerCase();
+  const email = String(request.auth.token.email ?? '')
+    .trim()
+    .toLowerCase();
   if (!uid || !email) {
     throw new HttpsError('failed-precondition', 'A verified account email is required.');
   }
@@ -95,17 +97,21 @@ function safeInvite(snapshot: QueryDocumentSnapshot<DocumentData>, ownerDisplayN
     ownerDisplayName: ownerDisplayName ?? null,
     permissionLevel: data.permissionLevel as SharePermissionLevel,
     status: data.status as string,
-    expiresAt:
-      data.expiresAt instanceof Timestamp ? data.expiresAt.toDate().toISOString() : null,
+    expiresAt: data.expiresAt instanceof Timestamp ? data.expiresAt.toDate().toISOString() : null,
   };
 }
 
 export const createShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {
-    throw new HttpsError('failed-precondition', 'Verify your account email before sending an invitation.');
+    throw new HttpsError(
+      'failed-precondition',
+      'Verify your account email before sending an invitation.',
+    );
   }
-  const recipientEmail = String(request.data.recipientEmail ?? '').trim().toLowerCase();
+  const recipientEmail = String(request.data.recipientEmail ?? '')
+    .trim()
+    .toLowerCase();
   const permissionLevel = requirePermission(request.data.permissionLevel);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
     throw new HttpsError('invalid-argument', 'Enter a valid email address for your partner.');
@@ -117,20 +123,25 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
   const [accountSnapshot, profileSnapshot, pendingSnapshot] = await Promise.all([
     db.doc(`users/${actor.uid}`).get(),
     db.doc(`cycleProfiles/${actor.uid}`).get(),
-    db.collection('shareInvites')
+    db
+      .collection('shareInvites')
       .where('ownerId', '==', actor.uid)
       .where('status', '==', 'pending')
       .limit(MAX_PENDING_INVITES)
       .get(),
   ]);
   if (!accountSnapshot.exists || !profileSnapshot.exists) {
-    throw new HttpsError('failed-precondition', 'Complete your cycle profile before inviting a partner.');
+    throw new HttpsError(
+      'failed-precondition',
+      'Complete your cycle profile before inviting a partner.',
+    );
   }
   if (pendingSnapshot.size >= MAX_PENDING_INVITES) {
     throw new HttpsError('resource-exhausted', 'You have reached the pending invitation limit.');
   }
 
-  const duplicate = await db.collection('shareInvites')
+  const duplicate = await db
+    .collection('shareInvites')
     .where('ownerId', '==', actor.uid)
     .where('recipientEmailLower', '==', recipientEmail)
     .where('status', '==', 'pending')
@@ -168,11 +179,13 @@ export const listShareInvites = onCall({ region: REGION }, async (request) => {
     throw new HttpsError('failed-precondition', 'Verify your account email to view invitations.');
   }
   const [outgoing, incoming] = await Promise.all([
-    db.collection('shareInvites')
+    db
+      .collection('shareInvites')
       .where('ownerId', '==', actor.uid)
       .where('status', '==', 'pending')
       .get(),
-    db.collection('shareInvites')
+    db
+      .collection('shareInvites')
       .where('recipientEmailLower', '==', actor.email)
       .where('status', '==', 'pending')
       .get(),
@@ -198,10 +211,14 @@ export const listShareInvites = onCall({ region: REGION }, async (request) => {
 export const previewShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {
-    throw new HttpsError('failed-precondition', 'Verify your account email before viewing an invitation.');
+    throw new HttpsError(
+      'failed-precondition',
+      'Verify your account email before viewing an invitation.',
+    );
   }
   const hash = inviteTokenHash(request.data.token);
-  const snapshot = await db.collection('shareInvites')
+  const snapshot = await db
+    .collection('shareInvites')
     .where('tokenHash', '==', hash)
     .limit(1)
     .get();
@@ -212,10 +229,16 @@ export const previewShareInvite = onCall({ region: REGION }, async (request) => 
   const data = invite.data();
   if (data.status !== 'pending') inviteStateError(data.status);
   if (inviteExpiry(data.expiresAt).toMillis() <= Date.now()) {
-    throw new HttpsError('deadline-exceeded', 'This invitation has expired. Ask the owner to send a new one.');
+    throw new HttpsError(
+      'deadline-exceeded',
+      'This invitation has expired. Ask the owner to send a new one.',
+    );
   }
   if (data.recipientEmailLower !== actor.email) {
-    throw new HttpsError('permission-denied', 'This invitation was sent to a different email address.');
+    throw new HttpsError(
+      'permission-denied',
+      'This invitation was sent to a different email address.',
+    );
   }
   const owner = await db.doc(`users/${String(data.ownerId)}`).get();
   return {
@@ -229,7 +252,10 @@ export const previewShareInvite = onCall({ region: REGION }, async (request) => 
 export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {
-    throw new HttpsError('failed-precondition', 'Verify your account email before accepting an invitation.');
+    throw new HttpsError(
+      'failed-precondition',
+      'Verify your account email before accepting an invitation.',
+    );
   }
 
   const result = await db.runTransaction(async (transaction) => {
@@ -244,7 +270,10 @@ export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
       return { expired: true as const };
     }
     if (invite.recipientEmailLower !== actor.email) {
-      throw new HttpsError('permission-denied', 'This invitation was sent to a different email address.');
+      throw new HttpsError(
+        'permission-denied',
+        'This invitation was sent to a different email address.',
+      );
     }
 
     const ownerId = String(invite.ownerId);
@@ -253,7 +282,8 @@ export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
       transaction.get(db.doc(`cycleProfiles/${profileId}`)),
       transaction.get(db.doc(`users/${ownerId}`)),
       transaction.get(
-        db.collection('shares')
+        db
+          .collection('shares')
           .where('ownerId', '==', ownerId)
           .where('profileId', '==', profileId)
           .where('partnerId', '==', actor.uid)
@@ -262,7 +292,10 @@ export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
       ),
     ]);
     if (!profileSnapshot.exists || !accountSnapshot.exists) {
-      throw new HttpsError('failed-precondition', 'The shared cycle profile is no longer available.');
+      throw new HttpsError(
+        'failed-precondition',
+        'The shared cycle profile is no longer available.',
+      );
     }
     if (!activeShares.empty) {
       throw new HttpsError('already-exists', 'You already have access to this cycle profile.');
@@ -292,7 +325,10 @@ export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
   });
 
   if (result.expired) {
-    throw new HttpsError('deadline-exceeded', 'This invitation has expired. Ask the owner to send a new one.');
+    throw new HttpsError(
+      'deadline-exceeded',
+      'This invitation has expired. Ask the owner to send a new one.',
+    );
   }
   return { shareId: result.shareId };
 });
@@ -300,14 +336,20 @@ export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
 export const declineShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {
-    throw new HttpsError('failed-precondition', 'Verify your account email before declining an invitation.');
+    throw new HttpsError(
+      'failed-precondition',
+      'Verify your account email before declining an invitation.',
+    );
   }
   await db.runTransaction(async (transaction) => {
     const inviteSnapshot = await findInviteByToken(transaction, request.data.token);
     const invite = inviteSnapshot.data();
     if (invite.status !== 'pending') inviteStateError(invite.status);
     if (invite.recipientEmailLower !== actor.email) {
-      throw new HttpsError('permission-denied', 'This invitation was sent to a different email address.');
+      throw new HttpsError(
+        'permission-denied',
+        'This invitation was sent to a different email address.',
+      );
     }
     transaction.update(inviteSnapshot.ref, {
       status: 'declined',
@@ -416,14 +458,20 @@ async function deleteShareProjection(shareId: string) {
   }
 }
 
-async function writeProjection(shareId: string, projection: {
-  summary: Record<string, unknown>;
-  days: Record<string, Record<string, unknown>>;
-}) {
+async function writeProjection(
+  shareId: string,
+  projection: {
+    summary: Record<string, unknown>;
+    days: Record<string, Record<string, unknown>>;
+  },
+) {
   const daysRef = db.collection(`sharedProfiles/${shareId}/days`);
   const existing = await daysRef.get();
   const desiredDates = new Set(Object.keys(projection.days));
-  const operations: Array<{ ref: FirebaseFirestore.DocumentReference; data?: Record<string, unknown> }> = [
+  const operations: Array<{
+    ref: FirebaseFirestore.DocumentReference;
+    data?: Record<string, unknown>;
+  }> = [
     {
       ref: db.doc(`sharedProfiles/${shareId}`),
       data: { ...projection.summary, generatedAt: FieldValue.serverTimestamp() },
@@ -461,7 +509,8 @@ async function refreshShareProjection(shareId: string) {
   const [profileSnapshot, accountSnapshot, periodsSnapshot] = await Promise.all([
     db.doc(`cycleProfiles/${profileId}`).get(),
     db.doc(`users/${ownerId}`).get(),
-    db.collection('periods')
+    db
+      .collection('periods')
       .where('ownerId', '==', ownerId)
       .where('profileId', '==', profileId)
       .get(),
@@ -475,7 +524,8 @@ async function refreshShareProjection(shareId: string) {
   const profile = profileSnapshot.data()!;
   let dailyLogs: ShareDailyLog[] = [];
   if (permissionLevel === 'DETAILED') {
-    const dailySnapshot = await db.collection('dailyLogs')
+    const dailySnapshot = await db
+      .collection('dailyLogs')
       .where('ownerId', '==', ownerId)
       .where('profileId', '==', profileId)
       .where('date', '>=', addDays(asOfDate, -730))
@@ -505,7 +555,8 @@ async function refreshShareProjection(shareId: string) {
 }
 
 async function refreshOwnerShares(ownerId: string, profileId: string) {
-  const shares = await db.collection('shares')
+  const shares = await db
+    .collection('shares')
     .where('ownerId', '==', ownerId)
     .where('profileId', '==', profileId)
     .where('status', '==', 'active')

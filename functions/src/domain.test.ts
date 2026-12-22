@@ -73,10 +73,7 @@ describe('partner-sharing domain', () => {
       Object.values(days).some((day) => 'mood' in day || 'symptoms' in day || 'energy' in day),
       false,
     );
-    assert.equal(
-      JSON.stringify({ summary, days }).includes('Never share this.'),
-      false,
-    );
+    assert.equal(JSON.stringify({ summary, days }).includes('Never share this.'), false);
   });
 
   it('adds only explicitly shareable mood, symptoms and energy at DETAILED level', () => {
@@ -91,9 +88,6 @@ describe('partner-sharing domain', () => {
     assert.equal(day.energy, 3);
     assert.equal('privateNotes' in day, false);
     assert.equal('sexualActivity' in day, false);
-    assert.equal(
-      JSON.stringify({ summary, days }).includes('Never share this.'),
-      false,
-    );
+    assert.equal(JSON.stringify({ summary, days }).includes('Never share this.'), false);
   });
 });

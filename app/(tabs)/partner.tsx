@@ -31,7 +31,11 @@ import { colors, radius, spacing } from '@/theme/tokens';
 
 const PERMISSIONS: { value: SharePermissionLevel; label: string; description: string }[] = [
   { value: 'BASIC', label: 'Basic', description: 'Cycle phase, day and a general status.' },
-  { value: 'CALENDAR', label: 'Calendar', description: 'Basic plus period dates and cycle estimates.' },
+  {
+    value: 'CALENDAR',
+    label: 'Calendar',
+    description: 'Basic plus period dates and cycle estimates.',
+  },
   {
     value: 'DETAILED',
     label: 'Detailed',
@@ -73,7 +77,10 @@ export default function PartnerScreen() {
     if (!user) return;
     setError(null);
     try {
-      const [nextShares, nextInvites] = await Promise.all([getShares(user.uid), listShareInvites()]);
+      const [nextShares, nextInvites] = await Promise.all([
+        getShares(user.uid),
+        listShareInvites(),
+      ]);
       setShares(nextShares);
       setOutgoing(nextInvites.outgoing);
       setIncoming(nextInvites.incoming);
@@ -107,7 +114,9 @@ export default function PartnerScreen() {
       setMessage('Invitation created. Share the private link with your partner.');
       await refresh();
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : 'Unable to create this invitation.');
+      setError(
+        createError instanceof Error ? createError.message : 'Unable to create this invitation.',
+      );
     } finally {
       setSaving(false);
     }
@@ -131,7 +140,9 @@ export default function PartnerScreen() {
       setMessage('Invitation accepted. Your shared profile is ready.');
       await refresh();
     } catch (acceptError) {
-      setError(acceptError instanceof Error ? acceptError.message : 'Unable to accept this invitation.');
+      setError(
+        acceptError instanceof Error ? acceptError.message : 'Unable to accept this invitation.',
+      );
     } finally {
       setSaving(false);
     }
@@ -149,25 +160,33 @@ export default function PartnerScreen() {
   };
 
   const confirmRevokeShare = (share: ShareRecord) => {
-    Alert.alert('Revoke partner access?', 'They will no longer be able to open your shared calendar.', [
-      { text: 'Keep access', style: 'cancel' },
-      {
-        text: 'Revoke access',
-        style: 'destructive',
-        onPress: () => void performAction(() => revokeShare(share.id)),
-      },
-    ]);
+    Alert.alert(
+      'Revoke partner access?',
+      'They will no longer be able to open your shared calendar.',
+      [
+        { text: 'Keep access', style: 'cancel' },
+        {
+          text: 'Revoke access',
+          style: 'destructive',
+          onPress: () => void performAction(() => revokeShare(share.id)),
+        },
+      ],
+    );
   };
 
   const confirmLeaveShare = (share: ShareRecord) => {
-    Alert.alert('Remove shared profile?', 'You will lose access to this profile. The owner keeps their data.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Leave',
-        style: 'destructive',
-        onPress: () => void performAction(() => leaveShare(share.id)),
-      },
-    ]);
+    Alert.alert(
+      'Remove shared profile?',
+      'You will lose access to this profile. The owner keeps their data.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Leave',
+          style: 'destructive',
+          onPress: () => void performAction(() => leaveShare(share.id)),
+        },
+      ],
+    );
   };
 
   const performAction = async (action: () => Promise<unknown>) => {
@@ -207,13 +226,15 @@ export default function PartnerScreen() {
         <Text style={styles.eyebrow}>SHARE ON YOUR TERMS</Text>
         <Text style={styles.title}>Partner sharing</Text>
         <Text style={styles.copy}>
-          Invite someone to a read-only view. Choose what they can see and change or revoke access at any time.
+          Invite someone to a read-only view. Choose what they can see and change or revoke access
+          at any time.
         </Text>
 
         <View style={styles.notice}>
           <Text style={styles.noticeTitle}>Always private</Text>
           <Text style={styles.noticeCopy}>
-            Private notes and sexual activity are never shared. Sleep, exercise and other unlisted fields stay private too.
+            Private notes and sexual activity are never shared. Sleep, exercise and other unlisted
+            fields stay private too.
           </Text>
         </View>
 
@@ -239,10 +260,15 @@ export default function PartnerScreen() {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: permissionLevel === item.value }}
                 onPress={() => setPermissionLevel(item.value)}
-                style={[styles.permissionOption, permissionLevel === item.value && styles.permissionSelected]}
+                style={[
+                  styles.permissionOption,
+                  permissionLevel === item.value && styles.permissionSelected,
+                ]}
               >
                 <View style={styles.permissionHeading}>
-                  <View style={[styles.radio, permissionLevel === item.value && styles.radioSelected]} />
+                  <View
+                    style={[styles.radio, permissionLevel === item.value && styles.radioSelected]}
+                  />
                   <Text style={styles.permissionTitle}>{item.label}</Text>
                 </View>
                 <Text style={styles.permissionCopy}>{item.description}</Text>
@@ -255,14 +281,25 @@ export default function PartnerScreen() {
             onPress={() => void createInvitation()}
             style={[styles.primaryButton, (saving || !recipientEmail.trim()) && styles.disabled]}
           >
-            <Text style={styles.primaryButtonText}>{saving ? 'Please wait…' : 'Create invitation'}</Text>
+            <Text style={styles.primaryButtonText}>
+              {saving ? 'Please wait…' : 'Create invitation'}
+            </Text>
           </Pressable>
           {createdInvitation ? (
             <View style={styles.inviteCreated}>
               <Text style={styles.inviteTitle}>Private invitation link</Text>
-              <Text selectable style={styles.token}>{createdInvitation.link}</Text>
-              <Text style={styles.muted}>Expires {dateLabel(createdInvitation.expiresAt)}. Anyone with this link can attempt to accept it, but only the invited email can complete acceptance.</Text>
-              <Pressable accessibilityRole="button" onPress={() => void shareInvitation()} style={styles.secondaryButton}>
+              <Text selectable style={styles.token}>
+                {createdInvitation.link}
+              </Text>
+              <Text style={styles.muted}>
+                Expires {dateLabel(createdInvitation.expiresAt)}. Anyone with this link can attempt
+                to accept it, but only the invited email can complete acceptance.
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void shareInvitation()}
+                style={styles.secondaryButton}
+              >
                 <Text style={styles.secondaryButtonText}>Share invitation link</Text>
               </Pressable>
             </View>
@@ -272,7 +309,8 @@ export default function PartnerScreen() {
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Accept an invitation</Text>
           <Text style={styles.copySmall}>
-            Open the private link you received, or paste its token here. You must sign in with the email it was sent to.
+            Open the private link you received, or paste its token here. You must sign in with the
+            email it was sent to.
           </Text>
           <TextInput
             accessibilityLabel="Invitation token"
@@ -288,15 +326,21 @@ export default function PartnerScreen() {
             accessibilityRole="button"
             disabled={saving || inviteToken.trim().length < 32}
             onPress={() => void acceptInvitation()}
-            style={[styles.primaryButton, (saving || inviteToken.trim().length < 32) && styles.disabled]}
+            style={[
+              styles.primaryButton,
+              (saving || inviteToken.trim().length < 32) && styles.disabled,
+            ]}
           >
             <Text style={styles.primaryButtonText}>Accept invitation</Text>
           </Pressable>
           {incoming.map((invite) => (
             <View key={invite.inviteId} style={styles.inviteRow}>
-              <Text style={styles.rowTitle}>Invitation from {invite.ownerDisplayName ?? 'a CycleSync user'}</Text>
+              <Text style={styles.rowTitle}>
+                Invitation from {invite.ownerDisplayName ?? 'a CycleSync user'}
+              </Text>
               <Text style={styles.muted}>
-                {permissionLabel(invite.permissionLevel)} access · expires {dateLabel(invite.expiresAt)}
+                {permissionLabel(invite.permissionLevel)} access · expires{' '}
+                {dateLabel(invite.expiresAt)}
               </Text>
             </View>
           ))}
@@ -309,8 +353,12 @@ export default function PartnerScreen() {
           ) : (
             ownedShares.map((share) => (
               <View key={share.id} style={styles.shareRow}>
-                <Text style={styles.rowTitle}>{share.partnerEmail || share.partnerDisplayName}</Text>
-                <Text style={styles.muted}>Currently sharing: {permissionLabel(share.permissionLevel)}</Text>
+                <Text style={styles.rowTitle}>
+                  {share.partnerEmail || share.partnerDisplayName}
+                </Text>
+                <Text style={styles.muted}>
+                  Currently sharing: {permissionLabel(share.permissionLevel)}
+                </Text>
                 <Text style={styles.label}>Change access</Text>
                 <View style={styles.permissionChips}>
                   {PERMISSIONS.map((item) => (
@@ -320,15 +368,27 @@ export default function PartnerScreen() {
                       accessibilityState={{ selected: share.permissionLevel === item.value }}
                       disabled={saving}
                       onPress={() => changePermission(share, item.value)}
-                      style={[styles.chip, share.permissionLevel === item.value && styles.chipSelected]}
+                      style={[
+                        styles.chip,
+                        share.permissionLevel === item.value && styles.chipSelected,
+                      ]}
                     >
-                      <Text style={[styles.chipText, share.permissionLevel === item.value && styles.chipTextSelected]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          share.permissionLevel === item.value && styles.chipTextSelected,
+                        ]}
+                      >
                         {item.label}
                       </Text>
                     </Pressable>
                   ))}
                 </View>
-                <Pressable accessibilityRole="button" disabled={saving} onPress={() => confirmRevokeShare(share)}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={saving}
+                  onPress={() => confirmRevokeShare(share)}
+                >
                   <Text style={styles.dangerText}>Revoke access</Text>
                 </Pressable>
               </View>
@@ -347,12 +407,18 @@ export default function PartnerScreen() {
                 <Text style={styles.muted}>Access: {permissionLabel(share.permissionLevel)}</Text>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => router.push({ pathname: '/shared/[shareId]', params: { shareId: share.id } })}
+                  onPress={() =>
+                    router.push({ pathname: '/shared/[shareId]', params: { shareId: share.id } })
+                  }
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>View shared profile</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" disabled={saving} onPress={() => confirmLeaveShare(share)}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={saving}
+                  onPress={() => confirmLeaveShare(share)}
+                >
                   <Text style={styles.dangerText}>Leave shared profile</Text>
                 </Pressable>
               </View>
@@ -367,9 +433,14 @@ export default function PartnerScreen() {
               <View key={invite.inviteId} style={styles.inviteRow}>
                 <Text style={styles.rowTitle}>{invite.recipientEmail}</Text>
                 <Text style={styles.muted}>
-                  {permissionLabel(invite.permissionLevel)} access · expires {dateLabel(invite.expiresAt)}
+                  {permissionLabel(invite.permissionLevel)} access · expires{' '}
+                  {dateLabel(invite.expiresAt)}
                 </Text>
-                <Pressable accessibilityRole="button" disabled={saving} onPress={() => confirmRevokeInvite(invite)}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={saving}
+                  onPress={() => confirmRevokeInvite(invite)}
+                >
                   <Text style={styles.dangerText}>Revoke invitation</Text>
                 </Pressable>
               </View>
@@ -377,52 +448,133 @@ export default function PartnerScreen() {
           </View>
         ) : null}
 
-        <Pressable accessibilityRole="button" disabled={saving} onPress={() => void refresh()} style={styles.refreshButton}>
+        <Pressable
+          accessibilityRole="button"
+          disabled={saving}
+          onPress={() => void refresh()}
+          style={styles.refreshButton}
+        >
           <Text style={styles.refreshText}>Refresh sharing status</Text>
         </Pressable>
-        {message ? <Text accessibilityRole="status" style={styles.success}>{message}</Text> : null}
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+        {message ? (
+          <Text accessibilityRole="status" style={styles.success}>
+            {message}
+          </Text>
+        ) : null}
+        {error ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
       </ScrollView>
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: spacing.lg, gap: spacing.md },
+  content: {
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   eyebrow: { color: colors.plum, fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
   title: { color: colors.ink, fontSize: 28, fontWeight: '700' },
   copy: { color: colors.secondaryInk, fontSize: 14, lineHeight: 21 },
   copySmall: { color: colors.secondaryInk, fontSize: 13, lineHeight: 19 },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 18 },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.card, padding: spacing.md, gap: spacing.sm },
+  card: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
   sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '700' },
   label: { color: colors.secondaryInk, fontSize: 12, fontWeight: '700' },
-  input: { minHeight: 46, borderWidth: 1, borderColor: colors.border, borderRadius: radius.control, paddingHorizontal: spacing.md, color: colors.ink, backgroundColor: colors.canvas },
-  notice: { backgroundColor: colors.lavender, borderRadius: radius.control, padding: spacing.md, gap: spacing.xs },
+  input: {
+    minHeight: 46,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.control,
+    paddingHorizontal: spacing.md,
+    color: colors.ink,
+    backgroundColor: colors.canvas,
+  },
+  notice: {
+    backgroundColor: colors.lavender,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
   noticeTitle: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   noticeCopy: { color: colors.secondaryInk, fontSize: 12, lineHeight: 18 },
   permissionList: { gap: spacing.xs },
-  permissionOption: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.control, padding: spacing.md, gap: spacing.xs },
+  permissionOption: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
   permissionSelected: { borderColor: colors.plum, backgroundColor: colors.blush },
   permissionHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   radio: { width: 15, height: 15, borderRadius: 8, borderWidth: 1, borderColor: colors.muted },
   radioSelected: { borderWidth: 5, borderColor: colors.plum },
   permissionTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   permissionCopy: { color: colors.secondaryInk, fontSize: 12, lineHeight: 18, paddingLeft: 23 },
-  primaryButton: { minHeight: 46, borderRadius: radius.control, backgroundColor: colors.plum, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, marginTop: spacing.xs },
+  primaryButton: {
+    minHeight: 46,
+    borderRadius: radius.control,
+    backgroundColor: colors.plum,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.xs,
+  },
   primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.45 },
-  secondaryButton: { borderRadius: radius.control, backgroundColor: colors.blush, alignItems: 'center', justifyContent: 'center', padding: spacing.sm, marginTop: spacing.xs },
+  secondaryButton: {
+    borderRadius: radius.control,
+    backgroundColor: colors.blush,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.sm,
+    marginTop: spacing.xs,
+  },
   secondaryButtonText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
-  inviteCreated: { backgroundColor: colors.canvas, borderRadius: radius.control, padding: spacing.md, gap: spacing.xs },
+  inviteCreated: {
+    backgroundColor: colors.canvas,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
   inviteTitle: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   token: { color: colors.plum, fontSize: 12, lineHeight: 18 },
-  inviteRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, gap: spacing.xs },
-  shareRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, gap: spacing.xs },
+  inviteRow: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+    gap: spacing.xs,
+  },
+  shareRow: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+    gap: spacing.xs,
+  },
   rowTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   permissionChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  chip: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   chipSelected: { borderColor: colors.plum, backgroundColor: colors.blush },
   chipText: { color: colors.secondaryInk, fontSize: 11, fontWeight: '600' },
   chipTextSelected: { color: colors.plum },

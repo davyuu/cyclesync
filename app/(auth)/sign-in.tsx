@@ -22,9 +22,11 @@ export default function SignInScreen() {
   }
 
   if (user) {
-    return inviteToken
-      ? <Redirect href={{ pathname: '/invite', params: { token: inviteToken } }} />
-      : <Redirect href="/" />;
+    return inviteToken ? (
+      <Redirect href={{ pathname: '/invite', params: { token: inviteToken } }} />
+    ) : (
+      <Redirect href="/" />
+    );
   }
 
   const handleSignIn = async () => {
