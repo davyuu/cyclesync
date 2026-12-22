@@ -75,7 +75,6 @@ Added `src/features/cycles/dateOnly.ts` and `cycleEngine.ts` with tests. The eng
 
 The M3 implementation and CI are in progress. Review the cycle algorithm and test output before merging. Continue automatically into M4 after M3 is validated.
 
-
 ## Current Milestone 3 and 4 checkpoint
 
 Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. The cycle engine uses strict date-only UTC arithmetic, up to six recent plausible intervals, median estimates, conservative outlier handling, a preference fallback, phase/day estimates, ovulation/fertile window estimates, uncertainty ranges and confidence metadata. CI passed 16 suites / 80 tests; 97.5% statements, 95.23% branches, 98.43% functions and 98.83% lines.
