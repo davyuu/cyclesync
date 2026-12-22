@@ -115,13 +115,13 @@ export default function DashboardScreen() {
               <View style={styles.summaryItem}>
                 <Text style={styles.summaryLabel}>Ovulation estimate</Text>
                 <Text style={styles.summaryValue}>
-                  {insights.estimatedOvulationDate ? dateLabel(insights.estimatedOvulationDate) : 'Not available'}
+                  {insights.estimatedOvulationDate
+                    ? dateLabel(insights.estimatedOvulationDate)
+                    : 'Not available'}
                 </Text>
               </View>
             </View>
-            <Text style={styles.cardCopy}>
-              {insights.confidenceReasons.join(' ')}
-            </Text>
+            <Text style={styles.cardCopy}>{insights.confidenceReasons.join(' ')}</Text>
             <Text style={styles.disclaimer}>
               Cycle estimates are informational only and are not medical advice or contraception.
             </Text>
@@ -132,13 +132,17 @@ export default function DashboardScreen() {
         <Link href="/(tabs)/calendar" asChild>
           <Pressable accessibilityRole="button" style={styles.actionCard}>
             <Text style={styles.cardTitle}>Manage period history</Text>
-            <Text style={styles.cardCopy}>Add, edit or review recorded period dates and estimates.</Text>
+            <Text style={styles.cardCopy}>
+              Add, edit or review recorded period dates and estimates.
+            </Text>
           </Pressable>
         </Link>
         <Link href="/(tabs)/tracking" asChild>
           <Pressable accessibilityRole="button" style={styles.actionCard}>
             <Text style={styles.cardTitle}>Daily check-in</Text>
-            <Text style={styles.cardCopy}>Record flow, mood, symptoms, energy, sleep and private notes.</Text>
+            <Text style={styles.cardCopy}>
+              Record flow, mood, symptoms, energy, sleep and private notes.
+            </Text>
           </Pressable>
         </Link>
       </ScrollView>
