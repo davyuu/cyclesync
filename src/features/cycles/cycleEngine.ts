@@ -121,23 +121,28 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
       : null);
   const confidenceReasons: string[] = [];
   const irregular =
-    cycleLengths.length >= 2 &&
-    Math.max(...cycleLengths) - Math.min(...cycleLengths) >= 8;
+    cycleLengths.length >= 2 && Math.max(...cycleLengths) - Math.min(...cycleLengths) >= 8;
 
   if (!anchorStartDate) {
     confidenceReasons.push('Add a period start date to begin estimates.');
   }
   if (anchorStartDate && cycleLengths.length === 0) {
-    confidenceReasons.push('Using your cycle-length preference until more period history is available.');
+    confidenceReasons.push(
+      'Using your cycle-length preference until more period history is available.',
+    );
   }
   if (cycleLengths.length === 1) {
     confidenceReasons.push('One completed cycle interval is available.');
   }
   if (irregular) {
-    confidenceReasons.push('Recorded cycle lengths vary, so date estimates have wider uncertainty.');
+    confidenceReasons.push(
+      'Recorded cycle lengths vary, so date estimates have wider uncertainty.',
+    );
   }
   if (cycleLengths.length >= 3 && !irregular) {
-    confidenceReasons.push('Based on at least three recent cycle intervals with a consistent pattern.');
+    confidenceReasons.push(
+      'Based on at least three recent cycle intervals with a consistent pattern.',
+    );
   }
 
   const confidence = getConfidence(cycleLengths, irregular, Boolean(anchorStartDate));
@@ -149,10 +154,7 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
         ? 4
         : Math.min(
             7,
-            Math.max(
-              2,
-              Math.ceil((Math.max(...cycleLengths) - Math.min(...cycleLengths)) / 2),
-            ),
+            Math.max(2, Math.ceil((Math.max(...cycleLengths) - Math.min(...cycleLengths)) / 2)),
           );
   const nextPeriodRange = nextPeriodDate
     ? {
