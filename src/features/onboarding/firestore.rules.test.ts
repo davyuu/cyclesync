@@ -39,6 +39,10 @@ const cycleData = (ownerId: string) => ({
 
 describe('Firestore owner profile rules', () => {
   beforeAll(async () => {
+    // Firebase CLI injects this variable for `emulators:exec`; rules-unit-testing
+    // would then use fetch to discover the hub. We provide the Firestore endpoint
+    // directly, so clear hub discovery (Jest's VM does not expose Node's fetch).
+    delete process.env.FIREBASE_EMULATOR_HUB;
     testEnv = await initializeTestEnvironment({
       projectId: 'demo-cyclesync',
       firestore: {
