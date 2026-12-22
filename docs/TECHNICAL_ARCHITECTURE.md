@@ -57,8 +57,8 @@ Keep business logic out of screens. Use typed domain models and repository/servi
 
 The exact schema may evolve, but all ownership and access boundaries in the privacy document are mandatory.
 
-- `users/{uid}`: displayName, email, photoURL (minimum account profile), createdAt, updatedAt.
-- `cycleProfiles/{profileId}`: ownerId, cycleLengthPreference, periodLengthPreference, createdAt, updatedAt.
+- `users/{uid}`: displayName, email, photoURL (minimum account profile), createdAt, updatedAt. Owner-only; exact-document reads, no collection listing.
+- `cycleProfiles/{profileId}`: ownerId, cycleLengthPreference, periodLengthPreference, optional lastPeriodStartDate, onboardingCompleted, createdAt, updatedAt. Initial MVP uses the Firebase UID as profileId and allows only that owner to access it.
 - `periods/{periodId}`: ownerId, profileId, startDate (date-only string), endDate (nullable date-only string), status, createdAt, updatedAt. Owner-only.
 - `dailyLogs/{logId}`: ownerId, profileId, date (date-only string), flow, mood, symptoms, energy, sleep, exercise, createdAt, updatedAt. Owner-only.
 - `privateDailyDetails/{logId}`: ownerId, profileId, privateNotes, sexualActivity, updatedAt. Owner-only; separate from any shareable record.

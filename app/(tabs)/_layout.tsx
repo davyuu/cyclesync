@@ -2,6 +2,7 @@ import { Redirect, Tabs } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useProfile } from '@/features/onboarding/ProfileProvider';
 
 export const TAB_ITEMS = [
   { name: 'index', title: 'Home', symbol: '⌂' },
@@ -12,9 +13,10 @@ export const TAB_ITEMS = [
 ] as const;
 
 export default function TabLayout() {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { profile, loading: profileLoading, error } = useProfile();
 
-  if (loading) {
+  if (authLoading || (user && profileLoading)) {
     return (
       <View
         style={{
@@ -31,6 +33,14 @@ export default function TabLayout() {
 
   if (!user) {
     return <Redirect href="/(auth)/sign-in" />;
+  }
+
+  if (error) {
+    return <Redirect href="/" />;
+  }
+
+  if (!profile?.cycleProfile?.onboardingCompleted) {
+    return <Redirect href="/(onboarding)" />;
   }
 
   return (

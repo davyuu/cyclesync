@@ -40,5 +40,11 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test -- --coverage
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Firestore security rules tests
+        run: npm run test:rules
       - name: Export web build
         run: npm run export:web

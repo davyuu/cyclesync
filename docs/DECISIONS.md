@@ -23,3 +23,15 @@ Milestones organize work and give the owner durable progress visibility; they ar
 ## D-006 — Cross-platform Google authentication
 
 Use Firebase Auth for identity on all platforms. Web uses Firebase's popup provider; iOS/Android use Expo AuthSession's Google ID-token flow followed by Firebase `signInWithCredential`. Persist native auth with AsyncStorage and browser auth with Firebase's browser persistence. Platform OAuth client IDs are environment configuration, never secrets committed to the repository.
+
+## D-007 — Separate account and cycle profile documents
+
+Store minimum account identity in `users/{uid}` and cycle preferences in a separate `cycleProfiles/{uid}` document. Keep the last-period date with the cycle profile. Both documents are owner-only; the initial MVP uses the Firebase UID as the cycle profile document ID and denies collection listing. Partner access will use a future per-share projection, never these source documents.
+
+## D-008 — Onboarding defaults and validation
+
+New profiles default to a 28-day cycle and 5-day period. Accept cycle preferences from 15–60 days and period duration from 1–15 days, with period duration no longer than the cycle. The last-period start date is optional, date-only, valid-calendar-date checked and cannot be in the future.
+
+## D-009 — Firestore owner profile rules
+
+Allow only exact-document owner access to `users/{uid}` and `cycleProfiles/{uid}`; deny collection listing, cross-UID access, unknown fields and all other collections until their own milestones define and test them. Owner IDs and creation timestamps are immutable.

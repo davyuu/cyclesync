@@ -25,29 +25,25 @@ Automated evidence: clean `npm ci`, Expo compatibility/config/prebuild, Prettier
 
 ## Milestone 1 — Authentication
 
-**Branch:** `milestone/01-authentication`
+**Branch:** `milestone/01-authentication`  
+**Status:** Source implementation and automated CI are complete; live OAuth, Auth Emulator smoke test and native device verification remain external manual checks.
 
 Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, authenticated route protection, and useful failure states. New-vs-returning routing depends on the user profile created in Milestone 2 and is completed there.
 
-Acceptance:
-
-- Auth emulator or documented test setup covers create/sign-in/sign-out/session restore.
-- Unauthenticated protected routes redirect correctly.
-- Web OAuth flow is validated; native config/build path is validated and device testing status is explicit.
-- Missing production config fails closed; mock mode requires explicit development configuration.
-- No tokens or secrets logged.
+Automated evidence: 10 Jest suites / 29 tests; 96.92% statements, 93.05% branches, 95.45% functions, 99.2% lines; Expo compatibility/config/prebuild, format, lint, typecheck and web export pass. No development Firebase project/client IDs or simulator/device access are configured.
 
 ## Milestone 2 — User profile and onboarding
 
-**Branch:** `milestone/02-onboarding`
+**Branch:** `milestone/02-onboarding`  
+**Status:** Implementation in progress; owner-scoped account/cycle profile persistence, onboarding/settings UI, Firestore rules and tests are committed. Automated CI and Firestore emulator verification are being iterated.
 
 Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence, and new-vs-returning/incomplete-onboarding routing.
 
 Acceptance:
 
-- Skippable optional questions and validation work.
+- Skippable optional last-period date and validation work.
 - Defaults are 28-day cycle and 5-day period, editable.
-- User cannot read or update another user's profile.
+- User cannot read or update another user's profile; rules are verified in emulator tests.
 - Data persists after app restart.
 - Incomplete onboarding has a clear resume path.
 - New users enter onboarding; returning users with completed onboarding enter the dashboard.

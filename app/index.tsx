@@ -1,25 +1,52 @@
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { colors } from '@/theme/tokens';
+import { useProfile } from '@/features/onboarding/ProfileProvider';
+import { colors, spacing } from '@/theme/tokens';
 
 export default function IndexRoute() {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { profile, loading: profileLoading, error, refreshProfile } = useProfile();
 
-  if (loading) {
+  if (authLoading || (user && profileLoading)) {
     return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.canvas,
-        }}
-      >
+      <View style={styles.center}>
         <ActivityIndicator color={colors.plum} />
       </View>
     );
   }
 
-  return <Redirect href={user ? '/(tabs)' : '/(auth)/sign-in'} />;
+  if (!user) {
+    return <Redirect href="/(auth)/sign-in" />;
+  }
+
+  if (error) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.error}>We couldn’t load your profile.</Text>
+        <Text style={styles.hint}>{error}</Text>
+        <Pressable onPress={() => void refreshProfile()}>
+          <Text style={styles.retry}>Try again</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <Redirect href={profile?.cycleProfile?.onboardingCompleted ? '/(tabs)' : '/(onboarding)'} />
+  );
 }
+
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+    gap: spacing.sm,
+    backgroundColor: colors.canvas,
+  },
+  error: { color: colors.ink, fontSize: 18, fontWeight: '700' },
+  hint: { color: colors.muted, fontSize: 13, textAlign: 'center' },
+  retry: { color: colors.plum, fontWeight: '700', padding: spacing.md },
+});

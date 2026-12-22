@@ -1,8 +1,14 @@
 module.exports = {
   preset: 'jest-expo',
   testMatch: ['**/?(*.)+(spec|test).[jt]s?(x)'],
+  testPathIgnorePatterns: ['/node_modules/', '/src/features/onboarding/firestore.rules.test.ts'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/**/*.test.ts',
+    '!src/**/*.test.tsx',
+  ],
   coveragePathIgnorePatterns: ['/node_modules/'],
   coverageThreshold: {
     global: {
