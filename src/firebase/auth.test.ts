@@ -1,15 +1,17 @@
-import { Platform } from 'react-native';
-import { connectAuthEmulator, getAuth } from 'firebase/auth';
-import { getFirebaseClient } from '@/firebase/client';
-import { getFirebaseAuth } from './auth';
-
 jest.mock('firebase/auth', () => ({
   connectAuthEmulator: jest.fn(),
   getAuth: jest.fn(),
+  getReactNativePersistence: jest.fn(),
+  initializeAuth: jest.fn(),
 }));
 
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(),
+}));
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
 }));
 
 jest.mock('react-native', () => ({
@@ -18,50 +20,74 @@ jest.mock('react-native', () => ({
 
 describe('getFirebaseAuth', () => {
   beforeEach(() => {
+    jest.resetModules();
     jest.clearAllMocks();
     delete process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST;
-    (Platform as unknown as { OS: string }).OS = 'web';
+    const { Platform } = require('react-native');
+    Platform.OS = 'web';
   });
 
-  it('returns the Firebase Auth instance on web', () => {
+  it('uses browser persistence on web', () => {
     const app = { name: '[DEFAULT]' };
     const auth = { app };
-    jest.mocked(getFirebaseClient).mockReturnValue(app as never);
-    jest.mocked(getAuth).mockReturnValue(auth as never);
+    const firebaseAuth = require('firebase/auth');
+    const firebaseClient = require('@/firebase/client');
+    firebaseClient.getFirebaseClient.mockReturnValue(app);
+    firebaseAuth.getAuth.mockReturnValue(auth);
 
+    const { getFirebaseAuth } = require('./auth');
     expect(getFirebaseAuth()).toBe(auth);
-    expect(getAuth).toHaveBeenCalledWith(app);
-    expect(connectAuthEmulator).not.toHaveBeenCalled();
+    expect(firebaseAuth.getAuth).toHaveBeenCalledWith(app);
+    expect(firebaseAuth.initializeAuth).not.toHaveBeenCalled();
   });
 
-  it('connects to the Auth emulator in development when a host is configured', () => {
-    const auth = { app: { name: '[DEFAULT]' } };
-    jest.mocked(getFirebaseClient).mockReturnValue(auth.app as never);
-    jest.mocked(getAuth).mockReturnValue(auth as never);
+  it('uses AsyncStorage-backed persistence on native', () => {
+    const app = { name: '[DEFAULT]' };
+    const auth = { app };
+    const firebaseAuth = require('firebase/auth');
+    const firebaseClient = require('@/firebase/client');
+    const asyncStorage = require('@react-native-async-storage/async-storage').default;
+    const persistence = { type: 'LOCAL' };
+    const { Platform } = require('react-native');
+    Platform.OS = 'ios';
+    firebaseClient.getFirebaseClient.mockReturnValue(app);
+    firebaseAuth.getReactNativePersistence.mockReturnValue(persistence);
+    firebaseAuth.initializeAuth.mockReturnValue(auth);
+
+    const { getFirebaseAuth } = require('./auth');
+    expect(getFirebaseAuth()).toBe(auth);
+    expect(firebaseAuth.getReactNativePersistence).toHaveBeenCalledWith(asyncStorage);
+    expect(firebaseAuth.initializeAuth).toHaveBeenCalledWith(app, { persistence });
+  });
+
+  it('connects to the Auth emulator once in development', () => {
+    const app = { name: '[DEFAULT]' };
+    const auth = { app };
+    const firebaseAuth = require('firebase/auth');
+    const firebaseClient = require('@/firebase/client');
+    firebaseClient.getFirebaseClient.mockReturnValue(app);
+    firebaseAuth.getAuth.mockReturnValue(auth);
     process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST = '127.0.0.1';
 
-    expect(getFirebaseAuth()).toBe(auth);
-    expect(connectAuthEmulator).toHaveBeenCalledWith(
+    const { getFirebaseAuth } = require('./auth');
+    getFirebaseAuth();
+    getFirebaseAuth();
+
+    expect(firebaseAuth.connectAuthEmulator).toHaveBeenCalledTimes(1);
+    expect(firebaseAuth.connectAuthEmulator).toHaveBeenCalledWith(
       auth,
       'http://127.0.0.1:9099',
       { disableWarnings: true },
     );
-    getFirebaseAuth();
-    expect(connectAuthEmulator).toHaveBeenCalledTimes(1);
   });
 
   it('fails closed when explicit mock mode has no Firebase app', () => {
-    jest.mocked(getFirebaseClient).mockReturnValue(null);
+    const firebaseClient = require('@/firebase/client');
+    firebaseClient.getFirebaseClient.mockReturnValue(null);
+    const { getFirebaseAuth } = require('./auth');
 
     expect(() => getFirebaseAuth()).toThrow(
       'Authentication is unavailable while development mock mode is enabled.',
     );
-  });
-
-  it('does not attempt the web popup adapter on native platforms', () => {
-    (Platform as unknown as { OS: string }).OS = 'ios';
-
-    expect(() => getFirebaseAuth()).toThrow('Native Google sign-in is not configured yet.');
-    expect(getFirebaseClient).not.toHaveBeenCalled();
   });
 });

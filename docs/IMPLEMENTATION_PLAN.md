@@ -30,6 +30,7 @@ Automated evidence: clean `npm ci`, Expo compatibility/config/prebuild, Prettier
 Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, protected routes, new-vs-returning user routing, and useful failure states.
 
 Acceptance:
+
 - Auth emulator or documented test setup covers create/sign-in/sign-out/session restore.
 - Unauthenticated protected routes redirect correctly.
 - New and returning user routes work.
@@ -44,6 +45,7 @@ Acceptance:
 Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence.
 
 Acceptance:
+
 - Skippable optional questions and validation work.
 - Defaults are 28-day cycle and 5-day period, editable.
 - User cannot read or update another user's profile.
@@ -57,6 +59,7 @@ Acceptance:
 Deliver pure TypeScript calculation utilities, history summaries, phase/day, next-period estimate, ovulation and fertile-window estimate, quality/confidence metadata.
 
 Acceptance:
+
 - Fixed-date deterministic unit tests.
 - Cover leap years, month/year boundaries, date-only/time-zone handling, missing history, ongoing/incomplete periods, short/long/irregular cycles, outliers, and no-history fallback.
 - Actual and predicted events remain distinct.
@@ -72,6 +75,7 @@ Deliver monthly calendar, actual/predicted period visualization, fertile window 
 Daily fields: flow, mood, symptoms/custom symptoms, energy, sleep, exercise, private notes, optional sexual activity (private-only). Keep private details in separately protected storage.
 
 Acceptance:
+
 - CRUD and validation tests for period/log data.
 - Calendar distinguishes actual vs predicted with accessible non-colour cues.
 - Mobile and web responsive behavior checked.
@@ -85,6 +89,7 @@ Acceptance:
 Deliver invitations, acceptance, read-only partner view, per-share projections, BASIC/CALENDAR/DETAILED permission levels, permission changes, revocation, pending invite management, and multiple profile/share schema support.
 
 Acceptance:
+
 - 7-day expiry, secure random token, stored hash only, single use.
 - Atomic acceptance prevents replay/concurrent acceptance.
 - Backend validates all ownership, identity, expiry and permission state.
@@ -100,6 +105,7 @@ Acceptance:
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
 
 Acceptance:
+
 - Neutral lock-screen copy by default.
 - Notification preferences and platform support documented and tested.
 - Export is owner-scoped.
@@ -114,6 +120,7 @@ Acceptance:
 Audit the complete product spec; do not assume previous work is correct.
 
 Acceptance:
+
 - Full unit, component, integration, security, and web E2E suites pass.
 - Lint, format, typecheck, web export, and iOS/Android build checks pass.
 - Security review confirms deny-by-default rules and projection boundaries.

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Redirect } from 'expo-router';
 import { Page } from '@/components/Page';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 export default function SignInScreen() {
-  const { user, loading, error, signInWithGoogle } = useAuth();
+  const { user, loading, error, googleReady, signInWithGoogle } = useAuth();
   const [submitting, setSubmitting] = useState(false);
 
   if (loading) {
@@ -43,26 +43,28 @@ export default function SignInScreen() {
         <Text style={styles.copy}>
           Sign in to keep your cycle information private and available across your devices.
         </Text>
-        {Platform.OS === 'web' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: submitting }}
-            disabled={submitting}
-            onPress={handleSignIn}
-            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-          >
-            {submitting ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.buttonText}>Continue with Google</Text>
-            )}
-          </Pressable>
-        ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: submitting || !googleReady }}
+          disabled={submitting || !googleReady}
+          onPress={handleSignIn}
+          style={({ pressed }) => [
+            styles.button,
+            (pressed || !googleReady) && styles.buttonPressed,
+          ]}
+        >
+          {submitting ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buttonText}>Continue with Google</Text>
+          )}
+        </Pressable>
+        {!googleReady ? (
           <Text style={styles.notice}>
-            Google sign-in for iOS and Android is being completed. For now, create and access your
-            account from the web app.
+            Google sign-in is not configured for this platform yet. Add the platform OAuth client
+            ID to your local environment.
           </Text>
-        )}
+        ) : null}
         {error ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
@@ -99,7 +101,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     marginTop: spacing.sm,
   },
-  buttonPressed: { opacity: 0.85 },
+  buttonPressed: { opacity: 0.6 },
   buttonText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   notice: {
     color: colors.secondaryInk,

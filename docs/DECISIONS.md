@@ -20,6 +20,6 @@ Use deterministic, documented calculations and confidence metadata. Never presen
 
 Milestones organize work and give the owner durable progress visibility; they are not approval gates. Continue implementation autonomously unless a genuine technical/security blocker or an externally consequential action requiring authorization is encountered.
 
-## D-006 — Authentication rollout order
+## D-006 — Cross-platform Google authentication
 
-Implement Firebase Google popup authentication on web first using the already-installed Firebase JS SDK. Native Google OAuth requires an Expo-compatible auth-session/browser integration and platform OAuth client IDs; do not emulate native auth or claim cross-platform completion until native callbacks, secure token exchange and platform session persistence are implemented and tested.
+Use Firebase Auth for identity on all platforms. Web uses Firebase's popup provider; iOS/Android use Expo AuthSession's Google ID-token flow followed by Firebase `signInWithCredential`. Persist native auth with AsyncStorage and browser auth with Firebase's browser persistence. Platform OAuth client IDs are environment configuration, never secrets committed to the repository.

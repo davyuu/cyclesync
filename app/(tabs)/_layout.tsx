@@ -16,7 +16,14 @@ export default function TabLayout() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.canvas,
+        }}
+      >
         <ActivityIndicator color={colors.plum} />
       </View>
     );

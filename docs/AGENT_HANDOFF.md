@@ -51,14 +51,13 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 Milestone 0 automated validation is complete on branch `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`. PR #1 remains open/draft and does not block the next milestone.
 
-Milestone 1 web-auth implementation is in progress on `milestone/01-authentication`:
-- Firebase Auth web client and optional Auth Emulator connection.
-- Google popup sign-in, auth-state observer, browser session restoration and sign-out.
-- Root sign-in routing and protected tab routes.
-- Settings account identity and sign-out UI.
-- Tests for session restoration and fail-closed auth initialization.
-- Native Google OAuth and native persistence are not yet implemented; the UI explicitly communicates this rather than faking sign-in.
-- No live Firebase project or Google OAuth client is configured in this repository.
+Milestone 1 cross-platform Google authentication is implemented in source on `milestone/01-authentication`:
+- Firebase Auth uses browser persistence on web and AsyncStorage-backed persistence on native.
+- Web uses Firebase Google popup sign-in; native uses Expo AuthSession's Google ID-token flow and Firebase credentials.
+- Auth state is observed centrally; sign-in, sign-out, protected routes and settings account identity are wired.
+- Platform OAuth client IDs are environment-only; no secrets or user data are committed.
+- Auth Emulator connection is available in development.
+- CI is running for the new dependencies and authentication code. Live OAuth and real device checks require Firebase/Google development project configuration and device builds.
 
 Foundation CI evidence: `npm ci`, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, Jest (5 suites / 13 tests; 96.29% statements, 100% branches, 85.71% functions, 96.15% lines), and web static export passed. Full npm audit reported 15 high / 19 moderate / zero critical; D-016 records remaining pre-production review. No native build, simulator/device launch or manual browser tapping test was performed.
 

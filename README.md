@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestone 0 foundation is under review. The app is a navigable placeholder shell; cycle tracking, accounts, persistence and partner sharing are not implemented.
+> **Project status:** Milestone 0 foundation is automated-test complete. Milestone 1 Google authentication is implemented in source for web and native; Firebase/Google development OAuth configuration and real platform sign-in checks remain. Cycle tracking, profile onboarding, persistence of cycle data and partner sharing are not implemented yet.
 
 ## Start here
 
@@ -22,15 +22,20 @@ A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Androi
 
 ## Foundation stack
 
-Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, Expo Router and Firebase JavaScript SDK. Exact package versions are maintained in package.json and must pass Expo's dependency compatibility check.
+Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, Expo Router and Firebase JavaScript SDK. Expo AuthSession and AsyncStorage provide native Google OAuth and persistent Firebase sessions. Exact package versions are maintained in package.json and must pass Expo's dependency compatibility check.
 
 ## Development status
 
 - [x] Product, privacy/security, architecture and milestone plans
-- [x] Milestone 0 source skeleton and placeholder navigation added
-- [x] Milestone 0 dependency alignment and reproducible `npm ci` install
-- [x] Milestone 0 automated validation (CI, tests, Expo config/prebuild, web export)
-- [ ] Milestone 0 owner acceptance and any requested manual browser/device smoke test
-- [ ] Milestones 1–7 — not started
+- [x] Milestone 0 source skeleton, navigation and automated validation
+- [x] Milestone 1 Google sign-in flow for web and native
+- [x] Firebase auth-state restoration, sign-out and protected routes
+- [ ] Milestone 1 live OAuth and iOS/Android device verification
+- [ ] Milestone 2 — User profile and onboarding
+- [ ] Milestone 3 — Cycle calculation engine
+- [ ] Milestone 4 — Calendar and daily tracking
+- [ ] Milestone 5 — Partner sharing
+- [ ] Milestone 6 — Notifications and privacy lifecycle
+- [ ] Milestone 7 — Full QA and deployment readiness
 
-No authentication, cycle calculations, tracking persistence, partner sharing, notifications, export/deletion, or production backend access is implemented yet. Do not describe placeholders as working product features.
+No cycle calculations, tracking data persistence, partner sharing, notifications, export/deletion, or production backend access is implemented yet. Do not describe placeholders as working product features.

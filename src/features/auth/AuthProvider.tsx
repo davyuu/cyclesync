@@ -1,10 +1,13 @@
 import {
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithPopup,
   signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth';
+import * as Google from 'expo-auth-session/providers/google';
+import * as WebBrowser from 'expo-web-browser';
 import {
   createContext,
   useCallback,
@@ -14,12 +17,16 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
+import { Platform } from 'react-native';
 import { getFirebaseAuth } from '@/firebase/auth';
+
+WebBrowser.maybeCompleteAuthSession();
 
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
   error: string | null;
+  googleReady: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -40,8 +47,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  const androidClientId = process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  const [googleRequest, , promptGoogleAsync] = Google.useIdTokenAuthRequest({
+    iosClientId: iosClientId || 'not-configured.apps.googleusercontent.com',
+    androidClientId: androidClientId || 'not-configured.apps.googleusercontent.com',
+    webClientId: webClientId || 'not-configured.apps.googleusercontent.com',
+    selectAccount: true,
+  });
 
   useEffect(() => {
+    let active = true;
     let unsubscribe: (() => void) | undefined;
 
     try {
@@ -49,33 +66,69 @@ export function AuthProvider({ children }: PropsWithChildren) {
       unsubscribe = onAuthStateChanged(
         auth,
         (nextUser) => {
+          if (!active) return;
           setUser(nextUser);
           setLoading(false);
           setError(null);
         },
         (authError) => {
+          if (!active) return;
           setError(readableError(authError));
           setLoading(false);
         },
       );
     } catch (authError) {
-      setError(readableError(authError));
-      setLoading(false);
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setError(readableError(authError));
+        setLoading(false);
+      });
     }
 
-    return () => unsubscribe?.();
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
     setError(null);
     try {
       const auth = getFirebaseAuth();
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      if (Platform.OS === 'web') {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        return;
+      }
+
+      const nativeClientId = Platform.OS === 'ios' ? iosClientId : androidClientId;
+      if (!nativeClientId) {
+        throw new Error(
+          'Google sign-in is not configured for this device. Add its OAuth client ID to your environment.',
+        );
+      }
+      if (!googleRequest) {
+        throw new Error('Google sign-in is still preparing. Please try again in a moment.');
+      }
+
+      const result = await promptGoogleAsync();
+      if (result.type !== 'success') {
+        if (result.type === 'cancel') {
+          return;
+        }
+        throw new Error('Google sign-in could not be completed. Please try again.');
+      }
+
+      const idToken = result.params.id_token;
+      if (!idToken) {
+        throw new Error('Google did not return an ID token. Check the native OAuth client setup.');
+      }
+
+      await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
     } catch (authError) {
       setError(readableError(authError));
       throw authError;
     }
-  }, []);
+  }, [androidClientId, googleRequest, iosClientId, promptGoogleAsync]);
 
   const signOut = useCallback(async () => {
     setError(null);
@@ -87,9 +140,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, []);
 
+  const googleReady =
+    Platform.OS === 'web' ||
+    Boolean(googleRequest && (Platform.OS === 'ios' ? iosClientId : androidClientId));
+
   const value = useMemo(
-    () => ({ user, loading, error, signInWithGoogle, signOut }),
-    [user, loading, error, signInWithGoogle, signOut],
+    () => ({ user, loading, error, googleReady, signInWithGoogle, signOut }),
+    [user, loading, error, googleReady, signInWithGoogle, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
