@@ -27,13 +27,12 @@ Automated evidence: clean `npm ci`, Expo compatibility/config/prebuild, Prettier
 
 **Branch:** `milestone/01-authentication`
 
-Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, protected routes, new-vs-returning user routing, and useful failure states.
+Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, authenticated route protection, and useful failure states. New-vs-returning routing depends on the user profile created in Milestone 2 and is completed there.
 
 Acceptance:
 
 - Auth emulator or documented test setup covers create/sign-in/sign-out/session restore.
 - Unauthenticated protected routes redirect correctly.
-- New and returning user routes work.
 - Web OAuth flow is validated; native config/build path is validated and device testing status is explicit.
 - Missing production config fails closed; mock mode requires explicit development configuration.
 - No tokens or secrets logged.
@@ -42,7 +41,7 @@ Acceptance:
 
 **Branch:** `milestone/02-onboarding`
 
-Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence.
+Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence, and new-vs-returning/incomplete-onboarding routing.
 
 Acceptance:
 
@@ -51,6 +50,7 @@ Acceptance:
 - User cannot read or update another user's profile.
 - Data persists after app restart.
 - Incomplete onboarding has a clear resume path.
+- New users enter onboarding; returning users with completed onboarding enter the dashboard.
 
 ## Milestone 3 — Cycle calculation engine
 

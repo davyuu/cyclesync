@@ -32,7 +32,7 @@ Key non-negotiables:
 
 ## Technical baseline
 
-The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, Expo Router and Firebase JS SDK 13.5.1. Keep dependencies aligned with `npx expo install --check`. Backend plan remains Firebase Auth, Firestore, Cloud Functions and Security Rules.
+The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native Web 0.21, TypeScript and Expo Router. Firebase JS SDK 13.5.1, Expo AuthSession, Expo WebBrowser and AsyncStorage are used for authentication. Keep dependencies aligned with `npx expo install --check`. Backend plan remains Firebase Auth, Firestore, Cloud Functions and Security Rules.
 
 ## How to work
 
@@ -57,7 +57,7 @@ Milestone 1 cross-platform Google authentication is implemented in source on `mi
 - Auth state is observed centrally; sign-in, sign-out, protected routes and settings account identity are wired.
 - Platform OAuth client IDs are environment-only; no secrets or user data are committed.
 - Auth Emulator connection is available in development.
-- CI is running for the new dependencies and authentication code. Live OAuth and real device checks require Firebase/Google development project configuration and device builds.
+- CI validation is running. Live OAuth and real device checks require Firebase/Google development project configuration and device builds.
 
 Foundation CI evidence: `npm ci`, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, Jest (5 suites / 13 tests; 96.29% statements, 100% branches, 85.71% functions, 96.15% lines), and web static export passed. Full npm audit reported 15 high / 19 moderate / zero critical; D-016 records remaining pre-production review. No native build, simulator/device launch or manual browser tapping test was performed.
 

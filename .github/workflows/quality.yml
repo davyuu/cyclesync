@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, 'milestone/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'milestone/**']
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Install dependencies
         run: npm ci
@@ -32,10 +32,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: Format diagnostic
-        run: |
-          npx prettier --write "app/(tabs)/_layout.tsx" app/index.tsx docs/AGENT_HANDOFF.md docs/IMPLEMENTATION_PLAN.md src/firebase/auth.test.ts
-          git --no-pager diff --no-ext-diff --unified=1
       - name: Check formatting
         run: npm run format:check
       - name: Lint
