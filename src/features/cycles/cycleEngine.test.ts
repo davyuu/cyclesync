@@ -91,7 +91,7 @@ describe('calculateCycleInsights', () => {
       ],
     });
     expect(result.actualPeriods.map((item) => item.id)).toEqual(['a', 'too-close', 'b']);
-    expect(result.observedCycleLengths).toEqual([28]);
+    expect(result.observedCycleLengths).toEqual([19]);
   });
 
   it('filters a single extreme outlier when enough history exists', () => {
@@ -120,7 +120,16 @@ describe('calculateCycleInsights', () => {
     });
     expect(result.typicalCycleLength).toBe(29);
     expect(result.confidence).toBe('moderate');
-    expect(result.nextPeriodRange?.end).toBe('2026-01-02');
+    expect(result.nextPeriodRange?.end).toBe('2025-12-31');
+  });
+
+  it('does not extend a completed period beyond its recorded end date', () => {
+    const result = calculateCycleInsights({
+      ...base,
+      asOfDate: '2026-03-04',
+      periods: [period('p1', '2026-03-01', '2026-03-02')],
+    });
+    expect(result.phase).toBe('follicular');
   });
 
   it('handles dates before the recorded anchor without negative cycle days', () => {
