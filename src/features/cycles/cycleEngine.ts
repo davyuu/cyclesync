@@ -180,6 +180,7 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
     latestPeriod?.endDate ??
     (anchorStartDate ? addDays(anchorStartDate, typicalPeriodLength - 1) : null);
   const predictionIsOverdue = Boolean(nextPeriodRange && input.asOfDate > nextPeriodRange.end);
+  const effectiveConfidence: Confidence = predictionIsOverdue ? 'low' : confidence;
   if (predictionIsOverdue) {
     confidenceReasons.push('The predicted date range has passed; the current phase is uncertain.');
   }
@@ -215,7 +216,7 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
     typicalPeriodLength,
     observedCycleLengths: cycleLengths,
     observedPeriodLengths: periodLengths,
-    confidence,
+    confidence: effectiveConfidence,
     confidenceReasons,
     isUsingPreferenceFallback: cycleLengths.length === 0,
     actualPeriods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
