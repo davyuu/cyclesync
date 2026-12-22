@@ -80,6 +80,7 @@ The M3 implementation and CI are in progress. Review the cycle algorithm and tes
 Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. The cycle engine uses strict date-only UTC arithmetic, up to six recent plausible intervals, median estimates, conservative outlier handling, a preference fallback, phase/day estimates, ovulation/fertile window estimates, uncertainty ranges and confidence metadata. CI passed 16 suites / 80 tests; 97.5% statements, 95.23% branches, 98.43% functions and 98.83% lines.
 
 Milestone 4 branch: `milestone/04-calendar`, based on main commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Current changes add:
+
 - `src/features/tracking/validation.ts` for period overlap/date validation and daily log validation.
 - `src/features/tracking/trackingService.ts` for owner-scoped period and daily-log CRUD.
 - Separate `dailyLogs` and `privateDailyDetails` documents. Private notes and sexual activity must never be put in `dailyLogs`.
