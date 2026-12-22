@@ -1,15 +1,15 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-22  
-**Current phase:** Milestone 3 cycle calculation engine is being implemented on `milestone/03-cycle-engine`. Milestones are progress reports, not approval gates.
+**Current phase:** Milestone 4 calendar and daily tracking is being implemented on `milestone/04-calendar`. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
 - **Milestone 0 — Foundation:** Merged to `main` via PR #1. Foundation head: `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`; squash merge: `159698404f9713073ad2a3ff5911edbb9cf71e3d`.
 - **Milestone 1 — Authentication:** Merged to `main` via PR #4 at merge commit `5fe5c02cc4b8fb376026738d9a63a83261959414`. Web/native Google sign-in, persistent sessions, sign-out, protected routes, Auth Emulator wiring and tests are implemented. Live Google OAuth, Auth Emulator smoke test and native device verification remain unperformed because no development Firebase project/OAuth client IDs or device environment are configured.
 - **Milestone 2 — User profile and onboarding:** Merged to `main` via PR #5 at merge commit `947f52578135f1be64679c13157efad48899e65d`. Owner-scoped profile persistence, onboarding/settings UI, routing, validation and Firestore rules emulator tests are included.
-- **Milestone 3 — Cycle calculation engine:** In progress on `milestone/03-cycle-engine`; date-only arithmetic and deterministic insight calculations with tests are committed. CI validation and documentation are in progress.
-- **Milestone 4 — Calendar and daily tracking:** Planned; begins after M3 validation.
+- **Milestone 3 — Cycle calculation engine:** Merged to `main` via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Final push and PR workflows passed: 16 Jest suites / 80 tests, 97.5% statements, 95.23% branches, 98.43% functions, 98.83% lines, plus 9/9 Firestore rules tests, Expo prebuild, lint, format, typecheck and web export.
+- **Milestone 4 — Calendar and daily tracking:** In progress on `milestone/04-calendar`; owner-only period and daily-log schemas/services, calendar utilities and initial UI are committed. Full validation is pending.
 - **Milestone 5 — Partner sharing:** Planned.
 - **Milestone 6 — Notifications and privacy lifecycle:** Planned.
 - **Milestone 7 — Full QA and deployment readiness:** Planned.
@@ -47,7 +47,7 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 
 1. Confirm PR #5's PR-triggered workflow is green, then merge Milestone 2.
 2. Perform manual browser interaction and, when a development Firebase project/OAuth client IDs are available, live OAuth and iOS/Android device checks.
-3. Implement and validate Milestone 3 cycle calculation engine, then proceed automatically to Milestone 4.
+3. Complete Milestone 4 period CRUD, daily log CRUD, calendar/dashboard integration and security tests.
 
 ## Milestone 3 — Cycle calculation engine (in progress)
 
@@ -57,4 +57,15 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Uses up to six recent intervals, a median estimator and a conservative outlier filter. Predictions are separate from the actual period records returned by the engine.
 - No period history is persisted yet; M4 owns period CRUD. M3 can consume period records when supplied and uses the optional onboarding last-period date only as a low-confidence anchor.
 - Tests cover leap days, year boundaries, date-only arithmetic, missing history, preference fallback, ongoing/completed periods, duplicate/invalid records, outliers, irregularity, phase, and input validation.
-- Current implementation branch: `milestone/03-cycle-engine`; automated CI is running. Do not mark complete until final branch/PR workflows pass.
+- Implementation branch: `milestone/03-cycle-engine`; merged via PR #6. Final PR and push workflows passed.
+
+
+## Milestone 4 — Calendar and daily tracking (in progress)
+
+- Added owner-scoped period CRUD service with overlap and date-range validation.
+- Added daily log CRUD service. Flow, mood, symptoms, energy, sleep and exercise are stored in `dailyLogs`; private notes and sexual activity are stored separately in `privateDailyDetails`.
+- Added strict owner/profile-scoped Firestore rules for periods, daily logs and private details. Optional daily-detail documents can be checked only through owner-prefixed IDs; partners cannot read source records.
+- Added explicit composite indexes for owner/profile/date queries.
+- Added month-grid and marker utilities for actual periods, predicted periods, fertile-window estimates, ovulation and daily logs.
+- Replaced Calendar and Tracking placeholders with initial calendar/period-management and daily check-in experiences; dashboard now surfaces cycle estimates and quick actions.
+- Unit, service and emulator security validation are still in progress. No manual browser/device interaction has been performed.
