@@ -287,17 +287,19 @@ export const revokeShareInvite = onCall({ region: REGION }, async (request) => {
   const inviteId = String(request.data.inviteId ?? '');
   if (!inviteId) throw new HttpsError('invalid-argument', 'An invitation ID is required.');
   const inviteRef = db.doc(`shareInvites/${inviteId}`);
-  const inviteSnapshot = await inviteRef.get();
-  if (!inviteSnapshot.exists || inviteSnapshot.data()?.ownerId !== actor.uid) {
-    throw new HttpsError('not-found', 'The invitation could not be found.');
-  }
-  if (inviteSnapshot.data()?.status !== 'pending') {
-    throw new HttpsError('failed-precondition', 'Only pending invitations can be revoked.');
-  }
-  await inviteRef.update({
-    status: 'revoked',
-    revokedAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
+  await db.runTransaction(async (transaction) => {
+    const inviteSnapshot = await transaction.get(inviteRef);
+    if (!inviteSnapshot.exists || inviteSnapshot.data()?.ownerId !== actor.uid) {
+      throw new HttpsError('not-found', 'The invitation could not be found.');
+    }
+    if (inviteSnapshot.data()?.status !== 'pending') {
+      throw new HttpsError('failed-precondition', 'Only pending invitations can be revoked.');
+    }
+    transaction.update(inviteRef, {
+      status: 'revoked',
+      revokedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
   });
   return { revoked: true };
 });
