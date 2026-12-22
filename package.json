@@ -16,7 +16,7 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:rules": "npx --yes firebase-tools emulators:exec --only firestore --project demo-cyclesync \"jest --config jest.rules.config.js --runInBand\"",
-    "firebase:emulators": "firebase emulators:start --only auth,firestore"
+    "firebase:emulators": "firebase emulators:start --only auth,firestore,functions"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
