@@ -9,6 +9,7 @@ import {
   updateSharePermission,
 } from './shareService';
 import { collection, getDocs, getFirestore, query, where } from 'firebase/firestore';
+import { SHARE_PERMISSION_LEVELS } from './types';
 import { httpsCallable } from 'firebase/functions';
 
 jest.mock('@/firebase/client', () => ({
@@ -39,6 +40,9 @@ const docs = (items: { id: string; data: Record<string, unknown> }[]) => ({
 });
 
 describe('partner sharing client service', () => {
+  it('exposes the documented permission levels', () => {
+    expect(SHARE_PERMISSION_LEVELS).toEqual(['BASIC', 'CALENDAR', 'DETAILED']);
+  });
   beforeEach(() => {
     jest.clearAllMocks();
     mockHttpsCallable.mockImplementation(
@@ -71,6 +75,7 @@ describe('partner sharing client service', () => {
               ownerId: 'owner-b',
               partnerId: 'owner',
               ownerDisplayName: 'Taylor',
+              partnerDisplayName: 'Owner',
               status: 'active',
               permissionLevel: 'BASIC',
             },
