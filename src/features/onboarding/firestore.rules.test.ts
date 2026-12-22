@@ -266,6 +266,8 @@ describe('Firestore owner profile rules', () => {
     const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
     const logRef = doc(db, 'dailyLogs/owner_2026-03-03');
     const detailRef = doc(db, 'privateDailyDetails/owner_2026-03-03');
+    await assertSucceeds(getDoc(logRef));
+    await assertSucceeds(getDoc(detailRef));
     await assertSucceeds(setDoc(logRef, dailyLogData('owner')));
     await assertSucceeds(setDoc(detailRef, privateDetailsData('owner')));
     const logSnapshot = await getDoc(logRef);
@@ -318,6 +320,8 @@ describe('Firestore owner profile rules', () => {
     );
     await assertFails(getDoc(doc(partnerDb, 'dailyLogs/owner_2026-03-03')));
     await assertFails(getDoc(doc(partnerDb, 'privateDailyDetails/owner_2026-03-03')));
+    await assertFails(getDoc(doc(partnerDb, 'dailyLogs/another-user_2026-03-03')));
+    await assertFails(getDoc(doc(partnerDb, 'privateDailyDetails/another-user_2026-03-03')));
     await assertFails(
       updateDoc(doc(partnerDb, 'privateDailyDetails/owner_2026-03-03'), {
         privateNotes: 'Changed',
