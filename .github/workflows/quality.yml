@@ -34,6 +34,11 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Check formatting
         run: npm run format:check
+      - name: Show Prettier formatting patch
+        if: failure()
+        run: |
+          npx prettier --write "app/(tabs)/calendar.tsx" "app/(tabs)/index.tsx" "app/(tabs)/tracking.tsx" src/features/onboarding/firestore.rules.test.ts src/features/tracking/*.ts
+          git diff -- "app/(tabs)/calendar.tsx" "app/(tabs)/index.tsx" "app/(tabs)/tracking.tsx" src/features/onboarding/firestore.rules.test.ts src/features/tracking
       - name: Lint
         run: npm run lint
       - name: Typecheck
