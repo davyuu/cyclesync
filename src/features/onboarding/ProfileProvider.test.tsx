@@ -16,7 +16,9 @@ function ProfileLabel() {
   const { profile, loading, error, refreshProfile } = useProfile();
   return (
     <>
-      <Text>{loading ? 'Loading profile' : profile?.cycleProfile ? 'Profile ready' : 'No profile'}</Text>
+      <Text>
+        {loading ? 'Loading profile' : profile?.cycleProfile ? 'Profile ready' : 'No profile'}
+      </Text>
       {error ? <Text>{error}</Text> : null}
       <Pressable testID="refresh" onPress={() => void refreshProfile()}>
         <Text>Refresh</Text>
@@ -32,7 +34,12 @@ describe('ProfileProvider', () => {
       user: { uid: 'owner' },
     } as never);
     jest.mocked(getProfiles).mockResolvedValue({
-      accountProfile: { uid: 'owner', displayName: 'Taylor', email: 'owner@example.com', photoURL: null },
+      accountProfile: {
+        uid: 'owner',
+        displayName: 'Taylor',
+        email: 'owner@example.com',
+        photoURL: null,
+      },
       cycleProfile: {
         ownerId: 'owner',
         cycleLengthPreference: 28,

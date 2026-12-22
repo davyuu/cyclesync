@@ -36,7 +36,8 @@ describe('profile service', () => {
   it('loads the account and cycle profile documents', async () => {
     const accountProfile = { uid: 'owner', displayName: 'Taylor' };
     const cycleProfile = { ownerId: 'owner', cycleLengthPreference: 28 };
-    jest.mocked(getDoc)
+    jest
+      .mocked(getDoc)
       .mockResolvedValueOnce({ exists: () => true, data: () => accountProfile } as never)
       .mockResolvedValueOnce({ exists: () => true, data: () => cycleProfile } as never);
 
@@ -62,14 +63,11 @@ describe('profile service', () => {
         .mockResolvedValueOnce({ exists: () => false }),
       set: jest.fn(),
     };
-    jest.mocked(runTransaction).mockImplementation(
-      (async (_database, callback) => callback(transaction as never)) as never,
-    );
+    jest
+      .mocked(runTransaction)
+      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
 
-    await saveProfile(
-      { uid: 'owner', email: 'owner@example.com', photoURL: null },
-      input,
-    );
+    await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
     expect(runTransaction).toHaveBeenCalledTimes(1);
     expect(transaction.set).toHaveBeenCalledTimes(2);
@@ -108,14 +106,11 @@ describe('profile service', () => {
         .mockResolvedValueOnce({ exists: () => true }),
       set: jest.fn(),
     };
-    jest.mocked(runTransaction).mockImplementation(
-      (async (_database, callback) => callback(transaction as never)) as never,
-    );
+    jest
+      .mocked(runTransaction)
+      .mockImplementation((async (_database, callback) => callback(transaction as never)) as never);
 
-    await saveProfile(
-      { uid: 'owner', email: 'owner@example.com', photoURL: null },
-      input,
-    );
+    await saveProfile({ uid: 'owner', email: 'owner@example.com', photoURL: null }, input);
 
     expect(transaction.set).toHaveBeenCalledTimes(2);
     expect(transaction.set.mock.calls[0][1]).not.toHaveProperty('createdAt');

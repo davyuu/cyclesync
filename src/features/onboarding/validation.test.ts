@@ -1,8 +1,4 @@
-import {
-  getLocalTodayDateOnly,
-  isValidDateOnly,
-  validateCycleProfileInput,
-} from './validation';
+import { getLocalTodayDateOnly, isValidDateOnly, validateCycleProfileInput } from './validation';
 
 const validInput = {
   displayName: 'Taylor',
@@ -25,12 +21,10 @@ describe('cycle profile validation', () => {
 
   it('validates cycle and period length ranges', () => {
     expect(
-      validateCycleProfileInput({ ...validInput, cycleLengthPreference: 14 })
-        .cycleLengthPreference,
+      validateCycleProfileInput({ ...validInput, cycleLengthPreference: 14 }).cycleLengthPreference,
     ).toBeTruthy();
     expect(
-      validateCycleProfileInput({ ...validInput, cycleLengthPreference: 61 })
-        .cycleLengthPreference,
+      validateCycleProfileInput({ ...validInput, cycleLengthPreference: 61 }).cycleLengthPreference,
     ).toBeTruthy();
     expect(
       validateCycleProfileInput({ ...validInput, periodLengthPreference: 0 })

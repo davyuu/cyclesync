@@ -54,6 +54,7 @@ Milestone 0 automated validation is complete on `milestone/00-foundation`, commi
 Milestone 1 authentication implementation and automated CI are complete on `milestone/01-authentication`. PR #2 remains open/draft. Live OAuth, Auth Emulator smoke test and native device verification remain external manual checks because no development Firebase project/OAuth client IDs or device environment are configured.
 
 Milestone 2 implementation is in progress on `milestone/02-onboarding`, PR #3:
+
 - Separate owner account and cycle profile documents.
 - Onboarding for display name, cycle length, period duration and optional last-period date.
 - Returning-user routing based on persisted onboarding completion.

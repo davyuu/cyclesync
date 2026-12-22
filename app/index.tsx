@@ -33,9 +33,7 @@ export default function IndexRoute() {
   }
 
   return (
-    <Redirect
-      href={profile?.cycleProfile?.onboardingCompleted ? '/(tabs)' : '/(onboarding)'}
-    />
+    <Redirect href={profile?.cycleProfile?.onboardingCompleted ? '/(tabs)' : '/(onboarding)'} />
   );
 }
 

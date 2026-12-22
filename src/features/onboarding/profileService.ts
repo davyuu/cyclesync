@@ -49,9 +49,7 @@ export async function getProfiles(uid: string): Promise<ProfileSnapshot> {
   ]);
 
   return {
-    accountProfile: accountSnapshot.exists()
-      ? (accountSnapshot.data() as AccountProfile)
-      : null,
+    accountProfile: accountSnapshot.exists() ? (accountSnapshot.data() as AccountProfile) : null,
     cycleProfile: cycleSnapshot.exists() ? (cycleSnapshot.data() as CycleProfile) : null,
   };
 }
@@ -85,9 +83,7 @@ export async function saveProfile(
     };
     transaction.set(
       accountRef,
-      accountSnapshot.exists()
-        ? accountData
-        : { ...accountData, createdAt: timestamp },
+      accountSnapshot.exists() ? accountData : { ...accountData, createdAt: timestamp },
       { merge: true },
     );
 
@@ -101,9 +97,7 @@ export async function saveProfile(
     };
     transaction.set(
       cycleRef,
-      cycleSnapshot.exists()
-        ? cycleData
-        : { ...cycleData, createdAt: timestamp },
+      cycleSnapshot.exists() ? cycleData : { ...cycleData, createdAt: timestamp },
       { merge: true },
     );
   });

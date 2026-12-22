@@ -8,10 +8,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
-import {
-  getProfiles,
-  type ProfileSnapshot,
-} from '@/features/onboarding/profileService';
+import { getProfiles, type ProfileSnapshot } from '@/features/onboarding/profileService';
 
 type ProfileContextValue = {
   profile: ProfileSnapshot | null;
@@ -45,9 +42,7 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       setProfile(nextProfile);
       setLoadedForUid(user.uid);
     } catch (loadError) {
-      setError(
-        loadError instanceof Error ? loadError.message : 'Unable to load your profile.',
-      );
+      setError(loadError instanceof Error ? loadError.message : 'Unable to load your profile.');
       setLoadedForUid(user.uid);
     } finally {
       setLoading(false);

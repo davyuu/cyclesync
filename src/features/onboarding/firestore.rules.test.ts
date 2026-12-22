@@ -74,7 +74,9 @@ describe('Firestore owner profile rules', () => {
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();
-    await assertSucceeds(setDoc(doc(ownerDb, 'users/owner'), accountData('owner', 'owner@example.com')));
+    await assertSucceeds(
+      setDoc(doc(ownerDb, 'users/owner'), accountData('owner', 'owner@example.com')),
+    );
 
     await assertFails(getDoc(doc(partnerDb, 'users/owner')));
     await assertFails(
