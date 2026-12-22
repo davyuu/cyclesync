@@ -1,6 +1,7 @@
-import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Redirect, Tabs } from 'expo-router';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
+import { useAuth } from '@/features/auth/AuthProvider';
 
 export const TAB_ITEMS = [
   { name: 'index', title: 'Home', symbol: '⌂' },
@@ -11,6 +12,20 @@ export const TAB_ITEMS = [
 ] as const;
 
 export default function TabLayout() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}>
+        <ActivityIndicator color={colors.plum} />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return <Redirect href="/(auth)/sign-in" />;
+  }
+
   return (
     <Tabs
       screenOptions={{
