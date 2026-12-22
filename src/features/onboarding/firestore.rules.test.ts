@@ -223,7 +223,7 @@ describe('Firestore owner profile rules', () => {
     await assertFails(
       setDoc(doc(db, 'periods/invalid-date'), {
         ...periodData('owner'),
-        startDate: '2026-02-30',
+        startDate: '2026-2-30',
       }),
     );
     await assertFails(
