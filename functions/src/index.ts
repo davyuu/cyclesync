@@ -165,6 +165,9 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
 
 export const listShareInvites = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
+  if (!actor.emailVerified) {
+    throw new HttpsError('failed-precondition', 'Verify your account email to view invitations.');
+  }
   const [outgoing, incoming] = await Promise.all([
     db.collection('shareInvites')
       .where('ownerId', '==', actor.uid)
@@ -297,6 +300,9 @@ export const acceptShareInvite = onCall({ region: REGION }, async (request) => {
 
 export const declineShareInvite = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
+  if (!actor.emailVerified) {
+    throw new HttpsError('failed-precondition', 'Verify your account email before declining an invitation.');
+  }
   await db.runTransaction(async (transaction) => {
     const inviteSnapshot = await findInviteByToken(transaction, request.data.token);
     const invite = inviteSnapshot.data();
