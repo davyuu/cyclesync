@@ -34,11 +34,6 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Check formatting
         run: npm run format:check
-      - name: Show tracking test formatting patch
-        if: failure()
-        run: |
-          npx prettier --write src/features/tracking/trackingService.test.ts
-          git diff -- src/features/tracking/trackingService.test.ts
       - name: Lint
         run: npm run lint
       - name: Typecheck
