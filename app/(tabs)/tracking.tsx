@@ -67,7 +67,9 @@ export default function TrackingScreen() {
       })
       .catch((loadError: unknown) => {
         if (!active) return;
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.');
+        setError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.',
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
