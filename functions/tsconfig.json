@@ -9,8 +9,18 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "sourceMap": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/**/*.ts", "../src/features/cycles/**/*.ts"],
-  "exclude": ["node_modules", "lib"]
+  "include": [
+    "src/**/*.ts",
+    "../src/features/cycles/dateOnly.ts",
+    "../src/features/cycles/cycleEngine.ts",
+    "../src/features/partnerSharing/types.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "lib"
+  ]
 }
