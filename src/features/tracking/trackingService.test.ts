@@ -17,6 +17,8 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 
@@ -46,6 +48,8 @@ jest.mock('firebase/firestore', () => ({
   })),
   runTransaction: jest.fn(),
   serverTimestamp: jest.fn(() => 'server-time'),
+  setDoc: jest.fn(async () => undefined),
+  updateDoc: jest.fn(async () => undefined),
   where: jest.fn((field, operator, value) => ({ field, operator, value })),
 }));
 
@@ -59,6 +63,8 @@ const mockFirestore = jest.mocked({
   query,
   runTransaction,
   serverTimestamp,
+  setDoc,
+  updateDoc,
   where,
 });
 
@@ -136,7 +142,7 @@ describe('tracking service', () => {
     queryDocs = [{ id: 'p1', data: period('p1', '2026-03-01', '2026-03-05') }];
     const id = await savePeriod('owner', { startDate: '2026-03-06', endDate: '2026-03-09' });
     expect(id).toBe('generated-period');
-    expect(transaction.set).toHaveBeenCalledWith(
+    expect(mockFirestore.setDoc).toHaveBeenCalledWith(
       expect.objectContaining({ path: 'periods/generated-period' }),
       expect.objectContaining({ ownerId: 'owner', startDate: '2026-03-06' }),
     );
@@ -147,7 +153,7 @@ describe('tracking service', () => {
     await expect(
       savePeriod('owner', { startDate: '2026-03-04', endDate: '2026-03-07' }),
     ).rejects.toThrow('overlaps');
-    expect(transaction.set).not.toHaveBeenCalled();
+    expect(mockFirestore.setDoc).not.toHaveBeenCalled();
   });
 
   it('updates an existing period and rejects a missing period id', async () => {
@@ -157,7 +163,7 @@ describe('tracking service', () => {
     await expect(
       savePeriod('owner', { startDate: '2026-03-02', endDate: '2026-03-06' }, 'p1'),
     ).resolves.toBe('p1');
-    expect(transaction.update).toHaveBeenCalled();
+    expect(mockFirestore.updateDoc).toHaveBeenCalled();
     await expect(
       savePeriod('owner', { startDate: '2026-04-01', endDate: null }, 'missing'),
     ).rejects.toThrow('could not be found');
