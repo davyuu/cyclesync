@@ -32,8 +32,8 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Firebase auth-state restoration, sign-out and protected routes
 - [ ] Milestone 1 live OAuth and iOS/Android device verification
 - [x] Milestone 2 — User profile and onboarding (merged; Firestore rules emulator tests pass)
-- [ ] Milestone 3 — Cycle calculation engine (implementation underway)
-- [ ] Milestone 4 — Calendar and daily tracking
+- [x] Milestone 3 — Cycle calculation engine (merged; deterministic unit tests pass)
+- [ ] Milestone 4 — Calendar and daily tracking (implementation underway)
 - [ ] Milestone 5 — Partner sharing
 - [ ] Milestone 6 — Notifications and privacy lifecycle
 - [ ] Milestone 7 — Full QA and deployment readiness
