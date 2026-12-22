@@ -17,7 +17,7 @@ Work in small, independently reviewable milestones. Each milestone is a separate
 ## Milestone 0 — Foundation and project skeleton
 
 **Branch:** `milestone/00-foundation`  
-**Status:** Automated checks pass on final cleanup commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`; PR #1 is open/draft. This checkpoint is complete for implementation purposes; manual device/browser checks remain separately documented.
+**Status:** Merged to `main` via PR #1 (squash merge `159698404f9713073ad2a3ff5911edbb9cf71e3d`). Manual device/browser checks remain separately documented.
 
 Deliver Expo + React Native + React Native Web + TypeScript + Expo Router skeleton; responsive navigation; design tokens; test/lint/format/typecheck infrastructure; Firebase client scaffolding; explicit development-only mock mode; deny-all Firestore rules; .env example; committed lockfile; working web export and valid iOS/Android prebuild.
 
@@ -26,7 +26,7 @@ Automated evidence: clean `npm ci`, Expo compatibility/config/prebuild, Prettier
 ## Milestone 1 — Authentication
 
 **Branch:** `milestone/01-authentication`  
-**Status:** Source implementation and automated CI are complete; live OAuth, Auth Emulator smoke test and native device verification remain external manual checks.
+**Status:** Merged to `main` via PR #4 (merge commit `5fe5c02cc4b8fb376026738d9a63a83261959414`). Source implementation and automated CI are complete; live OAuth, Auth Emulator smoke test and native device verification remain external manual checks.
 
 Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, authenticated route protection, and useful failure states. New-vs-returning routing depends on the user profile created in Milestone 2 and is completed there.
 
@@ -34,8 +34,8 @@ Automated evidence: 10 Jest suites / 29 tests; 96.92% statements, 93.05% branche
 
 ## Milestone 2 — User profile and onboarding
 
-**Branch:** `milestone/02-onboarding`  
-**Status:** Implementation in progress; owner-scoped account/cycle profile persistence, onboarding/settings UI, Firestore rules and tests are committed. Automated CI and Firestore emulator verification are being iterated.
+**Branch:** `milestone/02-onboarding-mainline`  
+**Status:** Implementation and automated CI complete at `d430b8ac200f7ff3c70e9dbdf75aaa955ac3680f`; PR #5 is open. Final push CI passed including 14 Jest suites / 61 tests, 9 Firestore Emulator security tests, Expo prebuild, lint, format, typecheck and web export. PR-triggered CI is pending. Live OAuth and native device checks remain external.
 
 Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence, and new-vs-returning/incomplete-onboarding routing.
 
