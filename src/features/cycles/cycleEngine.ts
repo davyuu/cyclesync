@@ -105,7 +105,9 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
 
   const periods = validPeriodRecords(input.periods);
   const cycleLengths = observedLengths(periods);
-  const typicalCycleLength = Math.round(median(removeOutliers(cycleLengths)) ?? input.cycleLengthPreference);
+  const typicalCycleLength = Math.round(
+    median(removeOutliers(cycleLengths)) ?? input.cycleLengthPreference,
+  );
   const periodLengths = periods
     .filter((period) => period.endDate !== null)
     .map((period) => differenceInDays(period.endDate as string, period.startDate) + 1)
