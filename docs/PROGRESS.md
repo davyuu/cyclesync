@@ -59,7 +59,6 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Tests cover leap days, year boundaries, date-only arithmetic, missing history, preference fallback, ongoing/completed periods, duplicate/invalid records, outliers, irregularity, phase, and input validation.
 - Implementation branch: `milestone/03-cycle-engine`; merged via PR #6. Final PR and push workflows passed.
 
-
 ## Milestone 4 — Calendar and daily tracking (in progress)
 
 - Added owner-scoped period CRUD service with overlap and date-range validation.
