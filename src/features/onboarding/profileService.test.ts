@@ -1,4 +1,7 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+import { doc, getDoc, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { getFirebaseClient } from '@/firebase/client';
+import { getProfiles, saveProfile } from './profileService';
+
 jest.mock('firebase/firestore', () => ({
   doc: jest.fn(),
   getDoc: jest.fn(),
@@ -10,10 +13,6 @@ jest.mock('firebase/firestore', () => ({
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(),
 }));
-
-import { doc, getDoc, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
-import { getFirebaseClient } from '@/firebase/client';
-import { getProfiles, saveProfile } from './profileService';
 
 const input = {
   displayName: 'Taylor',
@@ -27,9 +26,11 @@ describe('profile service', () => {
     jest.clearAllMocks();
     jest.mocked(getFirebaseClient).mockReturnValue({ name: '[DEFAULT]' } as never);
     jest.mocked(getFirestore).mockReturnValue({} as never);
-    jest.mocked(doc).mockImplementation(((_db, collection, id) => ({
-      path: `${collection}/${id}`,
-    })) as never);
+    jest.mocked(doc).mockImplementation(
+      ((_db, collection, id) => ({
+        path: `${collection}/${id}`,
+      })) as never,
+    );
     jest.mocked(serverTimestamp).mockReturnValue('server-timestamp' as never);
   });
 

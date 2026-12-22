@@ -22,20 +22,36 @@ const ProfileContext = createContext<ProfileContextValue | undefined>(undefined)
 export function ProfileProvider({ children }: PropsWithChildren) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<ProfileSnapshot | null>(null);
-  const [loading, setLoading] = useState(false);
   const [loadedForUid, setLoadedForUid] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const refreshProfile = useCallback(async () => {
-    if (!user) {
-      setProfile(null);
-      setLoadedForUid(null);
-      setError(null);
-      setLoading(false);
-      return;
-    }
+  useEffect(() => {
+    if (!user) return;
 
-    setLoading(true);
+    let active = true;
+    getProfiles(user.uid)
+      .then((nextProfile) => {
+        if (!active) return;
+        setProfile(nextProfile);
+        setLoadedForUid(user.uid);
+        setError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!active) return;
+        setError(loadError instanceof Error ? loadError.message : 'Unable to load your profile.');
+        setLoadedForUid(user.uid);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user?.uid]);
+
+  const refreshProfile = useCallback(async () => {
+    if (!user) return;
+
+    setRefreshing(true);
     setError(null);
     try {
       const nextProfile = await getProfiles(user.uid);
@@ -45,22 +61,19 @@ export function ProfileProvider({ children }: PropsWithChildren) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load your profile.');
       setLoadedForUid(user.uid);
     } finally {
-      setLoading(false);
+      setRefreshing(false);
     }
   }, [user]);
 
-  useEffect(() => {
-    void refreshProfile();
-  }, [refreshProfile]);
-
+  const visibleProfile = user && loadedForUid === user.uid ? profile : null;
   const value = useMemo(
     () => ({
-      profile,
-      loading: Boolean(user && (loading || loadedForUid !== user.uid)),
-      error,
+      profile: visibleProfile,
+      loading: Boolean(user && (refreshing || loadedForUid !== user.uid)),
+      error: user && loadedForUid === user.uid ? error : null,
       refreshProfile,
     }),
-    [profile, loading, loadedForUid, user, error, refreshProfile],
+    [visibleProfile, refreshing, loadedForUid, user, error, refreshProfile],
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
