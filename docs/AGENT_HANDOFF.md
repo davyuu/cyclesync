@@ -88,4 +88,4 @@ Milestone 4 branch: `milestone/04-calendar`, based on main commit `682993ca3d141
 - Calendar grid/day markers and initial Calendar, Tracking and dashboard screens.
 - Tests for date grid, marker logic, validation, service behavior and Firestore security.
 
-M4 CI has not yet been validated. Review rules carefully, especially optional missing-document reads in `dailyLogs` and `privateDailyDetails`, before treating security as verified. Continue autonomously through M4 and subsequent milestones.
+M4 automated validation passed on commit `a8f39ba08fa6de8000bd574bb6e9833e4a13c045`: 19 Jest suites / 105 tests, 97.22% statements, 93.2% branches, 97.82% functions, 98.52% lines; 15 Firestore Emulator rules tests; Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript and web export all passed. Optional missing-document reads are restricted to owner-prefixed deterministic IDs; existing documents require owner/profile matches. Full npm audit still reports 15 high / 19 moderate / zero critical advisories (D-016). No manual browser/device verification has been done. Open the M4 PR, wait for PR CI, merge if green, then continue to M5.
