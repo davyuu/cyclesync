@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { connectAuthEmulator, getAuth, initializeAuth, type Auth } from 'firebase/auth';
-// Firebase's React Native entry point is selected by Metro; the ESLint resolver does not map package exports.
-// eslint-disable-next-line import/no-unresolved
-import { getReactNativePersistence } from 'firebase/auth/react-native';
+// @ts-expect-error Firebase's React Native entrypoint exports this runtime helper; shared declarations omit it.
+import { getReactNativePersistence } from 'firebase/auth';
 import { getFirebaseClient } from '@/firebase/client';
 
 let cachedAuth: Auth | null = null;

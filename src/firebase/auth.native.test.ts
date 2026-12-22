@@ -2,11 +2,8 @@
 jest.mock('firebase/auth', () => ({
   connectAuthEmulator: jest.fn(),
   getAuth: jest.fn(),
-  initializeAuth: jest.fn(),
-}));
-
-jest.mock('firebase/auth/react-native', () => ({
   getReactNativePersistence: jest.fn(),
+  initializeAuth: jest.fn(),
 }));
 
 jest.mock('@/firebase/client', () => ({
@@ -29,17 +26,16 @@ describe('getFirebaseAuth for native', () => {
     const app = { name: '[DEFAULT]' };
     const auth = { app };
     const firebaseAuth = require('firebase/auth');
-    const reactNativeAuth = require('firebase/auth/react-native');
     const firebaseClient = require('@/firebase/client');
     const asyncStorage = require('@react-native-async-storage/async-storage').default;
     const persistence = { type: 'LOCAL' };
     firebaseClient.getFirebaseClient.mockReturnValue(app);
-    reactNativeAuth.getReactNativePersistence.mockReturnValue(persistence);
+    firebaseAuth.getReactNativePersistence.mockReturnValue(persistence);
     firebaseAuth.initializeAuth.mockReturnValue(auth);
 
     const { getFirebaseAuth } = require('./auth.native');
     expect(getFirebaseAuth()).toBe(auth);
-    expect(reactNativeAuth.getReactNativePersistence).toHaveBeenCalledWith(asyncStorage);
+    expect(firebaseAuth.getReactNativePersistence).toHaveBeenCalledWith(asyncStorage);
     expect(firebaseAuth.initializeAuth).toHaveBeenCalledWith(app, { persistence });
   });
 
