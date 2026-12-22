@@ -1,5 +1,4 @@
 import { connectFunctionsEmulator, getFunctions } from 'firebase/functions';
-import { getFirebaseClient } from '@/firebase/client';
 
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(),
@@ -10,7 +9,6 @@ jest.mock('firebase/functions', () => ({
   getFunctions: jest.fn(),
 }));
 
-const mockClient = jest.mocked(getFirebaseClient);
 const mockFunctions = jest.mocked({ connectFunctionsEmulator, getFunctions });
 
 describe('Firebase Functions client', () => {
@@ -24,7 +22,10 @@ describe('Firebase Functions client', () => {
   });
 
   it('fails closed when Firebase configuration is unavailable', () => {
-    mockClient.mockReturnValue(null);
+    const client = jest.requireMock('@/firebase/client') as {
+      getFirebaseClient: jest.Mock;
+    };
+    client.getFirebaseClient.mockReturnValue(null);
     const { getFirebaseFunctions } = require('./functions') as typeof import('./functions');
     expect(() => getFirebaseFunctions()).toThrow('mock mode');
   });
@@ -32,7 +33,10 @@ describe('Firebase Functions client', () => {
   it('initializes once and connects the configured development emulator', () => {
     const app = { name: 'test-app' };
     const functions = { app };
-    mockClient.mockReturnValue(app as never);
+    const client = jest.requireMock('@/firebase/client') as {
+      getFirebaseClient: jest.Mock;
+    };
+    client.getFirebaseClient.mockReturnValue(app);
     mockFunctions.getFunctions.mockReturnValue(functions as never);
     process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST = '127.0.0.1';
 
@@ -50,7 +54,10 @@ describe('Firebase Functions client', () => {
   it('does not connect an emulator when no host is configured', () => {
     const app = { name: 'test-app' };
     const functions = { app };
-    mockClient.mockReturnValue(app as never);
+    const client = jest.requireMock('@/firebase/client') as {
+      getFirebaseClient: jest.Mock;
+    };
+    client.getFirebaseClient.mockReturnValue(app);
     mockFunctions.getFunctions.mockReturnValue(functions as never);
     delete process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST;
 
