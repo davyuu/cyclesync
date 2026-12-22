@@ -110,6 +110,7 @@ describe('calculateCycleInsights', () => {
   it('lowers confidence and widens the estimate when cycle lengths vary', () => {
     const result = calculateCycleInsights({
       ...base,
+      asOfDate: '2025-12-15',
       periods: [period('p1', '2025-10-01'), period('p2', '2025-10-26'), period('p3', '2025-11-28')],
     });
     expect(result.typicalCycleLength).toBe(29);
