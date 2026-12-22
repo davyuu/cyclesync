@@ -42,13 +42,15 @@ describe('Firestore owner profile rules', () => {
     testEnv = await initializeTestEnvironment({
       projectId: 'demo-cyclesync',
       firestore: {
+        host: '127.0.0.1',
+        port: 8080,
         rules: readFileSync('firebase/firestore.rules', 'utf8'),
       },
     });
   });
 
   afterAll(async () => {
-    await testEnv.cleanup();
+    if (testEnv) await testEnv.cleanup();
   });
 
   beforeEach(async () => {
