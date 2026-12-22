@@ -44,7 +44,6 @@ Use date-only UTC calendar arithmetic and an explicit `asOfDate` for determinist
 
 Store date, flow, mood, symptoms, energy, sleep and exercise in owner-only `dailyLogs`. Store private notes and sexual activity in a separate owner-only `privateDailyDetails` document keyed to the daily log. Partner sharing must never read either source collection; future sharing uses explicit server-generated projections only. Periods and logs use date-only strings, and owner/profile IDs are validated in Firestore rules.
 
-
 ## D-012 — Owner-scoped optional daily detail reads
 
 Daily log and private-detail documents use deterministic `{uid}_{YYYY-MM-DD}` IDs. Firestore permits an owner to `get` a missing document only when its ID is owner-prefixed, enabling first-save transactions without allowing existence probing of another user's records. Existing documents still require matching `ownerId` and `profileId`. Emulator tests cover owner access and cross-user denial.
