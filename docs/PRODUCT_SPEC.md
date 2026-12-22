@@ -22,6 +22,7 @@ Build a straightforward, reliable, privacy-first cycle tracker that lets a perso
 ## 3. Personas and roles
 
 ### Tracker / profile owner
+
 - Creates an account and their own cycle profile.
 - Records and edits their cycle and daily logs.
 - Chooses whether to share a profile and the permission level.
@@ -29,6 +30,7 @@ Build a straightforward, reliable, privacy-first cycle tracker that lets a perso
 - Can export/delete their account data.
 
 ### Partner / viewer
+
 - Uses their own account; credentials are never shared.
 - Accepts a valid invitation.
 - Can view only the shared projection allowed by the owner's current permission.
@@ -40,6 +42,7 @@ A user may own a profile and also be a partner on another profile. The data mode
 ## 4. MVP feature requirements
 
 ### 4.1 Account and onboarding
+
 - Sign in with Google using Firebase Authentication.
 - Support persistent sessions and sign-out.
 - Route new users through onboarding and returning users to their dashboard.
@@ -54,6 +57,7 @@ A user may own a profile and also be a partner on another profile. The data mode
 - Account identity and cycle profile must be separate concepts.
 
 ### 4.2 Period tracking
+
 - Add a period with a start date and optional end date.
 - Support an ongoing period with no end date.
 - Edit and delete period records.
@@ -63,6 +67,7 @@ A user may own a profile and also be a partner on another profile. The data mode
 - Use date-only semantics for cycle dates; avoid accidental date shifts caused by UTC/local-time conversion.
 
 ### 4.3 Daily tracking
+
 A user can create, edit, and delete a daily log. All fields are optional unless necessary to save a date-only entry.
 
 - **Flow:** none, spotting, light, medium, heavy.
@@ -77,7 +82,9 @@ A user can create, edit, and delete a daily log. All fields are optional unless 
 - Avoid making a user enter data every day; missing data is not interpreted as a symptom or a negative result.
 
 ### 4.4 Cycle calculations and insights
+
 Show:
+
 - Current cycle day when it can be estimated.
 - Current phase: menstrual, follicular, ovulation (estimated), or luteal.
 - Predicted next period date or range.
@@ -87,6 +94,7 @@ Show:
 - Historical cycle list and simple trends.
 
 Calculation rules:
+
 - Prefer actual recorded period starts and durations.
 - Use a documented, deterministic algorithm based on available history; avoid silently treating the default 28-day setting as measured history.
 - Initial fallback may use the user's configured cycle length and period duration.
@@ -99,6 +107,7 @@ Calculation rules:
 **Safety copy:** cycle and fertile-window estimates are not a diagnosis and must not be used as contraception. CycleSync is not a medical device and does not replace professional care.
 
 ### 4.5 Calendar and dashboard
+
 - Monthly calendar with previous/next month navigation and a clear today state.
 - Distinguish actual period days from predicted period days using more than colour alone (e.g. solid vs dotted/outlined treatment and accessible labels).
 - Mark estimated fertile window and ovulation separately from actual period entries.
@@ -108,23 +117,26 @@ Calculation rules:
 - Calendar must remain usable on small mobile screens and desktop web.
 
 ### 4.6 Partner sharing
+
 The owner sends an invitation to a partner who signs in with their own Google account and accepts it. The shared experience is inside CycleSync; Google Calendar integration is not required for MVP.
 
 Permission levels are cumulative:
 
-| Level | Shared information |
-|---|---|
-| BASIC | Current phase, cycle day, and a coarse general status. Do not reveal detailed daily logs or private notes. |
-| CALENDAR | BASIC plus actual period dates, predictions, estimated ovulation/fertile window, and calendar history. |
-| DETAILED | CALENDAR plus explicitly shareable mood, symptoms, and energy fields. |
+| Level    | Shared information                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| BASIC    | Current phase, cycle day, and a coarse general status. Do not reveal detailed daily logs or private notes. |
+| CALENDAR | BASIC plus actual period dates, predictions, estimated ovulation/fertile window, and calendar history.     |
+| DETAILED | CALENDAR plus explicitly shareable mood, symptoms, and energy fields.                                      |
 
 Never share:
+
 - Private notes.
 - Sexual activity.
 - Credentials, authentication tokens, or private account details.
 - Any field not explicitly listed for the active permission level.
 
 Owner controls:
+
 - View active and pending shares.
 - Choose permission level before sending an invitation.
 - Change permission level after acceptance.
@@ -133,12 +145,14 @@ Owner controls:
 - See clear confirmation of what each permission level exposes.
 
 Partner controls:
+
 - Accept or decline invitation.
 - View shared profile as read-only.
 - See which categories are shared.
 - Leave/remove the shared profile from their own account without deleting the owner's profile.
 
 Invitation requirements:
+
 - Secure, high-entropy, cryptographically random token.
 - Store only a token hash server-side; never store raw token in readable database fields.
 - Expire after 7 days.
@@ -147,6 +161,7 @@ Invitation requirements:
 - Avoid putting sensitive information in invitation URLs or notification text.
 
 ### 4.7 Settings and lifecycle
+
 - Edit profile and cycle settings.
 - Manage partner shares and invitations.
 - Configure reminders and notification privacy.
@@ -156,6 +171,7 @@ Invitation requirements:
 - Provide privacy and safety explanations in plain language.
 
 ## 5. Notifications (post-core MVP milestone)
+
 - Optional reminders for expected period, estimated ovulation/fertile window, and daily logging.
 - User-configurable enablement and timing.
 - Never expose sensitive health details in lock-screen text by default. Use neutral copy such as “You have a CycleSync reminder.”
@@ -163,6 +179,7 @@ Invitation requirements:
 - Notifications are informational estimates, not medical alerts.
 
 ## 6. Explicitly out of scope for initial MVP
+
 - Google Calendar sync.
 - Social/community features or public profiles.
 - AI diagnosis, medical recommendations, pregnancy detection, or fertility treatment advice.
@@ -173,6 +190,7 @@ Invitation requirements:
 - Apple Sign-In and email/password can be considered after Google sign-in is stable.
 
 ## 7. UX and accessibility requirements
+
 - Calm, welcoming, non-clinical visual design; avoid infantilizing or overly decorative UI.
 - Mobile-first with responsive web layouts.
 - Accessible labels and screen-reader semantics for calendar states and controls.
@@ -183,7 +201,9 @@ Invitation requirements:
 - Confirm destructive actions and make undo/recovery possible where practical.
 
 ## 8. Acceptance criteria summary
+
 The product is not MVP-complete until:
+
 - A user can authenticate, onboard, record/edit/delete periods and daily logs, and use the calendar/dashboard.
 - Calculations are deterministic and covered by edge-case tests.
 - Sharing permissions are enforced by backend rules/functions and verified with emulator security tests, not only hidden in UI.

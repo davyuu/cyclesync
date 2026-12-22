@@ -1,0 +1,7 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Milestone 0 intentionally denies all access. Add narrow owner rules with emulator tests.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -69,6 +69,7 @@ The exact schema may evolve, but all ownership and access boundaries in the priv
 - Optional server-only idempotency/operation records for invitation acceptance and cleanup.
 
 ### Schema constraints
+
 - Use date-only ISO strings (`YYYY-MM-DD`) for cycle calendar dates. Treat them as calendar dates, not timestamps.
 - Store server timestamps separately for audit/ordering.
 - Enforce ownerId/profileId consistency in trusted code and rules.
@@ -78,9 +79,11 @@ The exact schema may evolve, but all ownership and access boundaries in the priv
 - Consider composite indexes for owner/profile/date and share/status queries; commit index definitions.
 
 ## 4. Cycle calculation module
+
 Implement as pure TypeScript functions with explicit inputs and no direct Firebase/UI dependency. Inject a reference date for deterministic tests.
 
 Responsibilities:
+
 - Normalize/validate date-only values.
 - Derive observed cycle lengths from consecutive period starts.
 - Summarize history and irregularity.
@@ -94,6 +97,7 @@ Responsibilities:
 Avoid silently changing historical records when predictions are recalculated.
 
 ## 5. Authentication design
+
 - Firebase Auth is the source of identity.
 - Web and native OAuth flows may differ; implement platform-specific redirect/popup/deep-link handling as required by the chosen Expo-compatible library.
 - Configure Google OAuth clients, bundle IDs/package names, URL schemes, authorized domains, and redirect URIs outside source control.
@@ -103,6 +107,7 @@ Avoid silently changing historical records when predictions are recalculated.
 - Support explicit development/mock mode only when clearly enabled; production must fail closed if Firebase configuration is missing. Never silently fake login.
 
 ## 6. Environment and secrets
+
 - Commit `.env.example` with variable names and safe placeholders only.
 - Never commit service account JSON, private keys, OAuth client secrets, production tokens, or real user data.
 - Public Firebase client configuration is not a substitute for Security Rules.
@@ -110,6 +115,7 @@ Avoid silently changing historical records when predictions are recalculated.
 - Document setup steps for a fresh developer and another Codex agent.
 
 ## 7. Testing strategy
+
 - Unit: pure cycle calculations, validation, date handling, permission projection shaping.
 - Component: forms, calendar states, settings, accessibility semantics.
 - Integration: repositories and Cloud Functions against Firebase Emulator Suite.
@@ -119,6 +125,7 @@ Avoid silently changing historical records when predictions are recalculated.
 - Report actual-device testing separately from build validation.
 
 ## 8. Deployment model
+
 - Local development uses Firebase emulators and documented environment configuration.
 - Preview environments must be separate from production Firebase projects.
 - Firebase Hosting deployment and EAS submission require explicit user authorization.

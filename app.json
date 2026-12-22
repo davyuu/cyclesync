@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "CycleSync",
+    "slug": "cyclesync",
+    "scheme": "cyclesync",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.davyuu.cyclesync"
+    },
+    "android": {
+      "package": "com.davyuu.cyclesync"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
