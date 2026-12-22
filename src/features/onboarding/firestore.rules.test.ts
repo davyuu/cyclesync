@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import nodeFetch from 'node-fetch';
 import {
   assertFails,
   assertSucceeds,
@@ -21,7 +22,7 @@ import {
 let testEnv: RulesTestEnvironment;
 
 // Use node-fetch explicitly: Jest's VM fetch implementation is not suitable for emulator HTTP calls.
-globalThis.fetch = require('node-fetch') as typeof globalThis.fetch;
+globalThis.fetch = nodeFetch as typeof globalThis.fetch;
 
 const accountData = (uid: string, email: string) => ({
   uid,
