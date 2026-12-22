@@ -51,16 +51,21 @@ The foundation targets Expo SDK 58 / React Native 0.88, React 19.3, React Native
 
 Milestone 0 automated validation is complete on branch `milestone/00-foundation`, commit `5f56cfd320f9ffa3390f56e2b6f56aec0dbc62bd`. PR #1 remains open/draft and does not block the next milestone.
 
-Milestone 1 cross-platform Google authentication is implemented in source on `milestone/01-authentication`:
+Milestone 1 authentication implementation is committed on `milestone/01-authentication`, commit `a58a71b3fb02b35bc1ed20450f8ef0dbd317e1a0`. PR #2 remains open/draft and does not block Milestone 2.
 
 - Firebase Auth uses browser persistence on web and AsyncStorage-backed persistence on native.
 - Web uses Firebase Google popup sign-in; native uses Expo AuthSession's Google ID-token flow and Firebase credentials.
+- Platform-specific Firebase and Google sign-in adapters keep browser-only popup APIs out of native bundles.
 - Auth state is observed centrally; sign-in, sign-out, protected routes and settings account identity are wired.
 - Platform OAuth client IDs are environment-only; no secrets or user data are committed.
-- Auth Emulator connection is available in development.
-- CI validation is running. Live OAuth and real device checks require Firebase/Google development project configuration and device builds.
+- Auth Emulator connection is available in development; a manual smoke-test procedure is documented.
+- Automated CI passes: Expo dependency compatibility/config/prebuild, Prettier, ESLint, TypeScript, Jest (10 suites / 29 tests; 96.92% statements, 93.05% branches, 95.45% functions, 99.2% lines), and Expo web export.
+- Full npm audit reports 15 high / 19 moderate / zero critical; D-016 records remaining pre-production review.
+- Live Google OAuth, Auth Emulator smoke test, iOS/Android builds and device sign-in remain unverified because no development Firebase project/OAuth client IDs are configured and no simulator/device run was performed.
 
-Foundation CI evidence: `npm ci`, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, Jest (5 suites / 13 tests; 96.29% statements, 100% branches, 85.71% functions, 96.15% lines), and web static export passed. Full npm audit reported 15 high / 19 moderate / zero critical; D-016 records remaining pre-production review. No native build, simulator/device launch or manual browser tapping test was performed.
+## Next step
+
+Continue with Milestone 2 — user profile and onboarding, based on the current authentication branch. Use owner-scoped Firestore documents and rules; do not add partner reads to owner source records. New-vs-returning routing belongs here because it depends on persisted profile/onboarding state.
 
 ## Required final report after each checkpoint
 
