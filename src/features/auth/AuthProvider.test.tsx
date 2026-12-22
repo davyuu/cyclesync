@@ -27,10 +27,9 @@ jest.mock('@/firebase/auth', () => ({
   getFirebaseAuth: jest.fn(),
 }));
 
-jest.mock('react-native', () => ({
-  ...jest.requireActual('react-native'),
-  Platform: { ...jest.requireActual('react-native').Platform, OS: 'web' },
-}));
+function setPlatformOS(os: 'web' | 'ios' | 'android') {
+  Object.defineProperty(Platform, 'OS', { configurable: true, value: os });
+}
 
 function SessionLabel() {
   const { user, loading, error, signInWithGoogle, signOut } = useAuth();
@@ -57,7 +56,7 @@ describe('AuthProvider', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    (Platform as unknown as { OS: string }).OS = 'web';
+    setPlatformOS('web');
     delete process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
     delete process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID;
     mockPromptGoogleAsync = jest.fn().mockResolvedValue({
@@ -116,7 +115,7 @@ describe('AuthProvider', () => {
     const auth = {} as ReturnType<typeof getFirebaseAuth>;
     jest.mocked(getFirebaseAuth).mockReturnValue(auth);
     process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
-    (Platform as unknown as { OS: string }).OS = 'ios';
+    setPlatformOS('ios');
 
     const { getByTestId } = await render(
       <AuthProvider>
