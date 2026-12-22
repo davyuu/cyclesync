@@ -18,14 +18,16 @@ describe('period validation', () => {
     expect(
       validatePeriodInput({ startDate: '2026-03-04', endDate: '2026-03-07' }, existing).overlap,
     ).toBeDefined();
-    expect(validatePeriodInput({ startDate: '2026-03-06', endDate: '2026-03-08' }, existing)).toEqual(
-      {},
-    );
+    expect(
+      validatePeriodInput({ startDate: '2026-03-06', endDate: '2026-03-08' }, existing),
+    ).toEqual({});
   });
 
   it('does not allow a new period to overlap an ongoing period', () => {
     const existing = [{ id: 'p1', startDate: '2026-03-01', endDate: null }];
-    expect(validatePeriodInput({ startDate: '2026-03-10', endDate: null }, existing).overlap).toBeDefined();
+    expect(
+      validatePeriodInput({ startDate: '2026-03-10', endDate: null }, existing).overlap,
+    ).toBeDefined();
   });
 
   it('excludes the period being edited from overlap checks', () => {
@@ -80,7 +82,15 @@ describe('daily log validation', () => {
       sleepQuality: 0,
     });
     expect(Object.keys(errors)).toEqual(
-      expect.arrayContaining(['date', 'flow', 'mood', 'symptoms', 'energy', 'sleepHours', 'sleepQuality']),
+      expect.arrayContaining([
+        'date',
+        'flow',
+        'mood',
+        'symptoms',
+        'energy',
+        'sleepHours',
+        'sleepQuality',
+      ]),
     );
   });
 
