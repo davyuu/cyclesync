@@ -139,8 +139,9 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
       'Complete your cycle profile before inviting a partner.',
     );
   }
-  const activePendingCount = pendingSnapshot.docs.filter((item) =>
-    item.data().expiresAt instanceof Timestamp && item.data().expiresAt.toMillis() > Date.now(),
+  const activePendingCount = pendingSnapshot.docs.filter(
+    (item) =>
+      item.data().expiresAt instanceof Timestamp && item.data().expiresAt.toMillis() > Date.now(),
   ).length;
   if (activePendingCount >= MAX_PENDING_INVITES) {
     throw new HttpsError('resource-exhausted', 'You have reached the pending invitation limit.');
@@ -157,7 +158,10 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
     const existing = duplicate.docs[0];
     const expiry = existing.data().expiresAt;
     if (expiry instanceof Timestamp && expiry.toMillis() > Date.now()) {
-      throw new HttpsError('already-exists', 'You already have a pending invitation for this email.');
+      throw new HttpsError(
+        'already-exists',
+        'You already have a pending invitation for this email.',
+      );
     }
     await existing.ref.update({ status: 'expired', updatedAt: FieldValue.serverTimestamp() });
   }
@@ -380,7 +384,10 @@ export const declineShareInvite = onCall({ region: REGION }, async (request) => 
     return false;
   });
   if (expired) {
-    throw new HttpsError('deadline-exceeded', 'This invitation has expired. Ask the owner to send a new one.');
+    throw new HttpsError(
+      'deadline-exceeded',
+      'This invitation has expired. Ask the owner to send a new one.',
+    );
   }
   return { declined: true };
 });
