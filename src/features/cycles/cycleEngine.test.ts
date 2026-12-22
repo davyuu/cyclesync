@@ -1,10 +1,6 @@
 import { calculateCycleInsights, type PeriodRecord } from './cycleEngine';
 
-const period = (
-  id: string,
-  startDate: string,
-  endDate: string | null = null,
-): PeriodRecord => ({
+const period = (id: string, startDate: string, endDate: string | null = null): PeriodRecord => ({
   id,
   startDate,
   endDate,
@@ -69,9 +65,7 @@ describe('calculateCycleInsights', () => {
     });
     expect(result.phase).toBe('menstrual');
     expect(result.cycleDay).toBe(3);
-    expect(result.actualPeriods).toEqual([
-      { id: 'p1', startDate: '2026-03-01', endDate: null },
-    ]);
+    expect(result.actualPeriods).toEqual([{ id: 'p1', startDate: '2026-03-01', endDate: null }]);
   });
 
   it('uses the actual end date when a recorded period is complete', () => {
@@ -116,11 +110,7 @@ describe('calculateCycleInsights', () => {
   it('lowers confidence and widens the estimate when cycle lengths vary', () => {
     const result = calculateCycleInsights({
       ...base,
-      periods: [
-        period('p1', '2025-10-01'),
-        period('p2', '2025-10-26'),
-        period('p3', '2025-11-28'),
-      ],
+      periods: [period('p1', '2025-10-01'), period('p2', '2025-10-26'), period('p3', '2025-11-28')],
     });
     expect(result.typicalCycleLength).toBe(29);
     expect(result.confidence).toBe('moderate');
@@ -147,9 +137,9 @@ describe('calculateCycleInsights', () => {
   });
 
   it('validates the reference date and cycle preferences', () => {
-    expect(() =>
-      calculateCycleInsights({ ...base, asOfDate: '2026-02-30', periods: [] }),
-    ).toThrow('asOfDate');
+    expect(() => calculateCycleInsights({ ...base, asOfDate: '2026-02-30', periods: [] })).toThrow(
+      'asOfDate',
+    );
     expect(() =>
       calculateCycleInsights({ ...base, cycleLengthPreference: 14, periods: [] }),
     ).toThrow('cycleLengthPreference');
