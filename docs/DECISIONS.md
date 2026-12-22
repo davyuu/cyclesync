@@ -39,3 +39,8 @@ Allow only exact-document owner access to `users/{uid}` and `cycleProfiles/{uid}
 ## D-010 — Deterministic cycle estimate algorithm
 
 Use date-only UTC calendar arithmetic and an explicit `asOfDate` for deterministic results. Derive up to six recent plausible cycle intervals (15–60 days), use the median for typical cycle length, and apply a conservative median-deviation outlier filter when at least three intervals exist. Use completed period durations for the median period length; use configured preferences when observed data is unavailable. A single onboarding last-period date is only an anchor and keeps confidence low. Estimate ovulation 14 days before the next predicted period and the fertile window from five days before through one day after that estimate. Return uncertainty range and human-readable confidence reasons. Never merge predictions into actual records or present estimates as contraception.
+
+
+## D-011 — Separate private daily details from shareable tracking data
+
+Store date, flow, mood, symptoms, energy, sleep and exercise in owner-only `dailyLogs`. Store private notes and sexual activity in a separate owner-only `privateDailyDetails` document keyed to the daily log. Partner sharing must never read either source collection; future sharing uses explicit server-generated projections only. Periods and logs use date-only strings, and owner/profile IDs are validated in Firestore rules.
