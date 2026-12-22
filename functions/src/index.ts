@@ -96,7 +96,10 @@ function safeInvite(snapshot: QueryDocumentSnapshot<DocumentData>, ownerDisplayN
     recipientEmail: data.recipientEmailLower as string,
     ownerDisplayName: ownerDisplayName ?? null,
     permissionLevel: data.permissionLevel as SharePermissionLevel,
-    status: data.status as string,
+    status:
+      data.expiresAt instanceof Timestamp && data.expiresAt.toMillis() <= Date.now()
+        ? 'expired'
+        : (data.status as string),
     expiresAt: data.expiresAt instanceof Timestamp ? data.expiresAt.toDate().toISOString() : null,
   };
 }
@@ -136,7 +139,10 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
       'Complete your cycle profile before inviting a partner.',
     );
   }
-  if (pendingSnapshot.size >= MAX_PENDING_INVITES) {
+  const activePendingCount = pendingSnapshot.docs.filter((item) =>
+    item.data().expiresAt instanceof Timestamp && item.data().expiresAt.toMillis() > Date.now(),
+  ).length;
+  if (activePendingCount >= MAX_PENDING_INVITES) {
     throw new HttpsError('resource-exhausted', 'You have reached the pending invitation limit.');
   }
 
@@ -148,7 +154,12 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
     .limit(1)
     .get();
   if (!duplicate.empty) {
-    throw new HttpsError('already-exists', 'You already have a pending invitation for this email.');
+    const existing = duplicate.docs[0];
+    const expiry = existing.data().expiresAt;
+    if (expiry instanceof Timestamp && expiry.toMillis() > Date.now()) {
+      throw new HttpsError('already-exists', 'You already have a pending invitation for this email.');
+    }
+    await existing.ref.update({ status: 'expired', updatedAt: FieldValue.serverTimestamp() });
   }
 
   const token = createInviteToken();
@@ -201,10 +212,12 @@ export const listShareInvites = onCall({ region: REGION }, async (request) => {
   );
 
   return {
-    outgoing: outgoing.docs.map((item) => safeInvite(item)),
-    incoming: incoming.docs.map((item) =>
-      safeInvite(item, ownerNames.get(item.data().ownerId as string)),
-    ),
+    outgoing: outgoing.docs
+      .filter((item) => inviteExpiry(item.data().expiresAt).toMillis() > Date.now())
+      .map((item) => safeInvite(item)),
+    incoming: incoming.docs
+      .filter((item) => inviteExpiry(item.data().expiresAt).toMillis() > Date.now())
+      .map((item) => safeInvite(item, ownerNames.get(item.data().ownerId as string))),
   };
 });
 
@@ -341,7 +354,7 @@ export const declineShareInvite = onCall({ region: REGION }, async (request) => 
       'Verify your account email before declining an invitation.',
     );
   }
-  await db.runTransaction(async (transaction) => {
+  const expired = await db.runTransaction(async (transaction) => {
     const inviteSnapshot = await findInviteByToken(transaction, request.data.token);
     const invite = inviteSnapshot.data();
     if (invite.status !== 'pending') inviteStateError(invite.status);
@@ -351,13 +364,24 @@ export const declineShareInvite = onCall({ region: REGION }, async (request) => 
         'This invitation was sent to a different email address.',
       );
     }
+    if (inviteExpiry(invite.expiresAt).toMillis() <= Date.now()) {
+      transaction.update(inviteSnapshot.ref, {
+        status: 'expired',
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return true;
+    }
     transaction.update(inviteSnapshot.ref, {
       status: 'declined',
       declinedBy: actor.uid,
       declinedAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
     });
+    return false;
   });
+  if (expired) {
+    throw new HttpsError('deadline-exceeded', 'This invitation has expired. Ask the owner to send a new one.');
+  }
   return { declined: true };
 });
 
@@ -603,5 +627,12 @@ export const refreshProjectionForCycleProfile = onDocumentWritten(
   async (event) => {
     const owner = sourceOwnerAndProfile(event.data?.before, event.data?.after);
     if (owner) await refreshOwnerShares(owner.ownerId, owner.profileId);
+  },
+);
+
+export const refreshProjectionForAccount = onDocumentWritten(
+  { document: 'users/{uid}', region: REGION },
+  async (event) => {
+    await refreshOwnerShares(event.params.uid, event.params.uid);
   },
 );
