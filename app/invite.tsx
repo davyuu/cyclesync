@@ -50,8 +50,7 @@ export default function InviteScreen() {
               ? previewError.message
               : 'This invitation is unavailable.',
           );
-      })
-      ;
+      });
     return () => {
       active = false;
     };
