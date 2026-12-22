@@ -1,14 +1,16 @@
 import {
   acceptShareInvite,
+  declineShareInvite,
   createShareInvite,
   getShares,
+  getSharedProjection,
   leaveShare,
   listShareInvites,
   revokeShare,
   revokeShareInvite,
   updateSharePermission,
 } from './shareService';
-import { collection, getDocs, getFirestore, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
 import { SHARE_PERMISSION_LEVELS } from './types';
 import { httpsCallable } from 'firebase/functions';
 
@@ -21,7 +23,9 @@ jest.mock('@/firebase/functions', () => ({
 }));
 
 jest.mock('firebase/firestore', () => ({
-  collection: jest.fn((_db, name) => ({ name })),
+  collection: jest.fn((_db, name, ...segments) => ({ name, segments })),
+  doc: jest.fn((_db, collectionName, id) => ({ collectionName, id })),
+  getDoc: jest.fn(),
   getDocs: jest.fn(),
   getFirestore: jest.fn(() => ({ name: 'test-db' })),
   query: jest.fn((collectionRef, ...conditions) => ({ collection: collectionRef.name, conditions })),
@@ -32,7 +36,7 @@ jest.mock('firebase/functions', () => ({
   httpsCallable: jest.fn(),
 }));
 
-const mockFirestore = jest.mocked({ collection, getDocs, getFirestore, query, where });
+const mockFirestore = jest.mocked({ collection, doc, getDoc, getDocs, getFirestore, query, where });
 const mockHttpsCallable = jest.mocked(httpsCallable);
 
 const docs = (items: { id: string; data: Record<string, unknown> }[]) => ({
@@ -99,6 +103,20 @@ describe('partner sharing client service', () => {
     expect(mockFirestore.where).toHaveBeenCalledWith('partnerId', '==', 'owner');
   });
 
+  it('loads a share projection with the active permission-level filter', async () => {
+    mockFirestore.getDoc.mockResolvedValue({
+      exists: () => true,
+      data: () => ({ phase: 'follicular', permissionLevel: 'CALENDAR' }),
+    } as never);
+    mockFirestore.getDocs.mockResolvedValue(
+      docs([{ id: '2026-03-08', data: { date: '2026-03-08', actualPeriod: true } }]) as never,
+    );
+    const result = await getSharedProjection('share-1', 'CALENDAR');
+    expect(result.summary.phase).toBe('follicular');
+    expect(result.days[0].id).toBe('2026-03-08');
+    expect(mockFirestore.where).toHaveBeenCalledWith('permissionLevel', '==', 'CALENDAR');
+  });
+
   it('rejects a blank uid before querying shares', async () => {
     await expect(getShares(' ')).rejects.toThrow('signed-in account');
     expect(mockFirestore.getDocs).not.toHaveBeenCalled();
@@ -108,6 +126,7 @@ describe('partner sharing client service', () => {
     await listShareInvites();
     await createShareInvite({ recipientEmail: 'partner@example.com', permissionLevel: 'BASIC' });
     await acceptShareInvite('a'.repeat(43));
+    await declineShareInvite('b'.repeat(43));
     expect(mockHttpsCallable).toHaveBeenCalledWith(
       { name: 'test-functions' },
       'listShareInvites',
@@ -119,6 +138,10 @@ describe('partner sharing client service', () => {
     expect(mockHttpsCallable).toHaveBeenCalledWith(
       { name: 'test-functions' },
       'acceptShareInvite',
+    );
+    expect(mockHttpsCallable).toHaveBeenCalledWith(
+      { name: 'test-functions' },
+      'declineShareInvite',
     );
   });
 
