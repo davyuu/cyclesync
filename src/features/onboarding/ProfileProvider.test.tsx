@@ -122,5 +122,4 @@ describe('ProfileProvider', () => {
     resolveProfile({ accountProfile: null, cycleProfile: null });
     await pending;
   });
-
 });
