@@ -34,6 +34,11 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Check formatting
         run: npm run format:check
+      - name: Show decisions formatting patch
+        if: failure()
+        run: |
+          npx prettier --write docs/DECISIONS.md
+          git diff -- docs/DECISIONS.md
       - name: Lint
         run: npm run lint
       - name: Typecheck
