@@ -74,6 +74,7 @@ function observedLengths(periods: ReturnType<typeof validPeriodRecords>) {
 function removeOutliers(lengths: number[]) {
   const centre = median(lengths);
   if (centre === null || lengths.length < 3) return lengths;
+
   const tolerance = Math.max(7, centre * 0.25);
   const retained = lengths.filter((length) => Math.abs(length - centre) <= tolerance);
   return retained.length > 0 ? retained : lengths;
@@ -81,8 +82,7 @@ function removeOutliers(lengths: number[]) {
 
 function getConfidence(lengths: number[], irregular: boolean, hasAnchor: boolean): Confidence {
   if (!hasAnchor) return 'none';
-  if (lengths.length === 0) return 'low';
-  if (lengths.length < 2) return 'moderate';
+  if (lengths.length < 2) return 'low';
   if (irregular) return 'moderate';
   return lengths.length >= 3 ? 'high' : 'moderate';
 }
@@ -98,7 +98,9 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
     !isValidPreference(input.periodLengthPreference, 1, 15) ||
     input.periodLengthPreference > input.cycleLengthPreference
   ) {
-    throw new Error('periodLengthPreference must be an integer from 1 to 15 and no longer than the cycle.');
+    throw new Error(
+      'periodLengthPreference must be an integer from 1 to 15 and no longer than the cycle.',
+    );
   }
 
   const periods = validPeriodRecords(input.periods);
@@ -112,22 +114,28 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
   const typicalPeriodLength = median(periodLengths) ?? input.periodLengthPreference;
 
   const latestPeriod = periods[periods.length - 1] ?? null;
-  const fallbackDate =
+  const anchorStartDate =
     latestPeriod?.startDate ??
     (input.lastPeriodStartDate && isDateOnly(input.lastPeriodStartDate)
       ? (input.lastPeriodStartDate as DateOnly)
       : null);
-  const anchorStartDate = fallbackDate;
   const confidenceReasons: string[] = [];
   const irregular =
     cycleLengths.length >= 2 &&
     Math.max(...cycleLengths) - Math.min(...cycleLengths) >= 8;
-  if (!anchorStartDate) confidenceReasons.push('Add a period start date to begin estimates.');
+
+  if (!anchorStartDate) {
+    confidenceReasons.push('Add a period start date to begin estimates.');
+  }
   if (anchorStartDate && cycleLengths.length === 0) {
     confidenceReasons.push('Using your cycle-length preference until more period history is available.');
   }
-  if (cycleLengths.length === 1) confidenceReasons.push('One completed cycle interval is available.');
-  if (irregular) confidenceReasons.push('Recorded cycle lengths vary, so date estimates have wider uncertainty.');
+  if (cycleLengths.length === 1) {
+    confidenceReasons.push('One completed cycle interval is available.');
+  }
+  if (irregular) {
+    confidenceReasons.push('Recorded cycle lengths vary, so date estimates have wider uncertainty.');
+  }
   if (cycleLengths.length >= 3 && !irregular) {
     confidenceReasons.push('Based on at least three recent cycle intervals with a consistent pattern.');
   }
@@ -139,7 +147,13 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
       ? 5
       : cycleLengths.length === 1
         ? 4
-        : Math.min(7, Math.max(2, Math.ceil((Math.max(...cycleLengths) - Math.min(...cycleLengths)) / 2)));
+        : Math.min(
+            7,
+            Math.max(
+              2,
+              Math.ceil((Math.max(...cycleLengths) - Math.min(...cycleLengths)) / 2),
+            ),
+          );
   const nextPeriodRange = nextPeriodDate
     ? {
         start: addDays(nextPeriodDate, -uncertaintyDays),
@@ -158,12 +172,25 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
     anchorStartDate && input.asOfDate >= anchorStartDate
       ? differenceInDays(input.asOfDate, anchorStartDate) + 1
       : null;
-  let phase: CyclePhase = 'unknown';
   const menstrualEndDate =
-    latestPeriod?.endDate ?? (anchorStartDate ? addDays(anchorStartDate, typicalPeriodLength - 1) : null);
-  if (cycleDay !== null && menstrualEndDate && input.asOfDate <= menstrualEndDate) {
+    latestPeriod?.endDate ??
+    (anchorStartDate ? addDays(anchorStartDate, typicalPeriodLength - 1) : null);
+  const predictionIsOverdue = Boolean(nextPeriodRange && input.asOfDate > nextPeriodRange.end);
+  if (predictionIsOverdue) {
+    confidenceReasons.push('The predicted date range has passed; the current phase is uncertain.');
+  }
+
+  let phase: CyclePhase = 'unknown';
+  if (predictionIsOverdue) {
+    phase = 'unknown';
+  } else if (cycleDay !== null && menstrualEndDate && input.asOfDate <= menstrualEndDate) {
     phase = 'menstrual';
-  } else if (estimatedOvulationDate && fertileWindow && input.asOfDate >= fertileWindow.start && input.asOfDate <= fertileWindow.end) {
+  } else if (
+    estimatedOvulationDate &&
+    fertileWindow &&
+    input.asOfDate >= fertileWindow.start &&
+    input.asOfDate <= fertileWindow.end
+  ) {
     phase = 'ovulation';
   } else if (estimatedOvulationDate && input.asOfDate > estimatedOvulationDate) {
     phase = 'luteal';
