@@ -8,6 +8,8 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { getFirebaseClient } from '@/firebase/client';
@@ -71,36 +73,35 @@ export async function savePeriod(
     where('ownerId', '==', uid),
     where('profileId', '==', uid),
   );
-  const periodRef = periodId ? doc(db, 'periods', periodId) : doc(collection(db, 'periods'));
+  const snapshot = await getDocs(periodsQuery);
+  const existing = snapshot.docs.map((item) => ({
+    id: item.id,
+    ...item.data(),
+  })) as StoredPeriod[];
+  const errors = validatePeriodInput(input, existing, periodId);
+  if (Object.keys(errors).length > 0) {
+    throw new Error(Object.values(errors)[0]);
+  }
 
-  return runTransaction(db, async (transaction) => {
-    const snapshot = await transaction.get(periodsQuery);
-    const existing = snapshot.docs.map((item) => ({
-      id: item.id,
-      ...item.data(),
-    })) as StoredPeriod[];
-    const errors = validatePeriodInput(input, existing, periodId);
-    if (Object.keys(errors).length > 0) {
-      throw new Error(Object.values(errors)[0]);
-    }
+  const timestamp = serverTimestamp();
+  const values = {
+    ownerId: uid,
+    profileId: uid,
+    startDate: input.startDate,
+    endDate: input.endDate,
+    updatedAt: timestamp,
+  };
+  if (periodId) {
+    const periodRef = doc(db, 'periods', periodId);
+    const current = await getDoc(periodRef);
+    if (!current.exists()) throw new Error('This period could not be found.');
+    await updateDoc(periodRef, values);
+    return periodId;
+  }
 
-    const current = periodId ? await transaction.get(periodRef) : null;
-    if (periodId && !current?.exists()) throw new Error('This period could not be found.');
-    const timestamp = serverTimestamp();
-    const values = {
-      ownerId: uid,
-      profileId: uid,
-      startDate: input.startDate,
-      endDate: input.endDate,
-      updatedAt: timestamp,
-    };
-    if (current?.exists()) {
-      transaction.update(periodRef, values);
-    } else {
-      transaction.set(periodRef, { ...values, createdAt: timestamp });
-    }
-    return periodRef.id;
-  });
+  const periodRef = doc(collection(db, 'periods'));
+  await setDoc(periodRef, { ...values, createdAt: timestamp });
+  return periodRef.id;
 }
 
 export async function deletePeriod(uid: string, periodId: string): Promise<void> {
