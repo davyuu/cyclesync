@@ -54,15 +54,15 @@ export function getCalendarDayMarkers(
       : null;
   const predictedPeriod = Boolean(
     !actualPeriod &&
-      insights.nextPeriodDate &&
-      predictedEnd &&
-      date >= insights.nextPeriodDate &&
-      date <= predictedEnd,
+    insights.nextPeriodDate &&
+    predictedEnd &&
+    date >= insights.nextPeriodDate &&
+    date <= predictedEnd,
   );
   const fertileWindow = Boolean(
     insights.fertileWindow &&
-      date >= insights.fertileWindow.start &&
-      date <= insights.fertileWindow.end,
+    date >= insights.fertileWindow.start &&
+    date <= insights.fertileWindow.end,
   );
   return {
     actualPeriod,
