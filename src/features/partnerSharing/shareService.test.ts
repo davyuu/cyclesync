@@ -6,6 +6,7 @@ import {
   getSharedProjection,
   leaveShare,
   listShareInvites,
+  previewShareInvite,
   revokeShare,
   revokeShareInvite,
   updateSharePermission,
@@ -126,6 +127,7 @@ describe('partner sharing client service', () => {
   it('calls the list, create, accept and decline invitation functions', async () => {
     await listShareInvites();
     await createShareInvite({ recipientEmail: 'partner@example.com', permissionLevel: 'BASIC' });
+    await previewShareInvite('c'.repeat(43));
     await acceptShareInvite('a'.repeat(43));
     await declineShareInvite('b'.repeat(43));
     expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'listShareInvites');
