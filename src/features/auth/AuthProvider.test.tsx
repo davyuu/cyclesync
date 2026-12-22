@@ -51,6 +51,14 @@ function SessionLabel() {
   );
 }
 
+async function renderSession() {
+  return render(
+    <AuthProvider>
+      <SessionLabel />
+    </AuthProvider>,
+  );
+}
+
 describe('AuthProvider', () => {
   let mockPromptGoogleAsync: jest.Mock;
 
@@ -85,29 +93,31 @@ describe('AuthProvider', () => {
       return unsubscribe;
     });
 
-    const { getByText, unmount } = await render(
-      <AuthProvider>
-        <SessionLabel />
-      </AuthProvider>,
-    );
-
+    const { getByText, unmount } = await renderSession();
     await waitFor(() => expect(getByText('Signed in')).toBeTruthy());
     await unmount();
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('surfaces Firebase auth observer errors', async () => {
+    jest.mocked(onAuthStateChanged).mockImplementation((_auth, observerOrNext, onError) => {
+      if (typeof observerOrNext === 'function') {
+        onError?.(new Error('auth observer failed'));
+      }
+      return jest.fn();
+    });
+
+    const { getByText } = await renderSession();
+    await waitFor(() => expect(getByText('auth observer failed')).toBeTruthy());
   });
 
   it('uses the web Google adapter on browser sign-in', async () => {
     const auth = {} as ReturnType<typeof getFirebaseAuth>;
     jest.mocked(getFirebaseAuth).mockReturnValue(auth);
 
-    const { getByTestId } = await render(
-      <AuthProvider>
-        <SessionLabel />
-      </AuthProvider>,
-    );
+    const { getByTestId } = await renderSession();
     await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
     await fireEvent.press(getByTestId('google-sign-in'));
-
     await waitFor(() => expect(completeGoogleSignIn).toHaveBeenCalledWith(auth));
   });
 
@@ -117,32 +127,96 @@ describe('AuthProvider', () => {
     process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
     setPlatformOS('ios');
 
-    const { getByTestId } = await render(
-      <AuthProvider>
-        <SessionLabel />
-      </AuthProvider>,
-    );
+    const { getByTestId } = await renderSession();
     await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
     await fireEvent.press(getByTestId('google-sign-in'));
-
     await waitFor(() =>
       expect(completeGoogleSignIn).toHaveBeenCalledWith(auth, 'native-google-id-token'),
     );
   });
 
-  it('signs out through Firebase Auth', async () => {
-    const auth = {} as ReturnType<typeof getFirebaseAuth>;
-    jest.mocked(getFirebaseAuth).mockReturnValue(auth);
-
-    const { getByTestId } = await render(
-      <AuthProvider>
-        <SessionLabel />
-      </AuthProvider>,
+  it('reports missing native Google client configuration', async () => {
+    setPlatformOS('ios');
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
+    await fireEvent.press(getByTestId('google-sign-in'));
+    await waitFor(() =>
+      expect(
+        getByText(
+          'Google sign-in is not configured for this device. Add its OAuth client ID to your environment.',
+        ),
+      ).toBeTruthy(),
     );
-    await waitFor(() => expect(getByTestId('sign-out')).toBeTruthy());
-    await fireEvent.press(getByTestId('sign-out'));
+  });
 
-    await waitFor(() => expect(firebaseSignOut).toHaveBeenCalledWith(auth));
+  it('reports while the native Google request is still preparing', async () => {
+    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
+    setPlatformOS('ios');
+    jest.mocked(useIdTokenAuthRequest).mockReturnValue([
+      null,
+      null,
+      mockPromptGoogleAsync,
+    ]);
+
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
+    await fireEvent.press(getByTestId('google-sign-in'));
+    await waitFor(() =>
+      expect(
+        getByText('Google sign-in is still preparing. Please try again in a moment.'),
+      ).toBeTruthy(),
+    );
+  });
+
+  it('treats a cancelled native Google prompt as a non-error', async () => {
+    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
+    setPlatformOS('ios');
+    mockPromptGoogleAsync.mockResolvedValue({ type: 'cancel', params: {} });
+
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
+    await fireEvent.press(getByTestId('google-sign-in'));
+    await waitFor(() => expect(getByText('Signed out')).toBeTruthy());
+    expect(completeGoogleSignIn).not.toHaveBeenCalled();
+  });
+
+  it('reports a native OAuth provider error', async () => {
+    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
+    setPlatformOS('ios');
+    mockPromptGoogleAsync.mockResolvedValue({ type: 'error', params: {} });
+
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
+    await fireEvent.press(getByTestId('google-sign-in'));
+    await waitFor(() =>
+      expect(getByText('Google sign-in could not be completed. Please try again.')).toBeTruthy(),
+    );
+  });
+
+  it('requires an ID token from the native OAuth response', async () => {
+    process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
+    setPlatformOS('ios');
+    mockPromptGoogleAsync.mockResolvedValue({ type: 'success', params: {} });
+
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
+    await fireEvent.press(getByTestId('google-sign-in'));
+    await waitFor(() =>
+      expect(
+        getByText('Google did not return an ID token. Check the native OAuth client setup.'),
+      ).toBeTruthy(),
+    );
+  });
+
+  it('converts unknown provider failures into a generic message', async () => {
+    jest.mocked(completeGoogleSignIn).mockRejectedValue('unexpected provider response' as never);
+
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
+    await fireEvent.press(getByTestId('google-sign-in'));
+    await waitFor(() =>
+      expect(getByText('Something went wrong. Please try again.')).toBeTruthy(),
+    );
   });
 
   it('shows a readable error when Firebase auth cannot initialize', async () => {
@@ -150,12 +224,7 @@ describe('AuthProvider', () => {
       throw new Error('Authentication is unavailable while development mock mode is enabled.');
     });
 
-    const { getByText } = await render(
-      <AuthProvider>
-        <SessionLabel />
-      </AuthProvider>,
-    );
-
+    const { getByText } = await renderSession();
     await waitFor(() =>
       expect(
         getByText('Authentication is unavailable while development mock mode is enabled.'),
@@ -168,18 +237,28 @@ describe('AuthProvider', () => {
       throw new Error('Missing Firebase configuration: apiKey.');
     });
 
-    const { getByText } = await render(
-      <AuthProvider>
-        <SessionLabel />
-      </AuthProvider>,
-    );
-
+    const { getByText } = await renderSession();
     await waitFor(() =>
       expect(
         getByText(
           'Authentication is not configured. Add the Firebase web app settings to your local environment.',
         ),
       ).toBeTruthy(),
+    );
+  });
+
+  it('reports sign-out failures without swallowing the message', async () => {
+    jest.mocked(firebaseSignOut).mockRejectedValue(new Error('sign-out failed'));
+
+    const { getByTestId, getByText } = await renderSession();
+    await waitFor(() => expect(getByTestId('sign-out')).toBeTruthy());
+    await fireEvent.press(getByTestId('sign-out'));
+    await waitFor(() => expect(getByText('sign-out failed')).toBeTruthy());
+  });
+
+  it('requires the auth context provider', async () => {
+    await expect(render(<SessionLabel />)).rejects.toThrow(
+      'useAuth must be used inside AuthProvider.',
     );
   });
 });
