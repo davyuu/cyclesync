@@ -152,11 +152,7 @@ describe('AuthProvider', () => {
   it('reports while the native Google request is still preparing', async () => {
     process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = 'ios-client.apps.googleusercontent.com';
     setPlatformOS('ios');
-    jest.mocked(useIdTokenAuthRequest).mockReturnValue([
-      null,
-      null,
-      mockPromptGoogleAsync,
-    ]);
+    jest.mocked(useIdTokenAuthRequest).mockReturnValue([null, null, mockPromptGoogleAsync]);
 
     const { getByTestId, getByText } = await renderSession();
     await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
@@ -214,9 +210,7 @@ describe('AuthProvider', () => {
     const { getByTestId, getByText } = await renderSession();
     await waitFor(() => expect(getByTestId('google-sign-in')).toBeTruthy());
     await fireEvent.press(getByTestId('google-sign-in'));
-    await waitFor(() =>
-      expect(getByText('Something went wrong. Please try again.')).toBeTruthy(),
-    );
+    await waitFor(() => expect(getByText('Something went wrong. Please try again.')).toBeTruthy());
   });
 
   it('shows a readable error when Firebase auth cannot initialize', async () => {

@@ -32,10 +32,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: Format diagnostic
-        run: |
-          npx prettier --write src/features/auth/AuthProvider.test.tsx
-          git --no-pager diff --no-ext-diff --unified=1
       - name: Check formatting
         run: npm run format:check
       - name: Lint
