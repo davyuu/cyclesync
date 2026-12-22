@@ -67,7 +67,6 @@ Milestone 2 is merged to `main` via PR #5 at merge commit `947f52578135f1be64679
 
 Include milestone and branch, commit SHA and PR URL, files changed, implemented features, exact checks/results, checks not run and why, security implications, known issues, and next work. Keep progress updates durable in docs/PROGRESS.md so a new session can resume without repeating discovery.
 
-
 ## Current Milestone 3 work
 
 Branch: `milestone/03-cycle-engine`, based on main commit `947f52578135f1be64679c13157efad48899e65d`.
