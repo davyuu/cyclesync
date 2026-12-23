@@ -93,6 +93,8 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Delete or de-identify the user's own account, profile, periods, logs, projections, invitations, and related records according to a documented retention policy.
 - Remove the deleted account's partner memberships and access.
 - If a partner deletes their account, remove their shares/memberships but do not delete the profile or source data owned by another person.
+- Write a server-only account-deletion job marker before cleanup. Firestore rules must deny affected share/projection reads while the marker exists, even if asynchronous cleanup has not finished.
+- Delete projections while the corresponding share records remain queryable, then delete the share records. This ordering lets retries rediscover projection IDs after partial failure and avoids orphaned projection documents.
 - Handle asynchronous cleanup safely and idempotently; prevent orphaned access during cleanup.
 - Data export must be authenticated and owner-scoped.
 - Document backup retention and any data that cannot be immediately purged from backups.
@@ -123,5 +125,5 @@ Use Firebase Emulator Suite tests to verify:
 - Reminders are scheduled locally on iOS/Android. CycleSync cancels only notifications tagged with its own reminder kinds; it does not cancel unrelated app notifications. Web records preferences but does not claim local reminder support.
 - Notification content is neutral by default. Cycle-specific period/fertile wording is used only when the user explicitly disables neutral notification content. No push token or notification payload is stored server-side.
 - Data export is an authenticated callable scoped to the caller. It includes the caller's own source data (including their private notes/sexual-activity details), safe sharing/invitation metadata without token hashes, and active shared projections the caller is entitled to view.
-- Account deletion requires a recent sign-in (five-minute auth-time window), removes shares involving the account and their projections before deleting the account's own source records and Firebase Auth identity. A partner's deletion removes their membership/projection only; it never deletes another owner's profile or source records.
+- Account deletion requires a recent sign-in (five-minute auth-time window). It creates a server-only `accountDeletionJobs/{uid}` marker; rules immediately block share/projection reads for the deleting account and affected partners. It removes projections while share documents are still present, then deletes the share documents, invitations and caller-owned source records before deleting the Firebase Auth identity. This makes retries able to rediscover remaining share IDs after partial cleanup. A partner's deletion removes their membership/projection only; it never deletes another owner's profile or source records.
 - Firebase-managed backup retention and production data-retention policy remain to be configured/documented before production deployment.
