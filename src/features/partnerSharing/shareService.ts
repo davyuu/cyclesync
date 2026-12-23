@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, , query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { getFirebaseFirestore } from '@/firebase/firestore';
 import { getFirebaseFunctions } from '@/firebase/functions';
