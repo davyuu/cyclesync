@@ -7,10 +7,11 @@ const password = 'CycleSync-E2E-Password-2026!';
 
 async function createVerifiedUser(label: string) {
   const email = `cyclesync-${label}-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
-  const { stdout } = await execFileAsync(
-    process.execPath,
-    ['tests/e2e-auth/create-emulator-user.cjs', email, password],
-  );
+  const { stdout } = await execFileAsync(process.execPath, [
+    'tests/e2e-auth/create-emulator-user.cjs',
+    email,
+    password,
+  ]);
   const user = JSON.parse(stdout.toString()) as { email: string; emailVerified: boolean };
   expect(user.email).toBe(email);
   expect(user.emailVerified).toBe(true);
@@ -59,7 +60,10 @@ async function signInAndOnboard(
   return { context, page };
 }
 
-test('verified owner can invite a partner, share a profile and revoke access', async ({ browser, page }) => {
+test('verified owner can invite a partner, share a profile and revoke access', async ({
+  browser,
+  page,
+}) => {
   test.setTimeout(180_000);
   const owner = await createVerifiedUser('owner');
   const partner = await createVerifiedUser('partner');
