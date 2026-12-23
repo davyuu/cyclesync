@@ -15,18 +15,12 @@ describe('privacy callable service', () => {
 
   it('calls the owner-scoped data export endpoint', async () => {
     await exportMyData();
-    expect(httpsCallable).toHaveBeenCalledWith(
-      { name: 'test-functions' },
-      'exportMyData',
-    );
+    expect(httpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'exportMyData');
     expect(getFirebaseFunctions).toHaveBeenCalled();
   });
 
   it('calls the authenticated account deletion endpoint', async () => {
     await expect(deleteMyAccount()).resolves.toEqual({ deleted: true });
-    expect(httpsCallable).toHaveBeenCalledWith(
-      { name: 'test-functions' },
-      'deleteMyAccount',
-    );
+    expect(httpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'deleteMyAccount');
   });
 });

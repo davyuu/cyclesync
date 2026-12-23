@@ -525,26 +525,33 @@ describe('Firestore owner profile rules', () => {
 
     await assertSucceeds(setDoc(settingsRef, settings));
     await assertSucceeds(getDoc(settingsRef));
-    await assertSucceeds(updateDoc(settingsRef, {
-      dailyReminderHour: 19,
-      updatedAt: serverTimestamp(),
-    }));
+    await assertSucceeds(
+      updateDoc(settingsRef, {
+        dailyReminderHour: 19,
+        updatedAt: serverTimestamp(),
+      }),
+    );
     await assertFails(getDoc(doc(strangerDb, 'privacySettings/owner')));
     await assertFails(getDocs(collection(strangerDb, 'privacySettings')));
-    await assertFails(updateDoc(doc(strangerDb, 'privacySettings/owner'), {
-      dailyReminderEnabled: false,
-      updatedAt: serverTimestamp(),
-    }));
-    await assertFails(setDoc(doc(ownerDb, 'privacySettings/other'), {
-      ...settings,
-      ownerId: 'other',
-    }));
-    await assertFails(setDoc(doc(ownerDb, 'privacySettings/invalid'), {
-      ...settings,
-      dailyReminderHour: 24,
-    }));
+    await assertFails(
+      updateDoc(doc(strangerDb, 'privacySettings/owner'), {
+        dailyReminderEnabled: false,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(ownerDb, 'privacySettings/other'), {
+        ...settings,
+        ownerId: 'other',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(ownerDb, 'privacySettings/invalid'), {
+        ...settings,
+        dailyReminderHour: 24,
+      }),
+    );
     await assertFails(getDoc(doc(ownerDb, 'accountDeletionJobs/owner')));
     await assertFails(setDoc(doc(ownerDb, 'accountDeletionJobs/owner'), { status: 'pending' }));
   });
-
 });

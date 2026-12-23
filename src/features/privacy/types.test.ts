@@ -6,8 +6,12 @@ describe('privacy settings validation', () => {
   });
 
   it('rejects out-of-range reminder times', () => {
-    expect(validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderHour: 24 })).toMatch(/hour/);
-    expect(validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderMinute: 60 })).toMatch(/minute/);
+    expect(validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderHour: 24 })).toMatch(
+      /hour/,
+    );
+    expect(
+      validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderMinute: 60 }),
+    ).toMatch(/minute/);
   });
 
   it('requires boolean privacy and reminder preferences', () => {

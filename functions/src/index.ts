@@ -655,15 +655,12 @@ export const refreshProjectionForAccount = onDocumentWritten(
   },
 );
 
-
 function exportValue(value: unknown): unknown {
   if (value instanceof Timestamp) return value.toDate().toISOString();
   if (value instanceof Date) return value.toISOString();
   if (Array.isArray(value)) return value.map(exportValue);
   if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, exportValue(item)]),
-    );
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, exportValue(item)]));
   }
   return value;
 }
@@ -702,9 +699,21 @@ export const exportMyData = onCall({ region: REGION }, async (request) => {
     db.doc(`cycleProfiles/${actor.uid}`).get(),
     db.doc(`periodIndexes/${actor.uid}`).get(),
     db.doc(`privacySettings/${actor.uid}`).get(),
-    db.collection('periods').where('ownerId', '==', actor.uid).where('profileId', '==', actor.uid).get(),
-    db.collection('dailyLogs').where('ownerId', '==', actor.uid).where('profileId', '==', actor.uid).get(),
-    db.collection('privateDailyDetails').where('ownerId', '==', actor.uid).where('profileId', '==', actor.uid).get(),
+    db
+      .collection('periods')
+      .where('ownerId', '==', actor.uid)
+      .where('profileId', '==', actor.uid)
+      .get(),
+    db
+      .collection('dailyLogs')
+      .where('ownerId', '==', actor.uid)
+      .where('profileId', '==', actor.uid)
+      .get(),
+    db
+      .collection('privateDailyDetails')
+      .where('ownerId', '==', actor.uid)
+      .where('profileId', '==', actor.uid)
+      .get(),
     db.collection('shareInvites').where('ownerId', '==', actor.uid).get(),
     db.collection('shareInvites').where('recipientEmailLower', '==', actor.email).get(),
     db.collection('shares').where('ownerId', '==', actor.uid).get(),
@@ -768,11 +777,14 @@ export const deleteMyAccount = onCall({ region: REGION, timeoutSeconds: 540 }, a
   }
 
   const deletionJob = db.doc(`accountDeletionJobs/${actor.uid}`);
-  await deletionJob.set({
-    ownerId: actor.uid,
-    status: 'deleting',
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  await deletionJob.set(
+    {
+      ownerId: actor.uid,
+      status: 'deleting',
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
 
   const [ownedShares, joinedShares, outgoingInvites, incomingInvites] = await Promise.all([
     db.collection('shares').where('ownerId', '==', actor.uid).get(),
@@ -816,7 +828,8 @@ export const deleteMyAccount = onCall({ region: REGION, timeoutSeconds: 540 }, a
 
   for (const collectionName of ['periods', 'dailyLogs', 'privateDailyDetails']) {
     await deleteQueryDocuments(
-      db.collection(collectionName)
+      db
+        .collection(collectionName)
         .where('ownerId', '==', actor.uid)
         .where('profileId', '==', actor.uid),
     );

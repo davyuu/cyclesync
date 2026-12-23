@@ -19,16 +19,10 @@ import { useProfile } from '@/features/onboarding/ProfileProvider';
 import { saveProfile } from '@/features/onboarding/profileService';
 import { calculateCycleInsights } from '@/features/cycles/cycleEngine';
 import { getPeriods } from '@/features/tracking/trackingService';
-import {
-  deleteMyAccount,
-  exportMyData,
-} from '@/features/privacy/exportService';
+import { deleteMyAccount, exportMyData } from '@/features/privacy/exportService';
 import { syncCycleReminders } from '@/features/privacy/notificationService';
 import { getPrivacySettings, savePrivacySettings } from '@/features/privacy/privacyService';
-import {
-  DEFAULT_PRIVACY_SETTINGS,
-  type PrivacySettings,
-} from '@/features/privacy/types';
+import { DEFAULT_PRIVACY_SETTINGS, type PrivacySettings } from '@/features/privacy/types';
 
 export default function SettingsScreen() {
   const { user, signOut } = useAuth();
@@ -71,7 +65,9 @@ export default function SettingsScreen() {
         await syncCycleReminders(settings, insights, false);
       } catch (error) {
         if (active) {
-          setPrivacyError(error instanceof Error ? error.message : 'Unable to load privacy settings.');
+          setPrivacyError(
+            error instanceof Error ? error.message : 'Unable to load privacy settings.',
+          );
         }
       } finally {
         if (active) setPrivacyLoading(false);
@@ -286,7 +282,9 @@ export default function SettingsScreen() {
             <View style={styles.settingRow}>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Predicted period reminder</Text>
-                <Text style={styles.muted}>A reminder one day before your estimated period date.</Text>
+                <Text style={styles.muted}>
+                  A reminder one day before your estimated period date.
+                </Text>
               </View>
               <Switch
                 accessibilityLabel="Enable predicted period reminder"
@@ -297,7 +295,9 @@ export default function SettingsScreen() {
             <View style={styles.settingRow}>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Estimated fertile-window reminder</Text>
-                <Text style={styles.muted}>A reminder when your estimated fertile window begins.</Text>
+                <Text style={styles.muted}>
+                  A reminder when your estimated fertile window begins.
+                </Text>
               </View>
               <Switch
                 accessibilityLabel="Enable estimated fertile window reminder"
@@ -354,10 +354,22 @@ export default function SettingsScreen() {
             {deleting ? 'Deleting account…' : 'Delete my account'}
           </Text>
         </Pressable>
-        {privacyMessage ? <Text accessibilityRole="status" style={styles.saved}>{privacyMessage}</Text> : null}
-        {privacyError ? <Text accessibilityRole="alert" style={styles.error}>{privacyError}</Text> : null}
+        {privacyMessage ? (
+          <Text accessibilityRole="status" style={styles.saved}>
+            {privacyMessage}
+          </Text>
+        ) : null}
+        {privacyError ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {privacyError}
+          </Text>
+        ) : null}
 
-        <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOutButton}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void signOut()}
+          style={styles.signOutButton}
+        >
           <Text style={styles.signOut}>Sign out</Text>
         </Pressable>
       </View>
@@ -383,17 +395,53 @@ const styles = StyleSheet.create({
   saved: { color: colors.plum, fontSize: 13, fontWeight: '700' },
   error: { color: '#A33D50', fontSize: 13, lineHeight: 19 },
   divider: { height: 1, backgroundColor: colors.border, marginTop: spacing.lg },
-  settingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm },
+  settingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+  },
   settingText: { flex: 1, gap: 2 },
   settingTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   timeRow: { flexDirection: 'row', gap: spacing.md },
   timeField: { flex: 1 },
-  timeInput: { minHeight: 44, borderWidth: 1, borderColor: colors.border, borderRadius: radius.control, paddingHorizontal: spacing.md, color: colors.ink, backgroundColor: colors.surface },
-  primaryButton: { minHeight: 46, borderRadius: radius.control, backgroundColor: colors.plum, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
+  timeInput: {
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.control,
+    paddingHorizontal: spacing.md,
+    color: colors.ink,
+    backgroundColor: colors.surface,
+  },
+  primaryButton: {
+    minHeight: 46,
+    borderRadius: radius.control,
+    backgroundColor: colors.plum,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+  },
   primaryText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  secondaryButton: { minHeight: 44, borderRadius: radius.control, borderWidth: 1, borderColor: colors.plum, alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
+  secondaryButton: {
+    minHeight: 44,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    borderColor: colors.plum,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+  },
   secondaryText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
-  dangerButton: { minHeight: 44, borderRadius: radius.control, backgroundColor: '#FCECEF', alignItems: 'center', justifyContent: 'center', marginTop: spacing.sm },
+  dangerButton: {
+    minHeight: 44,
+    borderRadius: radius.control,
+    backgroundColor: '#FCECEF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+  },
   dangerText: { color: '#A33D50', fontSize: 13, fontWeight: '700' },
   signOutButton: { paddingVertical: spacing.md, marginTop: spacing.sm },
   signOut: { color: colors.secondaryInk, fontSize: 14, fontWeight: '700' },

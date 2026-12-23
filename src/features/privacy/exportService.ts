@@ -13,7 +13,11 @@ export type CycleSyncExport = {
   ownedShares: Record<string, unknown>[];
   joinedShares: Record<string, unknown>[];
   pendingInvites: Record<string, unknown>[];
-  sharedProfiles: Array<{ shareId: string; summary: Record<string, unknown> | null; days: Record<string, unknown>[] }>;
+  sharedProfiles: Array<{
+    shareId: string;
+    summary: Record<string, unknown> | null;
+    days: Record<string, unknown>[];
+  }>;
 };
 
 export async function exportMyData(): Promise<CycleSyncExport> {

@@ -59,9 +59,7 @@ export async function syncDailyReminder(
 
   await cancelCycleSyncReminders();
   const periodDate = settings.periodReminderEnabled
-    ? localReminderDate(
-        cycleDates.nextPeriodDate ? addDays(cycleDates.nextPeriodDate, -1) : null,
-      )
+    ? localReminderDate(cycleDates.nextPeriodDate ? addDays(cycleDates.nextPeriodDate, -1) : null)
     : null;
   const fertileDate = settings.fertileWindowReminderEnabled
     ? localReminderDate(cycleDates.fertileWindowStartDate)

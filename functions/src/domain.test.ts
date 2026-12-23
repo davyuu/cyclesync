@@ -98,11 +98,7 @@ describe('partner-sharing domain', () => {
       { id: 'unrelated', ownerId: 'other-owner', partnerId: 'other-partner' },
       { id: 'self', ownerId: 'owner', partnerId: 'owner' },
     ];
-    assert.deepEqual(
-      getShareIdsForAccountDeletion('owner', shares),
-      ['owned', 'joined', 'self'],
-    );
+    assert.deepEqual(getShareIdsForAccountDeletion('owner', shares), ['owned', 'joined', 'self']);
     assert.throws(() => getShareIdsForAccountDeletion(' ', shares), /signed-in account/);
   });
-
 });
