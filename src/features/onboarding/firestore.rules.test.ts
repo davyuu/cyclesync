@@ -456,6 +456,9 @@ describe('Firestore owner profile rules', () => {
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
       .firestore();
+    const secondOwnerDb = testEnv
+      .authenticatedContext('owner-2', { email: 'owner-2@example.com' })
+      .firestore();
     await testEnv.withSecurityRulesDisabled(async (context) => {
       const firestore = context.firestore();
       await setDoc(doc(firestore, 'shares/owner-deleting'), {
@@ -495,9 +498,9 @@ describe('Firestore owner profile rules', () => {
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/owner-deleting')));
     await assertFails(getDoc(doc(ownerDb, 'sharedProfiles/owner-deleting')));
     await assertFails(getDoc(doc(partnerDb, 'shares/owner-deleting')));
-    await assertFails(getDoc(doc(ownerDb, 'sharedProfiles/partner-deleting')));
+    await assertSucceeds(getDoc(doc(secondOwnerDb, 'sharedProfiles/partner-deleting')));
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/partner-deleting')));
-    await assertFails(getDoc(doc(ownerDb, 'shares/partner-deleting')));
+    await assertSucceeds(getDoc(doc(secondOwnerDb, 'shares/partner-deleting')));
   });
 
   it('blocks stale projections after revocation or permission downgrade', async () => {
