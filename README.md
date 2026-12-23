@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestones 0–3 are merged. Milestone 4 calendar and daily tracking is implemented and its automated CI is green on a review branch; PR/merge and manual browser/device checks remain. Partner sharing, notifications, export/deletion and production deployment are not implemented yet.
+ > **Project status:** Milestones 0–6 are merged. Milestone 7 full QA and hardening is underway. Automated CI covers app tests, Firestore Emulator rules, Functions build/domain tests, Expo prebuild and web export; live OAuth, device launch, browser UX review, callable lifecycle integration and production deployment remain unverified.
 
 ## Start here
 
@@ -38,4 +38,4 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [ ] Milestone 6 — Notifications and privacy lifecycle
 - [ ] Milestone 7 — Full QA and deployment readiness
 
-Cycle calculations and owner-only period/daily-log persistence are implemented. Partner sharing, notifications, export/deletion, and production deployment are not implemented yet. Do not describe placeholders as working product features.
+Cycle calculations, owner-only period/daily-log persistence, partner sharing, local reminders, owner-scoped export and account deletion are implemented. Production deployment and external live/device verification remain outstanding. Do not describe unverified external workflows as tested.
