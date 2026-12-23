@@ -9,7 +9,7 @@ async function createVerifiedUser(label: string) {
   const email = `cyclesync-${label}-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
   const { stdout } = await execFileAsync(
     process.execPath,
-    ['functions/scripts/create-emulator-user.cjs', email, password],
+    ['tests/e2e-auth/create-emulator-user.cjs', email, password],
   );
   const user = JSON.parse(stdout.toString()) as { email: string; emailVerified: boolean };
   expect(user.email).toBe(email);
