@@ -70,6 +70,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     window.__CYCLESYNC_E2E_SIGN_IN__ = async (email, password) => {
       const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
       await credential.user.reload();
+      await credential.user.getIdToken(true);
     };
 
     return () => {
