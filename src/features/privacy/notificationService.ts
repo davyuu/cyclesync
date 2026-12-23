@@ -1,27 +1,21 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { addDays } from '@/features/cycles/dateOnly';
-import type { CycleInsights } from '@/features/cycles/cycleEngine';
 import type { PrivacySettings } from './types';
+
+export type CycleReminderDates = {
+  nextPeriodDate?: string | null;
+  fertileWindowStartDate?: string | null;
+};
 
 export type ReminderSyncResult =
   | { supported: false; scheduled: false; reason: 'web' }
-  | { supported: true; scheduled: false; reason: 'permission-denied' }
+  | { supported: true; scheduled: false; reason: 'permission-denied' | 'no-upcoming-date' }
   | { supported: true; scheduled: boolean };
 
-const REMINDER_KINDS = new Set([
-  'daily-check-in',
-  'expected-period',
-  'fertile-window',
-]);
+const REMINDER_KINDS = new Set(['daily-check-in', 'period-reminder', 'fertile-window-reminder']);
 
-function localTriggerDate(dateOnly: string, hour: number, minute: number): Date | null {
-  const [year, month, day] = dateOnly.split('-').map(Number);
-  const date = new Date(year, month - 1, day, hour, minute, 0, 0);
-  return date.getTime() > Date.now() ? date : null;
-}
-
-async function cancelScheduledCycleReminders() {
+async function cancelCycleSyncReminders() {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
@@ -30,121 +24,108 @@ async function cancelScheduledCycleReminders() {
   );
 }
 
-function reminderBody(kind: string, neutral: boolean): string {
-  if (neutral) return 'A reminder is ready when you are.';
-  if (kind === 'expected-period') return 'Your next period is expected soon.';
-  if (kind === 'fertile-window') return 'Your estimated fertile window is approaching.';
-  return 'Your daily check-in is ready.';
+function localReminderDate(dateOnly: string | null | undefined): Date | null {
+  if (!dateOnly) return null;
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  if (!year || !month || !day) return null;
+  const date = new Date(year, month - 1, day, 9, 0, 0, 0);
+  return date.getTime() > Date.now() ? date : null;
 }
 
-export async function syncCycleReminders(
+async function ensurePermission() {
+  let permission = await Notifications.getPermissionsAsync();
+  if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
+  return permission.granted;
+}
+
+async function scheduleReminder(
+  kind: string,
+  body: string,
+  trigger: Notifications.DateTriggerInput | Notifications.DailyTriggerInput,
+) {
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'CycleSync', body, sound: false, data: { kind } },
+    trigger,
+  });
+}
+
+export async function syncDailyReminder(
   settings: PrivacySettings,
-  insights: CycleInsights | null,
-  requestPermission = true,
+  cycleDates: CycleReminderDates = {},
 ): Promise<ReminderSyncResult> {
   if (Platform.OS === 'web') {
     return { supported: false, scheduled: false, reason: 'web' };
   }
 
-  await cancelScheduledCycleReminders();
-  const hasReminder =
-    settings.dailyReminderEnabled ||
-    settings.periodReminderEnabled ||
-    settings.fertileWindowReminderEnabled;
-  if (!hasReminder) return { supported: true, scheduled: false };
+  await cancelCycleSyncReminders();
+  const periodDate = settings.periodReminderEnabled
+    ? localReminderDate(cycleDates.nextPeriodDate ? addDays(cycleDates.nextPeriodDate, -1) : null)
+    : null;
+  const fertileDate = settings.fertileWindowReminderEnabled
+    ? localReminderDate(cycleDates.fertileWindowStartDate)
+    : null;
+  const shouldSchedule =
+    settings.dailyReminderEnabled || periodDate !== null || fertileDate !== null;
+
+  if (!shouldSchedule) {
+    const requestedCycleReminder =
+      settings.periodReminderEnabled || settings.fertileWindowReminderEnabled;
+    return requestedCycleReminder
+      ? { supported: true, scheduled: false, reason: 'no-upcoming-date' }
+      : { supported: true, scheduled: false };
+  }
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('cycle-reminders', {
+    await Notifications.setNotificationChannelAsync('daily-check-in', {
       name: 'CycleSync reminders',
       importance: Notifications.AndroidImportance.DEFAULT,
       vibrationPattern: [0, 200, 100, 200],
     });
   }
 
-  let permission = await Notifications.getPermissionsAsync();
-  if (!permission.granted && requestPermission) {
-    permission = await Notifications.requestPermissionsAsync();
-  }
-  if (!permission.granted) {
+  if (!(await ensurePermission())) {
     return { supported: true, scheduled: false, reason: 'permission-denied' };
   }
 
-  let scheduled = false;
-  const channelId = Platform.OS === 'android' ? { channelId: 'cycle-reminders' } : {};
-
+  const channel = Platform.OS === 'android' ? { channelId: 'daily-check-in' } : {};
   if (settings.dailyReminderEnabled) {
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: 'CycleSync',
-        body: reminderBody('daily-check-in', settings.neutralNotificationContent),
-        sound: false,
-        data: { kind: 'daily-check-in' },
-      },
-      trigger: {
+    await scheduleReminder(
+      'daily-check-in',
+      settings.neutralNotificationContent
+        ? 'A reminder is ready when you are.'
+        : 'Your daily check-in is ready.',
+      {
         type: Notifications.SchedulableTriggerInputTypes.DAILY,
         hour: settings.dailyReminderHour,
         minute: settings.dailyReminderMinute,
-        ...channelId,
+        ...channel,
       },
-    });
-    scheduled = true;
-  }
-
-  if (insights && settings.periodReminderEnabled && insights.nextPeriodDate) {
-    const reminderDate = addDays(insights.nextPeriodDate, -1);
-    const triggerDate = localTriggerDate(
-      reminderDate,
-      settings.dailyReminderHour,
-      settings.dailyReminderMinute,
     );
-    if (triggerDate) {
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: 'CycleSync',
-          body: reminderBody('expected-period', settings.neutralNotificationContent),
-          sound: false,
-          data: { kind: 'expected-period' },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: triggerDate,
-          ...channelId,
-        },
-      });
-      scheduled = true;
-    }
   }
 
-  if (insights && settings.fertileWindowReminderEnabled && insights.fertileWindow?.start) {
-    const triggerDate = localTriggerDate(
-      insights.fertileWindow.start,
-      settings.dailyReminderHour,
-      settings.dailyReminderMinute,
+  if (periodDate) {
+    await scheduleReminder(
+      'period-reminder',
+      settings.neutralNotificationContent
+        ? 'A reminder is ready when you are.'
+        : 'Your predicted period may be approaching.',
+      { type: Notifications.SchedulableTriggerInputTypes.DATE, date: periodDate, ...channel },
     );
-    if (triggerDate) {
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: 'CycleSync',
-          body: reminderBody('fertile-window', settings.neutralNotificationContent),
-          sound: false,
-          data: { kind: 'fertile-window' },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: triggerDate,
-          ...channelId,
-        },
-      });
-      scheduled = true;
-    }
   }
 
-  return { supported: true, scheduled };
+  if (fertileDate) {
+    await scheduleReminder(
+      'fertile-window-reminder',
+      settings.neutralNotificationContent
+        ? 'A reminder is ready when you are.'
+        : 'Your estimated fertile window may be starting.',
+      { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fertileDate, ...channel },
+    );
+  }
+
+  return { supported: true, scheduled: true };
 }
 
-export async function cancelCycleSyncReminders(): Promise<void> {
-  if (Platform.OS !== 'web') {
-    await cancelScheduledCycleReminders();
-  }
+export async function cancelDailyReminder(): Promise<void> {
+  if (Platform.OS !== 'web') await cancelCycleSyncReminders();
 }
-
