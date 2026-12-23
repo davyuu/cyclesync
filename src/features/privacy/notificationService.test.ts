@@ -129,11 +129,7 @@ describe('local reminder scheduling', () => {
   it('does not prompt for permission while restoring saved reminders', async () => {
     jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: false } as never);
     await expect(
-      syncCycleReminders(
-        { ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true },
-        null,
-        false,
-      ),
+      syncCycleReminders({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true }, null, false),
     ).resolves.toEqual({
       supported: true,
       scheduled: false,
