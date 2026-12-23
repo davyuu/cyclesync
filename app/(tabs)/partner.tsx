@@ -600,7 +600,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   dangerText: { color: '#8F3047', fontSize: 12, fontWeight: '700' },
-  refreshButton: { minHeight: 44, alignSelf: 'center', justifyContent: 'center', padding: spacing.sm },
+  refreshButton: {
+    minHeight: 44,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    padding: spacing.sm,
+  },
   refreshText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
   success: { color: '#3D7A5A', fontSize: 13 },
   error: { color: '#A33D50', fontSize: 13, lineHeight: 19 },
