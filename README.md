@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestone 9 is merged to `main` via PR #12. Milestone 10 dependency security remediation is implemented on `milestone/10-dependency-security`; clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`. The Functions production dependency graph now audits clean (0 vulnerabilities) with `firebase-admin@14.7.0` and `firebase-functions@7.4.1`; root production dependencies retain 3 moderate advisories, with no high/critical production findings. CI now gates high/critical production advisories. Node 22 engine warnings from transitive Firebase packages remain documented; no runtime change or deployment is made. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
+> **Project status:** Milestone 10 is merged to `main` via PR #13 at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. Post-merge CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. The Functions production dependency graph now audits clean (0 vulnerabilities) with Firebase Admin 14.7.0 / Functions 7.4.1; root production dependencies retain 3 moderate advisories, with no high/critical production findings. CI gates high/critical production advisories. Four transitive Firebase packages still declare Node 24.12+ while Functions targets Node 22; emulator tests pass on Node 22, but no runtime change or deployment was made. Milestone 11 authenticated browser E2E is underway on `milestone/11-authenticated-e2e-v2`. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
 
 ## Start here
 
@@ -39,6 +39,7 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 7 — Full QA and CI hardening (merged)
 - [x] Milestone 8 — Sharing lifecycle integration hardening (merged)
 - [x] Milestone 9 — UX resilience and accessibility (merged via PR #12)
-- [ ] Milestone 10 — Dependency security remediation (PR/checkpoint pending; root moderate advisories and Node engine warnings tracked)
+- [x] Milestone 10 — Dependency security remediation (merged via PR #13; residual root moderate advisories and Node engine warnings tracked)
+- [ ] Milestone 11 — Authenticated browser E2E (in progress)
 
-M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 commits the validated Functions SDK upgrade and reproducible lockfile, adds CI gates for high/critical production advisories, and documents remaining root moderate advisories and Node 22 engine warnings. See [Progress](docs/PROGRESS.md) and D-016. Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
+M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 is merged via PR #13. Functions production audit is clean; root moderate advisories and Node 22 transitive engine warnings remain tracked in D-016. M11 is adding authenticated emulator-backed browser coverage for onboarding, period CRUD and daily tracking. See [Progress](docs/PROGRESS.md) and [Agent handoff](docs/AGENT_HANDOFF.md). Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
