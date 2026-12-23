@@ -148,7 +148,6 @@ Commits in the QA fix series:
 
 Remaining M7 work: open PR, validate its PR-triggered checks and merge only when green; broaden browser coverage where possible; audit accessibility/responsive/error/offline states and all defined requirements; review and remediate dependency advisories without destabilizing the Expo SDK. No manual browser UX review, live OAuth, native simulator/device launch, live Firebase, or callable export/deletion lifecycle integration was performed. CI browser tests are headless Chromium automation only. The latest successful run #51406817223 preceded the final CI-only Node version split; revalidate the current head before merge.
 
-
 ## Milestone 7 — Full QA and hardening (merged)
 
 **PR:** [#10](https://github.com/davyuu/cyclesync/pull/10)  
@@ -165,6 +164,7 @@ M7 includes the Jest/Playwright isolation fix, committed Playwright lockfile, re
 Initial security/code audit found a projection refresh defect: cycle-profile documents contain `ownerId` but no `profileId` field, while the shared helper required both fields. As a result, edits to cycle settings did not refresh partner projections. Fixed by resolving the profile ID from the Firestore trigger document path, with a pure helper and unit coverage.
 
 Added a Firebase Auth + Firestore + Functions emulator integration test covering:
+
 - verified owner/partner/intruder identities and callable authentication;
 - invite token hashing and recipient-email binding;
 - invitation preview and acceptance;
