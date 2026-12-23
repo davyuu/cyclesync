@@ -111,7 +111,6 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Full dependency audit still reports 15 high and 19 moderate advisories, with zero critical; see D-016. No production Firebase project, live OAuth, manual browser interaction, native simulator/device launch or deployment has been tested.
 - Merged via PR #8 at `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`. No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified.
 
-
 ## Milestone 7 — Full QA and hardening (active branch; CI green)
 
 **Branch:** `milestone/07-final-qa`  
@@ -139,6 +138,7 @@ Exact automated validation from run #51403309084:
 - CI workflow uses read-only repository permissions and no longer writes commits to its branch.
 
 Commits in the QA fix series:
+
 - `8f69d990452bfeab9e3a4e0024252e64d9a46c1f` — exclude Playwright specs from Jest.
 - `39a598690d2a9f4098a3b110454bc6b80a02609b` — read-only workflow permissions and dependency installation from committed lockfile.
 - `982b84ccbfa8e223c8a7296c487b55bcdfc49c13` — remove self-mutating formatting bootstrap.
