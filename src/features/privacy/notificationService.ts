@@ -15,21 +15,13 @@ const REMINDER_KINDS = new Set([
   'fertile-window',
 ]);
 
-function todayDateOnly(): string {
-  const now = new Date();
-  const year = String(now.getFullYear()).padStart(4, '0');
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 function localTriggerDate(dateOnly: string, hour: number, minute: number): Date | null {
   const [year, month, day] = dateOnly.split('-').map(Number);
   const date = new Date(year, month - 1, day, hour, minute, 0, 0);
   return date.getTime() > Date.now() ? date : null;
 }
 
-async function cancelCycleSyncReminders() {
+async function cancelScheduledCycleReminders() {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
     scheduled
@@ -54,7 +46,7 @@ export async function syncCycleReminders(
     return { supported: false, scheduled: false, reason: 'web' };
   }
 
-  await cancelCycleSyncReminders();
+  await cancelScheduledCycleReminders();
   const hasReminder =
     settings.dailyReminderEnabled ||
     settings.periodReminderEnabled ||
@@ -152,15 +144,7 @@ export async function syncCycleReminders(
 
 export async function cancelCycleSyncReminders(): Promise<void> {
   if (Platform.OS !== 'web') {
-    await cancelCycleSyncRemindersInternal();
+    await cancelScheduledCycleReminders();
   }
 }
 
-async function cancelCycleSyncRemindersInternal() {
-  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-  await Promise.all(
-    scheduled
-      .filter((item) => REMINDER_KINDS.has(String(item.content.data?.kind ?? '')))
-      .map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier)),
-  );
-}
