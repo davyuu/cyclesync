@@ -449,6 +449,57 @@ describe('Firestore owner profile rules', () => {
     await assertSucceeds(getDocs(daysQuery));
   });
 
+  it('blocks share metadata and projections as soon as either account begins deletion', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
+      await setDoc(doc(firestore, 'shares/owner-deleting'), {
+        ownerId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+        status: 'active',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/owner-deleting'), {
+        shareId: 'owner-deleting',
+        ownerId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+      });
+      await setDoc(doc(firestore, 'accountDeletionJobs/owner'), {
+        ownerId: 'owner',
+        status: 'deleting',
+      });
+      await setDoc(doc(firestore, 'shares/partner-deleting'), {
+        ownerId: 'owner-2',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+        status: 'active',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/partner-deleting'), {
+        shareId: 'partner-deleting',
+        ownerId: 'owner-2',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+      });
+      await setDoc(doc(firestore, 'accountDeletionJobs/partner'), {
+        ownerId: 'partner',
+        status: 'deleting',
+      });
+    });
+
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/owner-deleting')));
+    await assertFails(getDoc(doc(ownerDb, 'sharedProfiles/owner-deleting')));
+    await assertFails(getDoc(doc(partnerDb, 'shares/owner-deleting')));
+    await assertFails(getDoc(doc(ownerDb, 'sharedProfiles/partner-deleting')));
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/partner-deleting')));
+    await assertFails(getDoc(doc(ownerDb, 'shares/partner-deleting')));
+  });
+
   it('blocks stale projections after revocation or permission downgrade', async () => {
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
