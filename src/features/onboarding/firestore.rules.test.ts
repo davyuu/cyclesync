@@ -515,6 +515,8 @@ describe('Firestore owner profile rules', () => {
       dailyReminderEnabled: true,
       dailyReminderHour: 20,
       dailyReminderMinute: 30,
+      periodReminderEnabled: true,
+      fertileWindowReminderEnabled: false,
       neutralNotificationContent: true,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
