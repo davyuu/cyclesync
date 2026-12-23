@@ -95,6 +95,7 @@ Implementation and automated validation are complete on `milestone/06-notificati
 - CI workflow restored to read-only `contents: read`, Node 22, and no self-formatting or self-pushing steps (workflow cleanup commit `bdb8c32215cd9f045172ddce176bfa7fa4449334`).
 
 Implementation includes:
+
 - Owner-only privacy settings and opt-in daily, predicted-period and estimated fertile-window reminders, disabled by default.
 - Neutral notification content by default; optional explicit cycle wording; local iOS/Android scheduling, Android channel, permission handling and cancellation scoped to CycleSync notifications. Web reports local notification support as unavailable.
 - Settings reloads and restores saved reminders without prompting for permission; saving enabled reminders may request permission.
