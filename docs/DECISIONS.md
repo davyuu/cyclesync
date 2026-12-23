@@ -70,7 +70,6 @@ Functions install on Node 22 emits `EBADENGINE` warnings for transitive `@fireba
 
 Root production moderate advisories and the Functions Node engine warnings remain tracked release risks. No production deployment, live OAuth or real health-data testing has been performed.
 
-
 ## D-017 — CI is read-only and dependency installation is reproducible
 
 GitHub Actions quality workflows use least-privilege `contents: read` permissions. CI must consume committed lockfiles using `npm ci`; it must never mutate package manifests/lockfiles, format source files, commit, or push changes back to the branch. Repository changes are authored and reviewed through normal commits and pull requests. Playwright is a declared development dependency and its root lockfile is committed. Root application checks use Node 24.12.0 to satisfy the Firebase JS SDK engine requirement; Cloud Functions dependency installation and build/tests use Node 22 to match the configured `nodejs22` runtime.
