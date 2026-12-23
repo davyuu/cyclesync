@@ -53,7 +53,9 @@ export default function TrackingScreen() {
       setLogs(nextLogs);
       setError(null);
     } catch (loadError) {
-      setLoadError(loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.');
+      setLoadError(
+        loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.',
+      );
     } finally {
       setLoading(false);
     }
@@ -138,13 +140,17 @@ export default function TrackingScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>DAILY CHECK-IN</Text>
-        <Text accessibilityRole="header" style={styles.title}>How are you today?</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          How are you today?
+        </Text>
         <Text style={styles.description}>
           Every field is optional. A quick check-in is enough, and you can edit or delete it later.
         </Text>
 
         <Card>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Your entry</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            Your entry
+          </Text>
           <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
           <TextInput
             accessibilityLabel="Daily log date"
@@ -305,7 +311,9 @@ export default function TrackingScreen() {
         </Card>
 
         <Card>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>Saved check-ins</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            Saved check-ins
+          </Text>
           {loading ? <Text style={styles.helper}>Loading your check-ins…</Text> : null}
           {loadError ? (
             <View style={styles.errorNotice}>
