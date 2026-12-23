@@ -11,12 +11,12 @@ import {
   revokeShareInvite,
   updateSharePermission,
 } from './shareService';
-import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { SHARE_PERMISSION_LEVELS } from './types';
 import { httpsCallable } from 'firebase/functions';
 
-jest.mock('@/firebase/client', () => ({
-  getFirebaseClient: jest.fn(() => ({ name: 'test-app' })),
+jest.mock('@/firebase/firestore', () => ({
+  getFirebaseFirestore: jest.fn(() => ({ name: 'test-db' })),
 }));
 
 jest.mock('@/firebase/functions', () => ({
@@ -28,7 +28,6 @@ jest.mock('firebase/firestore', () => ({
   doc: jest.fn((_db, collectionName, id) => ({ collectionName, id })),
   getDoc: jest.fn(),
   getDocs: jest.fn(),
-  getFirestore: jest.fn(() => ({ name: 'test-db' })),
   query: jest.fn((collectionRef, ...conditions) => ({
     collection: collectionRef.name,
     conditions,
@@ -40,7 +39,7 @@ jest.mock('firebase/functions', () => ({
   httpsCallable: jest.fn(),
 }));
 
-const mockFirestore = jest.mocked({ collection, doc, getDoc, getDocs, getFirestore, query, where });
+const mockFirestore = jest.mocked({ collection, doc, getDoc, getDocs, query, where });
 const mockHttpsCallable = jest.mocked(httpsCallable);
 
 const docs = (items: { id: string; data: Record<string, unknown> }[]) => ({
