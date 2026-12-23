@@ -260,3 +260,19 @@ Next:
 3. Keep root moderate advisories and Node 22 transitive engine mismatch as explicit release risks; do not deploy or upgrade runtime.
 
 Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
+
+
+## Latest handoff checkpoint — M10 merged; M11 authenticated E2E underway (2026-12-23)
+
+M10 PR #13 merged to main at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. PR CI [#51442486071](https://github.com/davyuu/cyclesync/actions/runs/51442486071) and post-merge main CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. Functions production audit now reports 0 vulnerabilities with Admin 14.7.0 / Functions 7.4.1 and a committed exact lockfile. Root production graph retains 3 moderate advisories; full root audit is 4 high / 20 moderate / 0 critical, with no high/critical production findings. CI gates high/critical production advisories. Four transitive Firebase packages still declare Node >=24.12.0 while configured Functions runtime is Node 22; emulator integration passed on Node 22, but do not change runtime or deploy without confirming Firebase support.
+
+Active M11 branch: `milestone/11-authenticated-e2e-v2`, branched from current main. Do not use the earlier `milestone/11-authenticated-e2e` branch for a PR; it was stacked on the pre-squash M10 branch. M11 implementation includes:
+
+- `src/firebase/firestore.ts`: central Firestore client, connecting to Firestore Emulator only in development when `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` is set. Profile, tracking, partner-sharing and privacy services now use it.
+- `AuthProvider`: test-only browser sign-in hook exposed only when `__DEV__` and `EXPO_PUBLIC_E2E_AUTH=true`; uses Auth Emulator email/password sign-in. Production Google sign-in remains unchanged.
+- Dedicated `playwright.auth.config.ts` and `tests/e2e-auth/owner-workflows.spec.ts`: creates a disposable Auth Emulator user, completes onboarding, creates/edits/deletes a period, saves/deletes a daily log. Runs against Auth + Firestore emulators.
+- Root package script `test:e2e:auth`, Jest excludes `tests/e2e-auth`, and CI has an authenticated web E2E step after existing signed-out Playwright tests.
+
+Current latest M11 CI run is being validated after one Prettier-only correction to `src/firebase/firestore.ts`. The previous run failed formatting only; the new run has not yet reported a result. Inspect run #51444035954 and its job before proceeding. If formatting passes, check typecheck/unit tests and especially the new Auth/Firestore emulator browser scenario. Likely fragile points: Auth Emulator REST sign-up endpoint, Playwright Expo dev server environment injection, Firestore emulator connection, and accessible tab labels.
+
+Next: finish M11 CI, fix any failing authenticated browser assertions or emulator wiring, then add partner invitation/acceptance/revocation browser coverage with Functions Emulator. No live Google OAuth, deployed Firebase, native simulator/device QA, screen-reader visual QA, production deployment or app-store submission has been performed. No paid infrastructure was created.
