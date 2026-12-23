@@ -54,7 +54,7 @@ export default function TabLayout() {
           accessibilityRole="header"
           style={{ color: colors.ink, fontSize: 22, fontWeight: '700' }}
         >
-          We couldn't load your profile.
+          We could not load your profile.
         </Text>
         <Text
           accessibilityRole="alert"
