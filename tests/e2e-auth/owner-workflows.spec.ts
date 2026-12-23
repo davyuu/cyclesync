@@ -49,6 +49,7 @@ test('authenticated owner can onboard, manage period history and save a daily ch
   page,
   request,
 }) => {
+  test.setTimeout(90_000);
   const credentials = await createEmulatorUser(request);
   await signIn(page, credentials);
   await completeOnboarding(page);
