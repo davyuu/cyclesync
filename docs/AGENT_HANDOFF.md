@@ -238,7 +238,6 @@ Next actions:
 
 Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
 
-
 ## Latest handoff checkpoint — M10 dependency remediation validated (2026-12-23)
 
 Branch: `milestone/10-dependency-security`  
