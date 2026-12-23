@@ -189,7 +189,8 @@ service cloud.firestore {
         ])
         && request.resource.data.keys().hasOnly([
           'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
-          'dailyReminderMinute', 'neutralNotificationContent', 'createdAt', 'updatedAt'
+          'dailyReminderMinute', 'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'neutralNotificationContent', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.ownerId == uid
         && request.resource.data.dailyReminderEnabled is bool
