@@ -17,6 +17,8 @@ export async function getPrivacySettings(uid: string): Promise<PrivacySettings> 
     dailyReminderEnabled: data.dailyReminderEnabled === true,
     dailyReminderHour: Number.isInteger(data.dailyReminderHour) ? data.dailyReminderHour : DEFAULT_PRIVACY_SETTINGS.dailyReminderHour,
     dailyReminderMinute: Number.isInteger(data.dailyReminderMinute) ? data.dailyReminderMinute : DEFAULT_PRIVACY_SETTINGS.dailyReminderMinute,
+    periodReminderEnabled: data.periodReminderEnabled === true,
+    fertileWindowReminderEnabled: data.fertileWindowReminderEnabled === true,
     neutralNotificationContent: data.neutralNotificationContent !== false,
   };
 }
