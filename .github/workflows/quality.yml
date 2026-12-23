@@ -7,7 +7,7 @@ on:
     branches: [main, 'milestone/**']
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: quality-${{ github.ref }}
