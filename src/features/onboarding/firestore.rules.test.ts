@@ -380,7 +380,8 @@ describe('Firestore owner profile rules', () => {
       permissionLevel: 'CALENDAR',
       status: 'active',
     };
-    await testEnv.withSecurityRulesDisabled(async ({ firestore }) => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
       await setDoc(doc(firestore, 'shares/share-1'), share);
     });
 
@@ -419,7 +420,8 @@ describe('Firestore owner profile rules', () => {
       cycleDay: 8,
       nextPeriodDate: '2026-04-01',
     };
-    await testEnv.withSecurityRulesDisabled(async ({ firestore }) => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
       await setDoc(doc(firestore, 'shares/share-1'), share);
       await setDoc(doc(firestore, 'sharedProfiles/share-1'), projection);
       await setDoc(doc(firestore, 'sharedProfiles/share-1/days/2026-03-08'), {
@@ -461,7 +463,8 @@ describe('Firestore owner profile rules', () => {
       symptoms: ['cramps'],
       energy: 3,
     };
-    await testEnv.withSecurityRulesDisabled(async ({ firestore }) => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
       await setDoc(doc(firestore, 'shares/share-1'), {
         ownerId: 'owner',
         profileId: 'owner',
