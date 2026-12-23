@@ -27,7 +27,9 @@ test.describe('signed-out web experience', () => {
     await page.setViewportSize({ width: 320, height: 700 });
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'A little more in tune with you.' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'A little more in tune with you.' }),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       documentWidth: document.documentElement.scrollWidth,
