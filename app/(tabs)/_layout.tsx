@@ -56,10 +56,7 @@ export default function TabLayout() {
         >
           We could not load your profile.
         </Text>
-        <Text
-          accessibilityRole="alert"
-          style={{ color: '#8F3047', fontSize: 14, lineHeight: 21 }}
-        >
+        <Text accessibilityRole="alert" style={{ color: '#8F3047', fontSize: 14, lineHeight: 21 }}>
           {error}
         </Text>
         <Pressable
