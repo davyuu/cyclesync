@@ -64,7 +64,6 @@ Data export is an authenticated callable and returns only the caller's account, 
 
 The latest full npm audit on 2026-12-23 (CI run #51403309084) reports 4 high, 20 moderate, zero critical advisories. The high findings observed include parse5 (including jsdom and @types/jsdom dependency paths); moderate findings include Jest transitive packages and minimatch, including an Expo dependency path. The full dependency tree includes development/test dependencies, so this aggregate is not a production-only count. CI's `npm audit --audit-level=critical` gate passes, but this does not mean the tree is vulnerability-free. Before production, capture and assess `npm audit --omit=dev` separately, trace each high advisory's dependency path and runtime exposure, and remediate with compatible package updates. Do not use a blanket forced upgrade that downgrades Expo SDK or destabilizes React Native.
 
-
 ## D-017 — CI is read-only and dependency installation is reproducible
 
 GitHub Actions quality workflows use least-privilege `contents: read` permissions. CI must consume committed lockfiles using `npm ci`; it must never mutate package manifests/lockfiles, format source files, commit, or push changes back to the branch. Repository changes are authored and reviewed through normal commits and pull requests. Playwright is a declared development dependency and its root lockfile is committed.
