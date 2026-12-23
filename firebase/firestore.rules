@@ -377,12 +377,16 @@ service cloud.firestore {
     match /shares/{shareId} {
       // Share metadata is readable by the owner and the invited partner; writes are callable-only.
       allow get, list: if signedIn()
-        && !accountIsDeleting(request.auth.uid)
-        && !accountIsDeleting(resource.data.ownerId)
-        && !accountIsDeleting(resource.data.partnerId)
         && (
-          resource.data.ownerId == request.auth.uid
-          || resource.data.partnerId == request.auth.uid
+          (
+            resource.data.ownerId == request.auth.uid
+            && !accountIsDeleting(resource.data.ownerId)
+          )
+          || (
+            resource.data.partnerId == request.auth.uid
+            && !accountIsDeleting(resource.data.partnerId)
+            && !accountIsDeleting(resource.data.ownerId)
+          )
         );
       allow create, update, delete: if false;
     }
