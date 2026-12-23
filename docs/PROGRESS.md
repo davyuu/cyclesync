@@ -35,7 +35,6 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - The profile write uses one Firestore transaction to create/update both documents.
 - Firestore rules emulator tests are being wired into CI using `@firebase/rules-unit-testing`.
 
-
 ## Milestone 5 — Partner sharing (implementation complete; PR validation pending)
 
 - Added callable Cloud Functions for invite creation, preview, verified-email acceptance, decline, invite revocation, permission changes, share revocation and partner leave.
@@ -47,6 +46,7 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Security rules deny direct invite/source writes and protect shared projection reads. Firestore Emulator tests include share/invite metadata, owner/partner isolation, permission downgrade, revocation and projection field restrictions.
 - Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 114 tests; 96.66% statements, 91.75% branches, 98.23% functions, 98.50% lines; 18 Firestore Emulator security tests; Cloud Functions build/tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export.
 - No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified. Full npm audit continues to report previously documented high/moderate findings (D-016); the critical audit gate passes.
+
 ## Security and testing status
 
 - M1 automated CI is green; live OAuth and device checks are pending external development setup.
@@ -80,7 +80,6 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Added month-grid and marker utilities for actual periods, predicted periods, fertile-window estimates, ovulation and daily logs.
 - Replaced Calendar and Tracking placeholders with initial calendar/period-management and daily check-in experiences; dashboard now surfaces cycle estimates and quick actions.
 - Validation on commit `a8f39ba08fa6de8000bd574bb6e9833e4a13c045`: 19 Jest suites / 105 unit tests passed; coverage 97.22% statements, 93.2% branches, 97.82% functions, 98.52% lines; 15 Firestore Emulator security tests passed; Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript and web export all passed. Full npm audit still reports 15 high / 19 moderate / zero critical advisories; see D-016.\n- No manual browser tapping, responsive visual review, native simulator/device launch, live OAuth, or production Firebase test has been performed. These are external/manual checks, not claimed as complete.
-
 
 ## Milestone 5 — Partner sharing (implementation and automated validation complete)
 
