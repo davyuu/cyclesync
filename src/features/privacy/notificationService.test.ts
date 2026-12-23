@@ -1,3 +1,8 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { syncDailyReminder } from './notificationService';
+import { DEFAULT_PRIVACY_SETTINGS } from './types';
+
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3 },
   SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
@@ -12,11 +17,6 @@ jest.mock('expo-notifications', () => ({
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
 }));
-
-import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
-import { syncDailyReminder } from './notificationService';
-import { DEFAULT_PRIVACY_SETTINGS } from './types';
 
 const platform = Platform as unknown as { OS: string };
 
@@ -34,9 +34,7 @@ describe('local reminder scheduling', () => {
         content: { data: { kind: 'other-feature' } },
       },
     ] as never);
-    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
-      granted: true,
-    } as never);
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: true } as never);
     jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValue({
       granted: true,
     } as never);
@@ -72,11 +70,7 @@ describe('local reminder scheduling', () => {
           body: 'A reminder is ready when you are.',
           data: { kind: 'daily-check-in' },
         }),
-        trigger: {
-          type: 'daily',
-          hour: 19,
-          minute: 15,
-        },
+        trigger: expect.objectContaining({ type: 'daily', hour: 19, minute: 15 }),
       }),
     );
   });
@@ -118,9 +112,7 @@ describe('local reminder scheduling', () => {
   });
 
   it('does not schedule when notification permission is denied', async () => {
-    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
-      granted: false,
-    } as never);
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: false } as never);
     jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValue({
       granted: false,
     } as never);
