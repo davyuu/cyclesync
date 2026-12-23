@@ -76,7 +76,6 @@ Cycle profile documents are keyed by the owner/profile UID and do not contain a 
 
 Use semantic accessibility roles and explicit labels for navigation, headings, actions and date controls. Maintain at least 44-point interactive targets for secondary actions. Theme text combinations used for normal-sized text must meet WCAG AA contrast (4.5:1), enforced with automated tests for shared design tokens. Dashboard, calendar and tracking reads must expose loading and recoverable error states, with cleanup-safe asynchronous effects. Actual and predicted calendar dates must remain distinguishable through labels/semantics and not colour alone.
 
-
 ## D-020 — Dependency remediation must preserve reproducible installs
 
 Dependency upgrades are accepted only when the manifest and exact npm lockfile are generated and committed together, and a clean CI `npm ci` validates the committed pair. Do not loosen CI's read-only GitHub permissions or let CI mutate repository state to create lockfiles. Avoid `npm audit fix --force` across the Expo/React Native graph. Assess direct and transitive advisory paths, SDK compatibility and configured Node runtime separately; record any unpatched production advisory and its release risk. A successful ephemeral install/build is evidence for a candidate only, not proof that the repository has adopted or remediated it.
