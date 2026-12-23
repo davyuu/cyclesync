@@ -1,11 +1,9 @@
-import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getFirebaseClient } from '@/firebase/client';
+import { doc, getDoc, , serverTimestamp, setDoc } from 'firebase/firestore';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import { DEFAULT_PRIVACY_SETTINGS, validatePrivacySettings, type PrivacySettings } from './types';
 
 function database() {
-  const app = getFirebaseClient();
-  if (!app) throw new Error('Privacy settings are unavailable in development mock mode.');
-  return getFirestore(app);
+  return getFirebaseFirestore();
 }
 
 export async function getPrivacySettings(uid: string): Promise<PrivacySettings> {
