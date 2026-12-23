@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
- > **Project status:** Milestones 0–6 are merged. Milestone 7 full QA and hardening is underway. Automated CI covers app tests, Firestore Emulator rules, Functions build/domain tests, Expo prebuild and web export; live OAuth, device launch, browser UX review, callable lifecycle integration and production deployment remain unverified.
+> **Project status:** Milestones 0–6 are merged. Milestone 7 full QA and hardening is underway. Automated CI covers app tests, Firestore Emulator rules, Functions build/domain tests, Expo prebuild and web export; live OAuth, device launch, browser UX review, callable lifecycle integration and production deployment remain unverified.
 
 ## Start here
 
