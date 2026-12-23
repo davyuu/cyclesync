@@ -27,14 +27,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Generate Functions lockfile candidate
-        run: npm install --package-lock-only --prefix functions --ignore-scripts --no-audit
-      - name: Upload Functions lockfile candidate
-        uses: actions/upload-artifact@v4
-        with:
-          name: functions-lockfile-m8
-          path: functions/package-lock.json
-          retention-days: 1
       - name: Install Cloud Functions dependencies
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
@@ -50,7 +42,7 @@ jobs:
           node -e 'const a = require("/tmp/npm-audit.json"); const entries = Object.entries(a.vulnerabilities ?? {}); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of entries) { const via = v.via.map((item) => typeof item === "string" ? item : item.name).join(", "); console.log(`${name}: ${v.severity}; direct=${v.isDirect}; range=${v.range}; via=${via}; fix=${JSON.stringify(v.fixAvailable)}`); }'
       - name: Check critical dependency advisories
         run: npm audit --audit-level=critical
-      - name: Report production dependency audit
+      - name: Report omit-dev dependency audit
         run: |
           npm audit --omit=dev --json > /tmp/npm-production-audit.json || true
           node -e 'const a = require("/tmp/npm-production-audit.json"); console.log("Root production audit:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
