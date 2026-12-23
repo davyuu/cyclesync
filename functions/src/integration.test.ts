@@ -230,7 +230,10 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal(JSON.stringify(ownerExport).includes(created.token), false);
 
     const partnerExport = await invoke<{
-      sharedProfiles: { summary: Record<string, unknown> | null; days: Record<string, unknown>[] }[];
+      sharedProfiles: {
+        summary: Record<string, unknown> | null;
+        days: Record<string, unknown>[];
+      }[];
       periods: Record<string, unknown>[];
       privateDailyDetails: Record<string, unknown>[];
     }>('exportMyData', partner);
@@ -239,7 +242,9 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal(partnerExport.sharedProfiles.length, 1);
     assert.equal(partnerExport.sharedProfiles[0]?.summary?.ownerId, owner.uid);
     assert.equal(
-      JSON.stringify(partnerExport.sharedProfiles).includes('Owner-only note that must never be projected.'),
+      JSON.stringify(partnerExport.sharedProfiles).includes(
+        'Owner-only note that must never be projected.',
+      ),
       false,
     );
 
@@ -288,10 +293,7 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal((await db.doc(`cycleProfiles/${owner.uid}`).get()).exists, false);
     assert.equal((await db.doc(`periods/${owner.uid}_period-1`).get()).exists, false);
     assert.equal((await db.doc(`dailyLogs/${owner.uid}_${today}`).get()).exists, false);
-    assert.equal(
-      (await db.doc(`privateDailyDetails/${owner.uid}_${today}`).get()).exists,
-      false,
-    );
+    assert.equal((await db.doc(`privateDailyDetails/${owner.uid}_${today}`).get()).exists, false);
     await assert.rejects(auth.getUser(owner.uid), (error: unknown) => {
       if (typeof error !== 'object' || error === null || !('code' in error)) return false;
       return error.code === 'auth/user-not-found';
