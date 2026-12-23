@@ -221,7 +221,9 @@ export default function SettingsScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.eyebrow}>YOUR PREFERENCES</Text>
-        <Text accessibilityRole="header" style={styles.title}>Settings</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Settings
+        </Text>
         <Text style={styles.label}>Signed in as</Text>
         <Text style={styles.email}>{user.email ?? 'Google account'}</Text>
 
@@ -341,7 +343,9 @@ export default function SettingsScreen() {
         )}
 
         <View style={styles.divider} />
-        <Text accessibilityRole="header" style={styles.sectionTitle}>Your data</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          Your data
+        </Text>
         <Text style={styles.copy}>
           Export a copy of your CycleSync data or permanently delete your account and its data.
         </Text>
