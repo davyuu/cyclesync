@@ -54,7 +54,7 @@ test.describe('signed-out web experience', () => {
       }
     });
 
-    await page.goto('/(auth)/sign-in');
+    await page.goto('/sign-in');
     await expect(page.getByText('A little more in tune with you.')).toBeVisible();
     expect(warnings).toEqual([]);
   });
