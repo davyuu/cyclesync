@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestones 0–6 are merged. Milestone 7 QA hardening is underway on `milestone/07-final-qa`; the latest full CI run is green. Milestones are progress reports, not approval gates.
+**Current phase:** Milestones 0–7 are merged. Milestone 8 integration hardening is underway on `milestone/08-integration-hardening`. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -147,3 +147,31 @@ Commits in the QA fix series:
 - `982b84ccbfa8e223c8a7296c487b55bcdfc49c13` — remove self-mutating formatting bootstrap.
 
 Remaining M7 work: open PR, validate its PR-triggered checks and merge only when green; broaden browser coverage where possible; audit accessibility/responsive/error/offline states and all defined requirements; review and remediate dependency advisories without destabilizing the Expo SDK. No manual browser UX review, live OAuth, native simulator/device launch, live Firebase, or callable export/deletion lifecycle integration was performed. CI browser tests are headless Chromium automation only. The latest successful run #51406817223 preceded the final CI-only Node version split; revalidate the current head before merge.
+
+
+## Milestone 7 — Full QA and hardening (merged)
+
+**PR:** [#10](https://github.com/davyuu/cyclesync/pull/10)  
+**Merge commit:** `9ba957d523aa6144b3cc59f094923af671933be9`  
+**PR CI:** [run #51407515755](https://github.com/davyuu/cyclesync/actions/runs/51407515755) — passed.  
+**Main CI:** [run #51408191405](https://github.com/davyuu/cyclesync/actions/runs/51408191405) — passed.
+
+M7 includes the Jest/Playwright isolation fix, committed Playwright lockfile, read-only CI permissions, removal of workflow self-mutation, explicit auth route registration, static web deep-link fallback, Firebase Hosting rewrite, and six signed-out Playwright browser tests. The exact automated test counts are 136 Jest tests, 20 Firestore rules tests and 6 Playwright Chromium tests. No live OAuth, deployed Firebase, manual device, or native simulator testing is claimed.
+
+## Milestone 8 — Integration hardening (active)
+
+**Branch:** `milestone/08-integration-hardening`
+
+Initial security/code audit found a projection refresh defect: cycle-profile documents contain `ownerId` but no `profileId` field, while the shared helper required both fields. As a result, edits to cycle settings did not refresh partner projections. Fixed by resolving the profile ID from the Firestore trigger document path, with a pure helper and unit coverage.
+
+Added a Firebase Auth + Firestore + Functions emulator integration test covering:
+- verified owner/partner/intruder identities and callable authentication;
+- invite token hashing and recipient-email binding;
+- invitation preview and acceptance;
+- DETAILED projection fields and exclusion of private notes/sexual activity;
+- cycle-profile edits refreshing the projection;
+- permission downgrade removing detailed fields;
+- revocation deleting the shared projection;
+- partner account deletion preserving the owner's source data.
+
+The integration suite and CI wiring are in progress; no successful emulator integration run is claimed yet. M8 also needs production-only dependency audit reporting, accessibility/offline/error-state review, and callable export/deletion failure-path coverage.
