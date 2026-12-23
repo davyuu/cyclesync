@@ -65,7 +65,9 @@ export default function CalendarScreen() {
       setLoggedDates(nextLogs.map((log) => log.date));
       setLoadError(null);
     } catch (loadError) {
-      setLoadError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
+      setLoadError(
+        loadError instanceof Error ? loadError.message : 'Unable to load your calendar.',
+      );
     } finally {
       setLoading(false);
     }
@@ -172,7 +174,9 @@ export default function CalendarScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>YOUR HISTORY</Text>
-        <Text accessibilityRole="header" style={styles.title}>Calendar</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Calendar
+        </Text>
         <Text style={styles.description}>
           Recorded dates and estimates are shown separately. Select a day to see its markers.
         </Text>
@@ -270,7 +274,9 @@ export default function CalendarScreen() {
           </View>
 
           <View style={styles.selectedSummary}>
-            <Text accessibilityRole="header" style={styles.selectedTitle}>{dateLabel(selectedDate)}</Text>
+            <Text accessibilityRole="header" style={styles.selectedTitle}>
+              {dateLabel(selectedDate)}
+            </Text>
             <Text style={styles.copy}>
               {selectedMarkers
                 ? [
@@ -326,7 +332,9 @@ export default function CalendarScreen() {
 
         <Card>
           <View style={styles.sectionHeader}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>Period history</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Period history
+            </Text>
             <Pressable
               accessibilityRole="button"
               onPress={openNewPeriod}
