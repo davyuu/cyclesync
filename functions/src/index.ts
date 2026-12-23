@@ -156,8 +156,7 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
     ]);
     const activePendingCount = pendingSnapshot.docs.filter(
       (item) =>
-        item.data().expiresAt instanceof Timestamp &&
-        item.data().expiresAt.toMillis() > Date.now(),
+        item.data().expiresAt instanceof Timestamp && item.data().expiresAt.toMillis() > Date.now(),
     ).length;
     if (activePendingCount >= MAX_PENDING_INVITES) {
       throw new HttpsError('resource-exhausted', 'You have reached the pending invitation limit.');
