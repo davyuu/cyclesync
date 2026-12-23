@@ -546,6 +546,7 @@ const styles = StyleSheet.create({
   primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.45 },
   secondaryButton: {
+    minHeight: 44,
     borderRadius: radius.control,
     backgroundColor: colors.blush,
     alignItems: 'center',
