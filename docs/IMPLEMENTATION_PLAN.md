@@ -139,7 +139,6 @@ Acceptance:
 - Genuine blockers (missing credentials, unavailable external services, security failures, or required paid actions) must be documented; continue with independent work that does not depend on them.
 - Production deployment, paid resources, app-store submission and other externally consequential actions still require explicit authorization.
 
-
 ## Milestone 7 — Full QA and hardening
 
 **Branch:** `milestone/07-final-qa`  
