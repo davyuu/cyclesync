@@ -1,6 +1,6 @@
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3 },
-  SchedulableTriggerInputTypes: { DAILY: 'daily' },
+  SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
   getAllScheduledNotificationsAsync: jest.fn(),
   cancelScheduledNotificationAsync: jest.fn(),
   setNotificationChannelAsync: jest.fn(),
@@ -147,8 +147,8 @@ describe('local reminder scheduling', () => {
     platform.OS = 'android';
     await syncDailyReminder({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true });
     expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
-      'daily-check-in',
-      expect.objectContaining({ name: 'Daily check-in' }),
+      'cycle-reminders',
+      expect.objectContaining({ name: 'CycleSync reminders' }),
     );
   });
 });
