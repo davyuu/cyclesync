@@ -112,7 +112,6 @@ Next work:
 
 Do not deploy Firebase, configure paid services, or submit apps to stores without explicit authorization.
 
-
 ## Latest handoff checkpoint — 2026-12-23
 
 Current working branch: `milestone/07-final-qa`  
@@ -122,12 +121,14 @@ Green CI: [Quality checks run #51403309084](https://github.com/davyuu/cyclesync/
 The earlier CI failure was not a formatting failure after all: after the temporary formatting step, Prettier, lint and typecheck passed, but Jest discovered `tests/e2e/routing.spec.ts` and failed because Playwright's runner was invoked inside Jest. Fixed by excluding `/tests/e2e/` in `jest.config.js`.
 
 Also removed temporary CI self-mutation:
+
 - Root `package-lock.json` now includes the declared `@playwright/test` dependency.
 - CI uses `npm ci` from the committed lockfile.
 - `.github/workflows/quality.yml` sets `permissions: contents: read`.
 - Removed lockfile bootstrap, formatting bootstrap and both workflow git push steps.
 
 Latest successful CI evidence:
+
 - Functions dependency install, critical audit gate, build/domain tests — pass.
 - Expo dependency compatibility, public config and iOS/Android prebuild — pass.
 - Prettier, ESLint, TypeScript — pass.
@@ -138,11 +139,13 @@ Latest successful CI evidence:
 - Full npm audit reports 4 high, 20 moderate, zero critical advisories. See D-016; this aggregate includes development/test dependencies and is not a production-only audit.
 
 QA fix commits:
+
 - `8f69d990452bfeab9e3a4e0024252e64d9a46c1f`
 - `39a598690d2a9f4098a3b110454bc6b80a02609b`
 - `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`
 
 Next agent actions:
+
 1. Open a PR from `milestone/07-final-qa` to `main`; wait for PR checks and merge only if green.
 2. Continue the Product Spec audit; signed-in E2E and callable lifecycle emulator integration are not yet covered end-to-end.
 3. Review accessibility, keyboard/screen-reader behavior, responsive layouts, actual-vs-predicted calendar cues, and loading/empty/error/offline states.
