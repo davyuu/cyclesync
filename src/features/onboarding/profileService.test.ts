@@ -5,7 +5,6 @@ import { getProfiles, saveProfile } from './profileService';
 jest.mock('firebase/firestore', () => ({
   doc: jest.fn(),
   getDoc: jest.fn(),
-  getFirestore: jest.fn(),
   runTransaction: jest.fn(),
   serverTimestamp: jest.fn(() => 'server-timestamp'),
 }));
@@ -128,14 +127,16 @@ describe('profile service', () => {
         { ...input, cycleLengthPreference: 5, periodLengthPreference: 8 },
       ),
     ).rejects.toThrow('Please correct the profile details and try again.');
-    expect(getFirebaseClient).not.toHaveBeenCalled();
+    expect(getFirebaseFirestore).not.toHaveBeenCalled();
   });
 
   it('fails closed when development mock mode has no Firebase app', async () => {
-    jest.mocked(getFirebaseClient).mockReturnValue(null);
+    jest.mocked(getFirebaseFirestore).mockImplementation(() => {
+      throw new Error('Firestore is unavailable while development mock mode is enabled.');
+    });
 
     await expect(getProfiles('owner')).rejects.toThrow(
-      'Profile storage is unavailable while development mock mode is enabled.',
+      'Firestore is unavailable while development mock mode is enabled.',
     );
   });
 });
