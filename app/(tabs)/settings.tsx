@@ -23,7 +23,7 @@ import {
   deleteMyAccount,
   exportMyData,
 } from '@/features/privacy/exportService';
-import { syncDailyReminder } from '@/features/privacy/notificationService';
+import { syncCycleReminders } from '@/features/privacy/notificationService';
 import { getPrivacySettings, savePrivacySettings } from '@/features/privacy/privacyService';
 import {
   DEFAULT_PRIVACY_SETTINGS,
@@ -45,26 +45,43 @@ export default function SettingsScreen() {
   const [privacyMessage, setPrivacyMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !profile?.cycleProfile) return;
     let active = true;
-    getPrivacySettings(user.uid)
-      .then((settings) => {
-        if (active) setPrivacySettings(settings);
-      })
-      .catch((error: unknown) => {
+    const loadPrivacy = async () => {
+      try {
+        const [settings, periods] = await Promise.all([
+          getPrivacySettings(user.uid),
+          getPeriods(user.uid),
+        ]);
+        const now = new Date();
+        const asOfDate = [
+          String(now.getFullYear()).padStart(4, '0'),
+          String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0'),
+        ].join('-');
+        const insights = calculateCycleInsights({
+          periods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
+          cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
+          periodLengthPreference: profile.cycleProfile.periodLengthPreference,
+          lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
+          asOfDate,
+        });
+        if (!active) return;
+        setPrivacySettings(settings);
+        await syncCycleReminders(settings, insights, false);
+      } catch (error) {
         if (active) {
-          setPrivacyError(
-            error instanceof Error ? error.message : 'Unable to load privacy settings.',
-          );
+          setPrivacyError(error instanceof Error ? error.message : 'Unable to load privacy settings.');
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setPrivacyLoading(false);
-      });
+      }
+    };
+    void loadPrivacy();
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, profile?.cycleProfile]);
 
   if (!user || !profile?.cycleProfile) {
     return null;
@@ -82,35 +99,39 @@ export default function SettingsScreen() {
     try {
       await savePrivacySettings(user.uid, privacySettings);
       const periods = await getPeriods(user.uid);
-      const cycleInsights = calculateCycleInsights({
+      const now = new Date();
+      const asOfDate = [
+        String(now.getFullYear()).padStart(4, '0'),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+      ].join('-');
+      const insights = calculateCycleInsights({
         periods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
         cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
         periodLengthPreference: profile.cycleProfile.periodLengthPreference,
         lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
-        asOfDate: new Date().toISOString().slice(0, 10),
+        asOfDate,
       });
-      const reminder = await syncDailyReminder(privacySettings, {
-        nextPeriodDate: cycleInsights.nextPeriodDate,
-        fertileWindowStartDate: cycleInsights.fertileWindow?.start,
-      });
+      const reminder = await syncCycleReminders(privacySettings, insights);
       if (reminder.supported && !reminder.scheduled && reminder.reason === 'permission-denied') {
-        const disabled = {
-          ...privacySettings,
-          dailyReminderEnabled: false,
-          periodReminderEnabled: false,
-          fertileWindowReminderEnabled: false,
-        };
-        await savePrivacySettings(user.uid, disabled);
-        setPrivacySettings(disabled);
-        throw new Error('Notifications are not allowed on this device. Enable permission in device settings to use reminders.');
+        setPrivacyMessage(
+          'Preferences saved. Enable CycleSync notifications in device settings to schedule reminders.',
+        );
+      } else if (
+        reminder.supported &&
+        !reminder.scheduled &&
+        (privacySettings.periodReminderEnabled || privacySettings.fertileWindowReminderEnabled)
+      ) {
+        setPrivacyMessage(
+          'Settings saved. Cycle reminders will be scheduled when a reliable upcoming date is available.',
+        );
+      } else {
+        setPrivacyMessage(
+          reminder.supported
+            ? 'Privacy and reminder settings saved.'
+            : 'Settings saved. Local reminders are available in the iOS and Android apps.',
+        );
       }
-      setPrivacyMessage(
-        reminder.supported && !reminder.scheduled && reminder.reason === 'no-upcoming-date'
-          ? 'Settings saved. Cycle reminders will be scheduled when a reliable upcoming date is available.'
-          : reminder.supported
-          ? 'Privacy and reminder settings saved.'
-          : 'Settings saved. Local reminders are available in the iOS and Android apps.',
-      );
     } catch (error) {
       setPrivacyError(error instanceof Error ? error.message : 'Unable to save privacy settings.');
     } finally {
@@ -162,7 +183,7 @@ export default function SettingsScreen() {
     setPrivacyError(null);
     try {
       await deleteMyAccount();
-      setPrivacyMessage('Your account and CycleSync data have been deleted.');
+      await signOut();
     } catch (error) {
       setPrivacyError(error instanceof Error ? error.message : 'Unable to delete your account.');
     } finally {
@@ -171,18 +192,22 @@ export default function SettingsScreen() {
   };
 
   const confirmDelete = () => {
-    Alert.alert(
-      'Delete your CycleSync account?',
-      'This permanently deletes your CycleSync profile, periods, daily logs, private notes, sharing relationships and invitations. It cannot be undone. Sign in again first if your session is not recent.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete account',
-          style: 'destructive',
-          onPress: () => void performDelete(),
-        },
-      ],
-    );
+    const message =
+      'This permanently deletes your CycleSync profile, periods, daily logs, private notes, sharing relationships and invitations. It cannot be undone. Sign in again first if your session is not recent.';
+    if (Platform.OS === 'web') {
+      if (window.confirm(`Delete your CycleSync account?\\n\\n${message}`)) {
+        void performDelete();
+      }
+      return;
+    }
+    Alert.alert('Delete your CycleSync account?', message, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete account',
+        style: 'destructive',
+        onPress: () => void performDelete(),
+      },
+    ]);
   };
 
   return (
