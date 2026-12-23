@@ -47,25 +47,15 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 114 tests; 96.66% statements, 91.75% branches, 98.23% functions, 98.50% lines; 18 Firestore Emulator security tests; Cloud Functions build/tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export.
 - No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified. Full npm audit continues to report previously documented high/moderate findings (D-016); the critical audit gate passes.
 
-## Milestone 6 — Notifications and privacy lifecycle (implementation pushed; validation in progress)
-
-- Added owner-only `privacySettings/{uid}` persistence for daily check-in, predicted-period and estimated fertile-window reminders. All reminders are disabled by default.
-- Added local iOS/Android scheduling with neutral lock-screen text by default, optional cycle-specific text, Android notification channel setup, permission-denied handling, and scoped cancellation that leaves unrelated notifications intact. Web correctly reports local reminders as unsupported.
-- Settings reloads preferences and resynchronizes scheduled reminders without unexpectedly prompting for permission. Saving enabled reminders may request permission and uses current cycle insights; period reminders are scheduled one day before the estimated next period.
-- Added authenticated callable data export and account deletion client wiring. Backend export is owner-scoped; deletion requires recent authentication and removes both owned and joined share relationships/projections without deleting another owner's source records.
-- Added unit tests for reminder scheduling, neutral content, platform behavior, privacy settings validation/persistence and callable wiring. Cloud Functions build/domain tests passed in the last run; the complete app and Firestore Emulator suites have not yet run against this milestone head.
-- Latest pre-repair CI run #51220217613: Cloud Functions build/tests, dependency critical-audit gates, Expo dependency check/config and native prebuild passed. Formatting failed because only `docs/DECISIONS.md` and `docs/PRIVACY_AND_SECURITY.md` were unformatted; subsequent lint/typecheck/Jest/Firestore rules/web export steps were skipped.
-- Remaining acceptance work: complete full CI, inspect callable deletion/export behavior and Firestore rules tests, document backup retention/manual platform checks, open PR #9, and merge only after all automated gates pass. Live Firebase emulator callable lifecycle, OAuth and native device tests are not available in this environment.
-
 ## Milestone 6 — Notifications and privacy lifecycle (implementation and automated validation complete)
 
 - Added owner-only `privacySettings/{uid}` persistence for daily check-in, predicted-period and estimated fertile-window reminders. All are disabled by default; neutral lock-screen copy is the default.
 - Added local iOS/Android scheduling, Android notification channel setup, permission-denied handling, optional explicit cycle-specific wording, no-prompt restore behavior and scoped cancellation that preserves unrelated notifications. Web stores preferences but reports local reminders as unsupported.
 - Settings derives cycle reminder dates from the cycle engine and actual period history. Predicted-period reminders are scheduled one day before the estimated next period; fertile-window reminders are scheduled for the estimated window start.
 - Added authenticated callable export and deletion. Export includes only the caller's own source data, safe invite metadata (never token hashes), owned/joined share metadata and projections the caller may view. Deletion requires recent authentication and removes both owned and joined share relationships without deleting another owner's source records.
-- Hardened partial-failure cleanup: an `accountDeletionJobs/{uid}` marker is written first; Firestore rules immediately block share/projection reads for the deleting account and its partners. Projections are deleted while share IDs remain queryable, then share documents are removed, so retries can finish cleanup without orphaning projections. Owners retain access to their own share metadata when a partner is deleting.
+- Hardened partial-failure cleanup: an `accountDeletionJobs/{uid}` marker is written first; Firestore rules immediately block share/projection reads for the deleting account and affected partners. Projections are deleted while share IDs remain queryable, then share documents are removed, so retries can finish cleanup without orphaning projections. Owners retain access to their own share metadata when a partner is deleting.
 - Final CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: 25 Jest suites / 136 tests; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines; 20 Firestore Emulator rules tests; Cloud Functions build/domain tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. The final workflow cleanup commit restores read-only `contents` permissions and removes all CI auto-commit steps.
-- No manual browser interaction, iOS/Android simulator/device launch, live OAuth, live Firebase deployment or callable Functions emulator lifecycle integration has been performed. Firebase backup retention and production retention policy still require configuration before production.
+- No manual browser interaction, iOS/Android simulator/device launch, live OAuth, live Firebase deployment or callable Functions emulator lifecycle integration test has been performed. Firebase backup retention and production data-retention policy still require configuration before production.
 
 ## Security and testing status
 
@@ -81,7 +71,7 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 2. Proceed to Milestone 7 full QA and hardening; audit the product spec, security rules, callable Functions and platform behavior.
 3. Keep external checks visible: live OAuth, callable Functions emulator integration, manual browser interaction, native simulator/device launch, backup-retention configuration and production deployment.
 
-## Milestone 3 — Cycle calculation engine (in progress)
+## Milestone 3 — Cycle calculation engine (merged)
 
 - Added pure date-only calendar arithmetic using UTC calendar-day operations, avoiding local timezone shifts.
 - Added deterministic insight calculation for recent observed cycle intervals, median cycle/period lengths, preference fallback, next-period estimate/range, estimated ovulation, fertile window, cycle day, phase and confidence reasons.
