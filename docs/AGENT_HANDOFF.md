@@ -178,7 +178,7 @@ A candidate SDK upgrade (`firebase-admin@14.7.0`, `firebase-functions@7.4.0`) pa
 
 Next steps:
 
-1. Run CI on the M8 branch and fix TypeScript, formatting, emulator startup, and integration failures.
+1. Open PR #11 from `milestone/08-integration-hardening` to `main`; wait for its checks and merge only if green.
 2. Check whether the Functions emulator's Node 22 runtime and transitive Firebase package engine warnings are acceptable; do not silently change the deployed runtime.
 3. Add production-only npm audit reports for root and Functions dependencies and assess remaining advisories.
 4. Continue Product Spec audit for accessibility, offline/error handling, export completeness, and account deletion recovery.
