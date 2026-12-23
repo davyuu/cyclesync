@@ -503,4 +503,46 @@ describe('Firestore owner profile rules', () => {
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-2')));
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-3')));
   });
+  it('keeps privacy settings owner-scoped and validates reminder preferences', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const strangerDb = testEnv
+      .authenticatedContext('stranger', { email: 'stranger@example.com' })
+      .firestore();
+    const settings = {
+      ownerId: 'owner',
+      dailyReminderEnabled: true,
+      dailyReminderHour: 20,
+      dailyReminderMinute: 30,
+      neutralNotificationContent: true,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    const settingsRef = doc(ownerDb, 'privacySettings/owner');
+
+    await assertSucceeds(setDoc(settingsRef, settings));
+    await assertSucceeds(getDoc(settingsRef));
+    await assertSucceeds(updateDoc(settingsRef, {
+      dailyReminderHour: 19,
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(getDoc(doc(strangerDb, 'privacySettings/owner')));
+    await assertFails(getDocs(collection(strangerDb, 'privacySettings')));
+    await assertFails(updateDoc(doc(strangerDb, 'privacySettings/owner'), {
+      dailyReminderEnabled: false,
+      updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(ownerDb, 'privacySettings/other'), {
+      ...settings,
+      ownerId: 'other',
+    }));
+    await assertFails(setDoc(doc(ownerDb, 'privacySettings/invalid'), {
+      ...settings,
+      dailyReminderHour: 24,
+    }));
+    await assertFails(getDoc(doc(ownerDb, 'accountDeletionJobs/owner')));
+    await assertFails(setDoc(doc(ownerDb, 'accountDeletionJobs/owner'), { status: 'pending' }));
+  });
+
 });
