@@ -90,11 +90,15 @@ test('verified owner can invite a partner, share a profile and revoke access', a
     await expect(partnerSession.page.getByText('A profile was shared with you')).toBeVisible();
     await expect(partnerSession.page.getByText('CycleSync Owner')).toBeVisible();
     await partnerSession.page.getByRole('button', { name: 'Accept invitation' }).click();
-    await expect(partnerSession.page.getByRole('heading', { name: 'Partner sharing' })).toBeVisible();
+    await expect(
+      partnerSession.page.getByRole('heading', { name: 'Partner sharing' }),
+    ).toBeVisible();
     await expect(partnerSession.page.getByText('CycleSync Owner')).toBeVisible();
     await partnerSession.page.getByRole('button', { name: 'View shared profile' }).click();
     await expect(partnerSession.page.getByText('Your access: CALENDAR')).toBeVisible();
-    await expect(partnerSession.page.getByRole('heading', { name: 'CycleSync Owner' })).toBeVisible();
+    await expect(
+      partnerSession.page.getByRole('heading', { name: 'CycleSync Owner' }),
+    ).toBeVisible();
 
     await page.goto('/partner');
     await expect(page.getByText(partner.email)).toBeVisible();
