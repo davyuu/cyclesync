@@ -1,6 +1,6 @@
-import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { getFirebaseClient } from '@/firebase/client';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import { getFirebaseFunctions } from '@/firebase/functions';
 import type { SharePermissionLevel } from './types';
 
@@ -29,9 +29,7 @@ export type ShareInvite = {
 };
 
 function getDatabase() {
-  const app = getFirebaseClient();
-  if (!app) throw new Error('Partner sharing is unavailable in mock mode.');
-  return getFirestore(app);
+  return getFirebaseFirestore();
 }
 
 function callable<TInput extends object, TOutput>(name: string, input: TInput) {
