@@ -181,6 +181,48 @@ service cloud.firestore {
         ]);
     }
 
+    function validPrivacySettings(uid) {
+      return request.resource.data.keys().hasAll([
+          'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
+          'dailyReminderMinute', 'neutralNotificationContent', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
+          'dailyReminderMinute', 'neutralNotificationContent', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == uid
+        && request.resource.data.dailyReminderEnabled is bool
+        && request.resource.data.dailyReminderHour is int
+        && request.resource.data.dailyReminderHour >= 0
+        && request.resource.data.dailyReminderHour <= 23
+        && request.resource.data.dailyReminderMinute is int
+        && request.resource.data.dailyReminderMinute >= 0
+        && request.resource.data.dailyReminderMinute <= 59
+        && request.resource.data.neutralNotificationContent is bool
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /privacySettings/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create: if isUser(uid) && validPrivacySettings(uid);
+      allow update: if isUser(uid)
+        && resource.data.ownerId == uid
+        && request.resource.data.ownerId == uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validPrivacySettings(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute',
+          'neutralNotificationContent', 'updatedAt'
+        ]);
+      allow delete: if isUser(uid) && resource.data.ownerId == uid;
+    }
+
+    match /accountDeletionJobs/{uid} {
+      allow read, write: if false;
+    }
+
     match /periodIndexes/{uid} {
       allow get: if isUser(uid);
       allow list: if false;
