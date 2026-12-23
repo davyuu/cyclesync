@@ -1,5 +1,5 @@
-import { getFirestore, doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
-import { getFirebaseClient } from '@/firebase/client';
+import { doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import {
   validateCycleProfileInput,
   type CycleProfileInput,
@@ -32,11 +32,7 @@ export type ProfileIdentity = {
 };
 
 function getDatabase() {
-  const app = getFirebaseClient();
-  if (!app) {
-    throw new Error('Profile storage is unavailable while development mock mode is enabled.');
-  }
-  return getFirestore(app);
+  return getFirebaseFirestore();
 }
 
 export async function getProfiles(uid: string): Promise<ProfileSnapshot> {
