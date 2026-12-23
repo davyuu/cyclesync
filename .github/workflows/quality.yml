@@ -27,6 +27,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Generate Functions lockfile candidate
+        run: npm install --package-lock-only --prefix functions --ignore-scripts --no-audit
+      - name: Upload Functions lockfile candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: functions-lockfile-m8
+          path: functions/package-lock.json
+          retention-days: 1
       - name: Install Cloud Functions dependencies
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
@@ -54,6 +62,10 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
+      - name: Diagnose integration test formatting
+        run: |
+          npx prettier --write functions/src/integration.test.ts
+          git diff -- functions/src/integration.test.ts
       - name: Check formatting
         run: npm run format:check
       - name: Lint
