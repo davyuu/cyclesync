@@ -7,7 +7,7 @@ on:
     branches: [main, 'milestone/**']
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: quality-${{ github.ref }}
@@ -24,6 +24,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Install Milestone 6 Expo modules
+        run: npx expo install expo-notifications expo-file-system expo-sharing
+      - name: Commit Milestone 6 dependency lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(deps): add notifications and export modules"
+            git push
+          fi
       - name: Install Cloud Functions dependencies
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
