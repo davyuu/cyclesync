@@ -1,4 +1,4 @@
-import { doc, getDoc, , serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { getFirebaseFirestore } from '@/firebase/firestore';
 import { DEFAULT_PRIVACY_SETTINGS, validatePrivacySettings, type PrivacySettings } from './types';
 
