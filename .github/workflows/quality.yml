@@ -44,14 +44,9 @@ jobs:
         run: npm audit --audit-level=critical
       - name: Report production dependency advisories
         run: |
-          mkdir -p /tmp/cyclesync-root-runtime /tmp/cyclesync-functions-runtime
-          cp package.json package-lock.json /tmp/cyclesync-root-runtime/
-          cp functions/package.json functions/package-lock.json /tmp/cyclesync-functions-runtime/
-          npm install --prefix /tmp/cyclesync-root-runtime --package-lock-only --omit=dev --ignore-scripts --no-audit
-          npm install --prefix /tmp/cyclesync-functions-runtime --package-lock-only --omit=dev --ignore-scripts --no-audit
-          npm audit --prefix /tmp/cyclesync-root-runtime --json > /tmp/root-runtime-audit.json || true
-          npm audit --prefix /tmp/cyclesync-functions-runtime --json > /tmp/functions-runtime-audit.json || true
-          node -e 'for (const [label, path] of [["Root", "/tmp/root-runtime-audit.json"], ["Functions", "/tmp/functions-runtime-audit.json"]]) { const a = require(path); console.log(`${label} production advisories:`, JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) console.log(`${label} ${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`); }'
+          npm audit --json > /tmp/root-audit.json || true
+          npm --prefix functions audit --json > /tmp/functions-audit.json || true
+          node -e 'for (const [label, auditPath, lockPath] of [["Root", "/tmp/root-audit.json", "./package-lock.json"], ["Functions", "/tmp/functions-audit.json", "./functions/package-lock.json"]]) { const a = require(auditPath); const lock = require(lockPath); const prod = new Set(Object.entries(lock.packages ?? {}).filter(([path, item]) => path.includes("node_modules/") && !item.dev && !item.devOptional).map(([path, item]) => item.name ?? path.slice(path.lastIndexOf("node_modules/") + 13))); const found = Object.entries(a.vulnerabilities ?? {}).filter(([name]) => prod.has(name)); const counts = found.reduce((all, [, v]) => (all[v.severity] = (all[v.severity] ?? 0) + 1, all), {}); console.log(`${label} production advisories:`, JSON.stringify(counts), `(${found.length} packages)`); for (const [name, v] of found) console.log(`${label} ${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`); }'
       - name: Verify Expo dependency compatibility
         run: npx expo install --check
       - name: Validate Expo app config
