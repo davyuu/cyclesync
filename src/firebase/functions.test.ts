@@ -28,7 +28,7 @@ describe('Firebase Functions client', () => {
   });
 
   it('initializes once and connects the configured development emulator', async () => {
-    await jest.isolateModulesAsync(async () => {
+    jest.isolateModules(() => {
       const app = { name: 'test-app' };
       const functions = { app };
       const client = jest.requireMock('@/firebase/client') as {
@@ -42,7 +42,7 @@ describe('Firebase Functions client', () => {
       sdk.getFunctions.mockReturnValue(functions);
       process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST = '127.0.0.1';
 
-      const { getFirebaseFunctions } = await import('./functions');
+      const { getFirebaseFunctions } = jest.requireActual('./functions') as typeof import('./functions');
       expect(getFirebaseFunctions()).toBe(functions);
       expect(getFirebaseFunctions()).toBe(functions);
       expect(sdk.getFunctions).toHaveBeenCalledTimes(1);
@@ -51,7 +51,7 @@ describe('Firebase Functions client', () => {
   });
 
   it('does not connect an emulator when no host is configured', async () => {
-    await jest.isolateModulesAsync(async () => {
+    jest.isolateModules(() => {
       const app = { name: 'test-app' };
       const functions = { app };
       const client = jest.requireMock('@/firebase/client') as {
@@ -65,7 +65,7 @@ describe('Firebase Functions client', () => {
       sdk.getFunctions.mockReturnValue(functions);
       delete process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST;
 
-      const { getFirebaseFunctions } = await import('./functions');
+      const { getFirebaseFunctions } = jest.requireActual('./functions') as typeof import('./functions');
       expect(getFirebaseFunctions()).toBe(functions);
       expect(sdk.connectFunctionsEmulator).not.toHaveBeenCalled();
     });
