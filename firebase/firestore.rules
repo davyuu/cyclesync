@@ -348,7 +348,12 @@ service cloud.firestore {
     function isShareOwner(shareId) {
       return signedIn()
         && shareExists(shareId)
-        && shareData(shareId).ownerId == request.auth.uid;
+        && shareData(shareId).ownerId == request.auth.uid
+        && !exists(/databases/$(database)/documents/accountDeletionJobs/$(request.auth.uid));
+    }
+
+    function accountIsDeleting(uid) {
+      return exists(/databases/$(database)/documents/accountDeletionJobs/$(uid));
     }
 
     function canReadShareProjection(shareId) {
@@ -356,6 +361,8 @@ service cloud.firestore {
         && shareExists(shareId)
         && shareData(shareId).status == 'active'
         && shareData(shareId).partnerId == request.auth.uid
+        && !accountIsDeleting(shareData(shareId).ownerId)
+        && !accountIsDeleting(shareData(shareId).partnerId)
         && resource.data.permissionLevel == shareData(shareId).permissionLevel
         && !resource.data.keys().hasAny([
           'privateNotes', 'sexualActivity', 'tokenHash', 'recipientEmailLower'
@@ -370,6 +377,9 @@ service cloud.firestore {
     match /shares/{shareId} {
       // Share metadata is readable by the owner and the invited partner; writes are callable-only.
       allow get, list: if signedIn()
+        && !accountIsDeleting(request.auth.uid)
+        && !accountIsDeleting(resource.data.ownerId)
+        && !accountIsDeleting(resource.data.partnerId)
         && (
           resource.data.ownerId == request.auth.uid
           || resource.data.partnerId == request.auth.uid
