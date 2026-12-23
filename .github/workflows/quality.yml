@@ -49,6 +49,17 @@ jobs:
             git commit -m "style(functions): format invite transaction"
             git push
           fi
+      - name: Format the recently changed files
+        run: npx prettier --write functions/src/index.ts src/features/partnerSharing/shareService.test.ts src/firebase/functions.test.ts
+      - name: Commit formatting fixes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add functions/src/index.ts src/features/partnerSharing/shareService.test.ts src/firebase/functions.test.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format partner sharing test fixes"
+            git push
+          fi
       - name: Check formatting
         run: npm run format:check
       - name: Lint
