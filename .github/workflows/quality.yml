@@ -53,6 +53,10 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
+      - name: Diagnose M9 documentation formatting (temporary, read-only)
+        run: |
+          npx prettier --write docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md
+          git diff -- docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md
       - name: Check formatting
         run: npm run format:check
       - name: Lint
