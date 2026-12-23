@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestones 0–7 are merged. Milestone 8 integration hardening is underway on `milestone/08-integration-hardening`. Milestones are progress reports, not approval gates.
+**Current phase:** Milestones 0–8 are merged. Milestone 9 UX resilience is in progress on `milestone/09-ux-resilience`. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -12,7 +12,8 @@
 - **Milestone 4 — Calendar and daily tracking:** Merged to `main` via PR #7 at merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`. Automated validation passed (19 Jest suites / 105 tests, 15 Firestore Emulator rules tests, Expo prebuild, lint, format, typecheck and web export). Manual browser/device checks remain unperformed.
 - **Milestone 5 — Partner sharing:** Merged to `main` via PR #8 on 2026-12-23 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated validation passed; callable lifecycle emulator end-to-end checks and manual platform testing remain outstanding.
 - **Milestone 6 — Notifications and privacy lifecycle:** Merged to `main` via PR #9 at merge commit `31396d05b547832c27afe4a9d8efca5f265df2ba`. Final push CI [#51265518758](https://github.com/davyuu/cyclesync/actions/runs/51265518758) and PR CI [#51266188027](https://github.com/davyuu/cyclesync/actions/runs/51266188027) passed: Cloud Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. The workflow uses Node 22 and read-only contents permission with no self-formatting commits. Manual browser/device, live OAuth, callable Functions emulator integration and production Firebase checks remain outstanding.
-- **Milestone 7 — Full QA and deployment readiness:** In progress on `milestone/07-final-qa`; full product-spec audit, web E2E coverage, accessibility and responsive QA are the focus. Production deployment remains separately gated.
+- **Milestone 7 — Full QA and CI hardening:** Merged via PR #10 at `9ba957d523aa6144b3cc59f094923af671933be9`. Reproducible Playwright installation, read-only CI permissions, signed-out route E2E coverage, Expo route registration and deep-link hosting fallbacks are included.
+- **Milestone 8 — Sharing lifecycle integration hardening:** Merged via PR #11 at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`. Auth + Functions + Firestore Emulator integration covers invitation identity/token hashing, invite acceptance, detailed projection privacy, cycle-profile projection refresh, permission downgrade, revocation, export completeness and partner account deletion isolation.
 
 ## Milestone 1 automated validation
 
@@ -175,3 +176,24 @@ Added a Firebase Auth + Firestore + Functions emulator integration test covering
 - partner account deletion preserving the owner's source data.
 
 The integration suite and CI wiring are complete and passed in [run #51415393969](https://github.com/davyuu/cyclesync/actions/runs/51415393969). Exact checks: 25 Jest suites / 136 tests; 20 Firestore rules tests; 1 Firebase Auth + Functions + Firestore emulator integration scenario; 6 Playwright Chromium tests; Functions build/tests; Expo config/prebuild; Prettier, ESLint, TypeScript and web export all passed. M8 now reports production dependency advisories by filtering the committed lockfiles' dev flags. Current production graph: root app 3 moderate packages (`expo`, `@expo/fingerprint`, `minimatch`), Functions 9 moderate packages in the `firebase-admin` / Google Cloud / `uuid <11.1.1` chain (GHSA-w5hq-g745-h8pq). No production high or critical advisories were found. The full root audit still reports 4 high and 20 moderate overall; the high findings are in test tooling (`jsdom` / `parse5`) rather than the production graph. M9 still needs accessibility/offline/error-state review and callable export/deletion partial-failure coverage.
+
+
+## Milestone 9 — UX resilience and accessibility (active branch)
+
+**Branch:** `milestone/09-ux-resilience`  
+**Base:** `main` at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`. The branch is 35 commits ahead of main before final formatting and documentation updates.
+
+Implemented:
+- Added WCAG AA contrast assertions for theme text and key foreground/background pairs; adjusted muted/secondary and period-marker text colors.
+- Added keyboard-focus and 320px viewport checks for the public sign-in screen.
+- Added accessible headings, button labels, tab labels and improved minimum touch targets for partner actions and period-history controls.
+- Added retryable profile/calendar/tracking loading errors and explicit loading accessibility labels.
+- Reworked dashboard/calendar/tracking data loading to asynchronous effect callbacks with cleanup, avoiding synchronous state updates inside effects.
+- Made Settings scrollable for its long preferences page and added accessible section headings.
+- Improved calendar day labels and selection semantics while keeping actual and predicted events distinct.
+
+Validation evidence: [Quality checks run #51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867) completed successfully on commit `395b606c1fd295721f65dffb9391c90a98ea2bf0`. It ran 26 Jest suites / 146 tests; 20 Firestore Emulator rules tests; one Auth + Functions + Firestore Emulator lifecycle suite; 8 Playwright Chromium tests; Cloud Functions install/audit/build/tests; Expo compatibility/config/iOS+Android prebuild; Prettier, ESLint, TypeScript and Expo web export. Production dependency audit: 3 moderate root runtime packages and 9 moderate Functions runtime packages; no production high/critical findings. Full root audit remains 4 high / 20 moderate / 0 critical.
+
+The green run included a temporary runner-only Prettier diagnostic that formatted source before the formatting check. That diagnostic has been removed from the committed workflow; the resulting formatting changes have now been committed to `app/(tabs)/_layout.tsx` and `app/(tabs)/calendar.tsx`. The final branch head still requires a clean full CI run without any formatting bootstrap before PR merge. GitHub API-authored commits did not produce a new push workflow run in this session; do not claim the final head is CI-verified yet.
+
+Remaining: open PR #12 and obtain green PR checks; extend authenticated browser E2E for onboarding, period CRUD, daily logs and partner workflows with emulator-backed auth; complete broader screen-reader and responsive visual review on real iOS/Android devices; reassess moderate production dependency advisories with committed lockfiles. Live Google OAuth, deployed Firebase, native device launch, manual UX review, backup-retention configuration and production deployment remain outstanding.
