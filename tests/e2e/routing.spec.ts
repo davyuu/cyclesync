@@ -13,6 +13,16 @@ test.describe('signed-out web experience', () => {
     ).toBeVisible();
   });
 
+  test('exposes a heading and keyboard-focusable sign-in action', async ({ page }) => {
+    await page.goto('/');
+
+    const heading = page.getByRole('heading', { name: 'A little more in tune with you.' });
+    const signInButton = page.getByRole('button', { name: 'Continue with Google' });
+    await expect(heading).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(signInButton).toBeFocused();
+  });
+
   test('protects the calendar route from signed-out visitors', async ({ page }) => {
     await page.goto('/calendar');
 
