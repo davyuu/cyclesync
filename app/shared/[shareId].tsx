@@ -128,8 +128,7 @@ export default function SharedProfileScreen() {
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
           </Text>
-        ) : null}
-        {summary ? (
+        ) : summary ? (
           <>
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>Current cycle status</Text>
