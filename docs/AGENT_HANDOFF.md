@@ -237,3 +237,27 @@ Next actions:
 5. If the candidate cannot be adopted safely, document the residual risk and mitigation rather than forcing dependency upgrades.
 
 Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
+
+
+## Latest handoff checkpoint — M10 dependency remediation validated (2026-12-23)
+
+Branch: `milestone/10-dependency-security`  
+Latest validated head: `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`  
+Clean full CI: [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) — passed.
+
+M10 implementation:
+
+- `functions/package.json` now declares `firebase-admin@^14.7.0` and `firebase-functions@^7.4.0`; the committed exact lockfile resolves Admin 14.7.0 and Functions 7.4.1.
+- Functions production audit reports 0 vulnerabilities. Clean Functions `npm ci`, build/domain tests and Auth + Functions + Firestore Emulator lifecycle integration pass.
+- `.github/workflows/quality.yml` now gates high/critical advisories in both root and Functions production dependency graphs. The final clean CI run passed root and Functions install, audit gates, Expo config/prebuild, Prettier, lint, typecheck, 26 Jest suites / 146 tests, 20 Firestore rules tests, Functions emulator integration, web export and 8 Playwright Chromium tests.
+- Root production graph still has 3 moderate advisories (Expo / @expo/fingerprint / minimatch). Full root audit reports 4 high / 20 moderate / 0 critical across all dependencies. High findings are in development/test packages. Do not say the repository is vulnerability-free.
+- Functions install on Node 22 still emits EBADENGINE warnings for `@firebase/component@0.7.6`, `@firebase/database@1.1.8`, `@firebase/database-compat@2.1.10` and `@firebase/util@1.15.4` (each requires Node >=24.12.0). Firebase Admin 14.7 docs state Node 22+ support; Firebase Functions' runtime guide currently lists Node 22/20. Emulator lifecycle tests pass on Node 22. Keep this warning visible and do not change the configured runtime without explicit official Firebase runtime support confirmation.
+- Temporary M10 lockfile-generation and formatting diagnostic workflows have been deleted. CI remains read-only; the exact generated lockfile was committed through the normal GitHub contents path.
+
+Next:
+
+1. Open PR #13 from this branch to main and merge only after PR checks are green.
+2. Start M11 authenticated browser E2E: onboarding, period CRUD, daily tracking and partner invite/accept/revoke with emulator-backed auth. Current Playwright suite remains signed-out only (8 tests).
+3. Keep root moderate advisories and Node 22 transitive engine mismatch as explicit release risks; do not deploy or upgrade runtime.
+
+Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
