@@ -132,6 +132,7 @@ describe('partner sharing client service', () => {
     await declineShareInvite('b'.repeat(43));
     expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'listShareInvites');
     expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'createShareInvite');
+    expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'previewShareInvite');
     expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'acceptShareInvite');
     expect(mockHttpsCallable).toHaveBeenCalledWith(
       { name: 'test-functions' },
