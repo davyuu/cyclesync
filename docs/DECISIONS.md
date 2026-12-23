@@ -63,4 +63,4 @@ Data export is an authenticated callable and returns only the caller's account, 
 
 ## D-016 — Dependency audit residual risk
 
-The full npm dependency audit currently reports 15 high and 19 moderate advisories, with zero critical. The CI critical-advisory gate passes, but this does not mean the dependency tree is vulnerability-free. Remaining advisories require focused review and remediation before production release; forced upgrades that downgrade the Expo SDK are not accepted as a blanket fix.
+The full npm dependency audit currently reports 16 high and 19 moderate advisories, with zero critical. The CI critical-advisory gate passes, but this does not mean the dependency tree is vulnerability-free. Remaining advisories require focused review and remediation before production release; forced upgrades that downgrade the Expo SDK are not accepted as a blanket fix.
