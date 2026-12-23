@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const apiKey = 'e2e-placeholder-api-key';
 const password = 'CycleSync-E2E-Password-2026!';
 
-async function createEmulatorUser(request: Parameters<Parameters<typeof test>[1]>[0]['request']) {
+async function createEmulatorUser(request: APIRequestContext) {
   const email = `cyclesync-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
   const response = await request.post(
     `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=${apiKey}`,
