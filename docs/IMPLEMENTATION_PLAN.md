@@ -185,11 +185,11 @@ Acceptance evidence includes the Auth + Functions + Firestore Emulator lifecycle
 ## Milestone 9 — UX resilience and accessibility
 
 **Branch:** `milestone/09-ux-resilience`  
-**Status:** Implementation in progress; final clean-head CI and PR merge pending.
+**Status:** Merged via PR #12 at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`.
 
 Scope: improve screen-reader semantics, keyboard operation, minimum touch targets and text contrast; make dashboard/calendar/tracking loading failures recoverable; avoid synchronous state updates inside effects; verify sign-in usability at narrow mobile widths; improve accessible calendar day labels and actual/predicted distinctions.
 
-Automated acceptance evidence from [CI run #51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867): 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export. This run used a temporary runner-only Prettier diagnostic; the diagnostic is removed and the formatted source files are committed. A clean final-head CI run without formatting mutations is required before merge.
+Clean final-head acceptance evidence from [CI run #51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296): 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export. No formatting bootstrap was used.
 
 Further acceptance work: add signed-in E2E for onboarding, period CRUD, daily tracking and partner sharing with emulator-backed auth; complete manual screen-reader/visual responsive checks on iOS and Android; assess and remediate production dependency advisories with committed lockfiles; keep live OAuth, Firebase deployment, device launch, backup retention and production deployment as external checks.
 
@@ -203,14 +203,16 @@ Deliver accessible semantics, keyboard navigation, WCAG AA text contrast, minimu
 ## Milestone 10 — Dependency security remediation
 
 **Branch:** `milestone/10-dependency-security`  
-**Status:** In progress. Production advisory baseline and upgrade candidates are documented in D-016. Current root and Functions production dependencies still have moderate advisories; no fix is claimed yet.
+**Status:** Implementation and clean push CI complete on `milestone/10-dependency-security`; PR #13 and merge are next. Functions production audit is clean (0 vulnerabilities); root production retains 3 moderate advisories, with no high/critical findings. Four transitive Firebase packages still declare Node >=24.12.0 while the Functions runtime is Node 22. See D-016.
 
 Acceptance:
 
 - Review every production advisory and affected dependency path; prioritize known security advisories and supported upstream patches.
 - Keep root Expo/React Native package compatibility intact; do not apply blanket `npm audit fix --force`.
-- Evaluate Firebase Admin / Functions candidate upgrade and Node 22 engine compatibility.
-- Commit each manifest and its exact generated lockfile together. CI remains read-only and must validate using clean `npm ci`.
-- Run Functions build/domain tests and Auth + Functions + Firestore Emulator integration; run full root CI and production-only audits.
-- Document any remaining advisory with affected path, exploit preconditions, mitigation and release decision.
+- Upgrade to `firebase-admin@14.7.0` and `firebase-functions@7.4.1`; exact manifest and lockfile are committed together.
+- Clean Functions `npm ci`, production audit (0 vulnerabilities), build/domain tests and Auth + Functions + Firestore Emulator lifecycle tests pass.
+- Add high/critical production advisory gates for root and Functions. Full root audit remains 4 high / 20 moderate / 0 critical; root production graph remains 3 moderate.
+- Node 22 install warns for four transitive `@firebase/*` packages declaring Node >=24.12.0. Emulator tests pass on Node 22, but this engine mismatch remains a release caveat; no runtime upgrade is made.
+- Full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Functions emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/audit, Expo prebuild, lint, typecheck, format and web export.
+- Keep root moderate advisories and Node engine warnings documented; do not describe the whole repository as vulnerability-free.
 - No production deployment or runtime upgrade without explicit approval.
