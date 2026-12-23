@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestone 5 is merged. Milestone 6 notifications and privacy lifecycle implementation is on `milestone/06-notifications`; final validation and PR are in progress. Milestones are progress reports, not approval gates.
+**Current phase:** Milestone 5 is merged. Milestone 6 implementation and automated validation are complete on `milestone/06-notifications`; PR creation is next. Milestone 7 full QA is the next implementation phase. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -11,7 +11,7 @@
 - **Milestone 3 — Cycle calculation engine:** Merged to `main` via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Final push and PR workflows passed: 16 Jest suites / 80 tests, 97.5% statements, 95.23% branches, 98.43% functions, 98.83% lines, plus 9/9 Firestore rules tests, Expo prebuild, lint, format, typecheck and web export.
 - **Milestone 4 — Calendar and daily tracking:** Merged to `main` via PR #7 at merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`. Automated validation passed (19 Jest suites / 105 tests, 15 Firestore Emulator rules tests, Expo prebuild, lint, format, typecheck and web export). Manual browser/device checks remain unperformed.
 - **Milestone 5 — Partner sharing:** Merged to `main` via PR #8 on 2026-12-23 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated validation passed; callable lifecycle emulator end-to-end checks and manual platform testing remain outstanding.
-- **Milestone 6 — Notifications and privacy lifecycle:** Implementation pushed to `milestone/06-notifications`; automated CI is being repaired. Latest pre-repair run #51220217613 failed only at formatting because `docs/DECISIONS.md` and `docs/PRIVACY_AND_SECURITY.md` were not formatted. No PR exists yet.
+- **Milestone 6 — Notifications and privacy lifecycle:** Implementation and automated validation complete on `milestone/06-notifications`. Final implementation CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: Cloud Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. The workflow now uses Node 22 and read-only contents permission with no self-formatting commits. PR creation is next. Manual browser/device, live OAuth, callable Functions emulator integration and production Firebase checks remain outstanding.
 - **Milestone 7 — Full QA and deployment readiness:** Planned.
 
 ## Milestone 1 automated validation
@@ -57,6 +57,16 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Latest pre-repair CI run #51220217613: Cloud Functions build/tests, dependency critical-audit gates, Expo dependency check/config and native prebuild passed. Formatting failed because only `docs/DECISIONS.md` and `docs/PRIVACY_AND_SECURITY.md` were unformatted; subsequent lint/typecheck/Jest/Firestore rules/web export steps were skipped.
 - Remaining acceptance work: complete full CI, inspect callable deletion/export behavior and Firestore rules tests, document backup retention/manual platform checks, open PR #9, and merge only after all automated gates pass. Live Firebase emulator callable lifecycle, OAuth and native device tests are not available in this environment.
 
+## Milestone 6 — Notifications and privacy lifecycle (implementation and automated validation complete)
+
+- Added owner-only `privacySettings/{uid}` persistence for daily check-in, predicted-period and estimated fertile-window reminders. All are disabled by default; neutral lock-screen copy is the default.
+- Added local iOS/Android scheduling, Android notification channel setup, permission-denied handling, optional explicit cycle-specific wording, no-prompt restore behavior and scoped cancellation that preserves unrelated notifications. Web stores preferences but reports local reminders as unsupported.
+- Settings derives cycle reminder dates from the cycle engine and actual period history. Predicted-period reminders are scheduled one day before the estimated next period; fertile-window reminders are scheduled for the estimated window start.
+- Added authenticated callable export and deletion. Export includes only the caller's own source data, safe invite metadata (never token hashes), owned/joined share metadata and projections the caller may view. Deletion requires recent authentication and removes both owned and joined share relationships without deleting another owner's source records.
+- Hardened partial-failure cleanup: an `accountDeletionJobs/{uid}` marker is written first; Firestore rules immediately block share/projection reads for the deleting account and its partners. Projections are deleted while share IDs remain queryable, then share documents are removed, so retries can finish cleanup without orphaning projections. Owners retain access to their own share metadata when a partner is deleting.
+- Final CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: 25 Jest suites / 136 tests; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines; 20 Firestore Emulator rules tests; Cloud Functions build/domain tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. The final workflow cleanup commit restores read-only `contents` permissions and removes all CI auto-commit steps.
+- No manual browser interaction, iOS/Android simulator/device launch, live OAuth, live Firebase deployment or callable Functions emulator lifecycle integration has been performed. Firebase backup retention and production retention policy still require configuration before production.
+
 ## Security and testing status
 
 - M1 automated CI is green; live OAuth and device checks are pending external development setup.
@@ -67,7 +77,7 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 
 ## Next implementation work
 
-1. Complete Milestone 6 CI, fix all failures, create PR #9, and merge after reviewable automated validation.
+1. Open PR #9 for Milestone 6 against `main`, validate the PR workflow and merge after all checks pass.
 2. Proceed to Milestone 7 full QA and hardening; audit the product spec, security rules, callable Functions and platform behavior.
 3. Keep external checks visible: live OAuth, callable Functions emulator integration, manual browser interaction, native simulator/device launch, backup-retention configuration and production deployment.
 
