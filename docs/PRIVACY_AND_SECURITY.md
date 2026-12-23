@@ -116,3 +116,13 @@ Use Firebase Emulator Suite tests to verify:
 - Unknown fields and paths default to denied.
 
 **Do not pass the partner-sharing milestone if any security test fails.** Do not describe rules as secure until emulator tests have run and evidence is recorded.
+
+
+## 10. Milestone 6 implementation notes
+
+- Notification preferences are stored in owner-only `privacySettings/{uid}` documents. Daily check-in, predicted-period and estimated fertile-window reminders are all opt-in and default off.
+- Reminders are scheduled locally on iOS/Android. CycleSync cancels only notifications tagged with its own reminder kinds; it does not cancel unrelated app notifications. Web records preferences but does not claim local reminder support.
+- Notification content is neutral by default. Cycle-specific period/fertile wording is used only when the user explicitly disables neutral notification content. No push token or notification payload is stored server-side.
+- Data export is an authenticated callable scoped to the caller. It includes the caller's own source data (including their private notes/sexual-activity details), safe sharing/invitation metadata without token hashes, and active shared projections the caller is entitled to view.
+- Account deletion requires a recent sign-in (five-minute auth-time window), removes shares involving the account and their projections before deleting the account's own source records and Firebase Auth identity. A partner's deletion removes their membership/projection only; it never deletes another owner's profile or source records.
+- Firebase-managed backup retention and production data-retention policy remain to be configured/documented before production deployment.
