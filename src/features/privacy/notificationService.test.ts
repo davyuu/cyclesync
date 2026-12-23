@@ -81,6 +81,42 @@ describe('local reminder scheduling', () => {
     );
   });
 
+  it('schedules opted-in period and fertile-window reminders without sensitive default copy', async () => {
+    await expect(
+      syncDailyReminder(
+        {
+          ...DEFAULT_PRIVACY_SETTINGS,
+          periodReminderEnabled: true,
+          fertileWindowReminderEnabled: true,
+        },
+        {
+          nextPeriodDate: '2027-01-10',
+          fertileWindowStartDate: '2027-01-05',
+        },
+      ),
+    ).resolves.toEqual({ supported: true, scheduled: true });
+
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          data: { kind: 'period-reminder' },
+          body: 'A reminder is ready when you are.',
+        }),
+        trigger: expect.objectContaining({ type: 'date' }),
+      }),
+    );
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          data: { kind: 'fertile-window-reminder' },
+          body: 'A reminder is ready when you are.',
+        }),
+        trigger: expect.objectContaining({ type: 'date' }),
+      }),
+    );
+  });
+
   it('does not schedule when notification permission is denied', async () => {
     jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
       granted: false,
