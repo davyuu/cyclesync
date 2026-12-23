@@ -49,6 +49,56 @@ describe('privacy settings service', () => {
     });
   });
 
+  it('rejects blank account IDs before reading or writing', async () => {
+    await expect(getPrivacySettings('  ')).rejects.toThrow('signed-in account');
+    await expect(savePrivacySettings('  ', DEFAULT_PRIVACY_SETTINGS)).rejects.toThrow(
+      'signed-in account',
+    );
+    expect(getDoc).not.toHaveBeenCalled();
+    expect(setDoc).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when Firebase is unavailable in mock mode', async () => {
+    (getFirebaseClient as jest.Mock).mockReturnValue(null);
+    await expect(getPrivacySettings('owner')).rejects.toThrow('development mock mode');
+  });
+
+  it('normalizes stored reminder fields and falls back for invalid time values', async () => {
+    (getDoc as jest.Mock).mockResolvedValue({
+      exists: () => true,
+      data: () => ({
+        dailyReminderEnabled: true,
+        dailyReminderHour: 7,
+        dailyReminderMinute: '30',
+        periodReminderEnabled: false,
+        fertileWindowReminderEnabled: true,
+        neutralNotificationContent: false,
+      }),
+    });
+
+    await expect(getPrivacySettings('owner')).resolves.toEqual({
+      dailyReminderEnabled: true,
+      dailyReminderHour: 7,
+      dailyReminderMinute: DEFAULT_PRIVACY_SETTINGS.dailyReminderMinute,
+      periodReminderEnabled: false,
+      fertileWindowReminderEnabled: true,
+      neutralNotificationContent: false,
+    });
+  });
+
+  it('sets creation time when saving a new privacy document', async () => {
+    (getDoc as jest.Mock).mockResolvedValue({ exists: () => false, data: () => ({}) });
+    await savePrivacySettings('owner', DEFAULT_PRIVACY_SETTINGS);
+    expect(setDoc).toHaveBeenCalledWith(
+      'privacy-ref',
+      expect.objectContaining({
+        ownerId: 'owner',
+        createdAt: 'server-time',
+        updatedAt: 'server-time',
+      }),
+    );
+  });
+
   it('rejects invalid settings before writing', async () => {
     await expect(
       savePrivacySettings('owner', { ...DEFAULT_PRIVACY_SETTINGS, dailyReminderHour: 25 }),
