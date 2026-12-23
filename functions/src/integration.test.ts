@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { deleteApp, getApp, getApps, initializeApp } from 'firebase-admin/app';
 
 const projectId = process.env.GCLOUD_PROJECT ?? 'demo-cyclesync';
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';
@@ -156,7 +156,7 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
   });
 
   after(async () => {
-    await app.delete();
+    await deleteApp(app);
   });
 
   it('enforces invite identity, creates projections, applies permission changes, revokes access and preserves owner data on partner deletion', async () => {
