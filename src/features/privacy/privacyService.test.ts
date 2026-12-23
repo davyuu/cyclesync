@@ -41,6 +41,8 @@ describe('privacy settings service', () => {
       dailyReminderEnabled: true,
       dailyReminderHour: 19,
       dailyReminderMinute: 0,
+      periodReminderEnabled: false,
+      fertileWindowReminderEnabled: false,
       neutralNotificationContent: true,
       createdAt: 'original-created-at',
       updatedAt: 'server-time',
