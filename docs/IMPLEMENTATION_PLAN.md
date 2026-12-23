@@ -217,7 +217,6 @@ Acceptance:
 - Keep root moderate advisories and Node engine warnings documented; do not describe the whole repository as vulnerability-free.
 - No production deployment or runtime upgrade without explicit approval.
 
-
 ## Milestone 11 — Authenticated browser E2E
 
 **Branch:** `milestone/11-authenticated-e2e-v2` (branched from M10-merged main)  
