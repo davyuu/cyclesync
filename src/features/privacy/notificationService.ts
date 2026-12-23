@@ -1,7 +1,7 @@
 import { AndroidImportance } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { addDays } from '@/features/cycles/dateOnly';
+import { addDays, type DateOnly } from '@/features/cycles/dateOnly';
 import type { CycleInsights } from '@/features/cycles/cycleEngine';
 import type { PrivacySettings } from './types';
 
@@ -140,9 +140,12 @@ export async function syncDailyReminder(
   dates: CycleReminderDates = {},
 ): Promise<ReminderSyncResult> {
   const insights = {
-    nextPeriodDate: dates.nextPeriodDate ?? null,
+    nextPeriodDate: (dates.nextPeriodDate ?? null) as DateOnly | null,
     fertileWindow: dates.fertileWindowStartDate
-      ? { start: dates.fertileWindowStartDate, end: dates.fertileWindowStartDate }
+      ? {
+          start: dates.fertileWindowStartDate as DateOnly,
+          end: dates.fertileWindowStartDate as DateOnly,
+        }
       : null,
   };
   return syncCycleReminders(settings, insights, true);
