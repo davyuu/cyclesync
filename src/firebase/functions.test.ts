@@ -22,7 +22,9 @@ describe('Firebase Functions client', () => {
         getFirebaseClient: jest.Mock;
       };
       client.getFirebaseClient.mockReturnValue(null);
-      const { getFirebaseFunctions } = jest.requireActual('./functions') as typeof import('./functions');
+      const { getFirebaseFunctions } = jest.requireActual(
+        './functions',
+      ) as typeof import('./functions');
       expect(() => getFirebaseFunctions()).toThrow('mock mode');
     });
   });
@@ -42,7 +44,9 @@ describe('Firebase Functions client', () => {
       sdk.getFunctions.mockReturnValue(functions);
       process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST = '127.0.0.1';
 
-      const { getFirebaseFunctions } = jest.requireActual('./functions') as typeof import('./functions');
+      const { getFirebaseFunctions } = jest.requireActual(
+        './functions',
+      ) as typeof import('./functions');
       expect(getFirebaseFunctions()).toBe(functions);
       expect(getFirebaseFunctions()).toBe(functions);
       expect(sdk.getFunctions).toHaveBeenCalledTimes(1);
@@ -65,7 +69,9 @@ describe('Firebase Functions client', () => {
       sdk.getFunctions.mockReturnValue(functions);
       delete process.env.EXPO_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_HOST;
 
-      const { getFirebaseFunctions } = jest.requireActual('./functions') as typeof import('./functions');
+      const { getFirebaseFunctions } = jest.requireActual(
+        './functions',
+      ) as typeof import('./functions');
       expect(getFirebaseFunctions()).toBe(functions);
       expect(sdk.connectFunctionsEmulator).not.toHaveBeenCalled();
     });
