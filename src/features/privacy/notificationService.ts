@@ -7,12 +7,21 @@ export type ReminderSyncResult =
   | { supported: true; scheduled: false; reason: 'permission-denied' }
   | { supported: true; scheduled: true };
 
+async function cancelCycleSyncDailyReminders() {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((item) => item.content.data?.kind === 'daily-check-in')
+      .map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier)),
+  );
+}
+
 export async function syncDailyReminder(settings: PrivacySettings): Promise<ReminderSyncResult> {
   if (Platform.OS === 'web') {
     return { supported: false, scheduled: false, reason: 'web' };
   }
 
-  await Notifications.cancelAllScheduledNotificationsAsync();
+  await cancelCycleSyncDailyReminders();
   if (!settings.dailyReminderEnabled) {
     return { supported: true, scheduled: false };
   }
@@ -52,6 +61,6 @@ export async function syncDailyReminder(settings: PrivacySettings): Promise<Remi
 
 export async function cancelDailyReminder(): Promise<void> {
   if (Platform.OS !== 'web') {
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await cancelCycleSyncDailyReminders();
   }
 }
