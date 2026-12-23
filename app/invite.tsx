@@ -44,12 +44,14 @@ export default function InviteScreen() {
         }
       })
       .catch((previewError) => {
-        if (active)
+        if (active) {
           setError(
             previewError instanceof Error
               ? previewError.message
               : 'This invitation is unavailable.',
           );
+          setPreviewToken(token);
+        }
       });
     return () => {
       active = false;
