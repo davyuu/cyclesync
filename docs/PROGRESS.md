@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestones 0–8 are merged. Milestone 9 UX resilience is in progress on `milestone/09-ux-resilience`. Milestones are progress reports, not approval gates.
+**Current phase:** Milestones 0–9 are merged. Milestone 10 dependency security remediation is in progress on `milestone/10-dependency-security`. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -14,6 +14,8 @@
 - **Milestone 6 — Notifications and privacy lifecycle:** Merged to `main` via PR #9 at merge commit `31396d05b547832c27afe4a9d8efca5f265df2ba`. Final push CI [#51265518758](https://github.com/davyuu/cyclesync/actions/runs/51265518758) and PR CI [#51266188027](https://github.com/davyuu/cyclesync/actions/runs/51266188027) passed: Cloud Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. The workflow uses Node 22 and read-only contents permission with no self-formatting commits. Manual browser/device, live OAuth, callable Functions emulator integration and production Firebase checks remain outstanding.
 - **Milestone 7 — Full QA and CI hardening:** Merged via PR #10 at `9ba957d523aa6144b3cc59f094923af671933be9`. Reproducible Playwright installation, read-only CI permissions, signed-out route E2E coverage, Expo route registration and deep-link hosting fallbacks are included.
 - **Milestone 8 — Sharing lifecycle integration hardening:** Merged via PR #11 at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`. Auth + Functions + Firestore Emulator integration covers invitation identity/token hashing, invite acceptance, detailed projection privacy, cycle-profile projection refresh, permission downgrade, revocation, export completeness and partner account deletion isolation.
+- **Milestone 9 — UX resilience and accessibility:** Merged via PR #12 at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. Clean final-head CI [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed on `ee1f043808f5b79086cc613617a065273a2db166`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth + Functions + Firestore Emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, Prettier, ESLint, TypeScript and web export.
+- **Milestone 10 — Dependency security remediation:** In progress on `milestone/10-dependency-security`. The current manifests and committed lockfiles retain the known advisory-bearing SDK versions. A prior ephemeral candidate (`firebase-admin@14.7.0`, `firebase-functions@7.4.0`) passed build and emulator tests and cleared the Functions advisories, but its generated lockfile was not committed. Do not claim remediation until the matching lockfile and clean reproducible CI are committed. Current blocker: the available GitHub editing interface cannot safely generate/commit npm lockfiles; CI must remain read-only and use `npm ci` per D-017.
 
 ## Milestone 1 automated validation
 
@@ -197,3 +199,19 @@ Validation evidence: [Quality checks run #51421187867](https://github.com/davyuu
 The green run included a temporary runner-only Prettier diagnostic that formatted source before the formatting check. That diagnostic has been removed from the committed workflow; the resulting formatting changes have now been committed to `app/(tabs)/_layout.tsx` and `app/(tabs)/calendar.tsx`. The final branch head still requires a clean full CI run without any formatting bootstrap before PR merge. GitHub API-authored commits did not produce a new push workflow run in this session; do not claim the final head is CI-verified yet.
 
 Remaining: open PR #12 and obtain green PR checks; extend authenticated browser E2E for onboarding, period CRUD, daily logs and partner workflows with emulator-backed auth; complete broader screen-reader and responsive visual review on real iOS/Android devices; reassess moderate production dependency advisories with committed lockfiles. Live Google OAuth, deployed Firebase, native device launch, manual UX review, backup-retention configuration and production deployment remain outstanding.
+
+
+## Milestone 9 — UX resilience and accessibility (merged)
+
+- Merged PR #12 to `main` at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`.
+- Clean final-head CI [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed on `ee1f043808f5b79086cc613617a065273a2db166`: 26 Jest suites / 146 tests; 20 Firestore Emulator rules tests; one Auth + Functions + Firestore Emulator lifecycle suite; 8 Playwright Chromium tests; Cloud Functions build/tests; Expo compatibility/config/iOS+Android prebuild; Prettier, ESLint, TypeScript and web export.
+- Accessibility work includes WCAG AA shared-theme contrast assertions, keyboard-focus and 320px sign-in checks, semantic labels/headings, larger touch targets, retryable load errors, cleanup-safe async effects and accessible calendar date semantics.
+- The final clean workflow passed without the temporary formatter diagnostic. Main post-merge CI [#51430002814](https://github.com/davyuu/cyclesync/actions/runs/51430002814) was still running at this checkpoint.
+
+## Milestone 10 — Dependency security remediation (active)
+
+- Started `milestone/10-dependency-security` from the M9 merge commit `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`.
+- Reconfirmed the repository's dependency audit reporting is already part of `.github/workflows/quality.yml`; it reports full root advisories, gates critical findings, and filters production packages using committed lockfile `dev` / `devOptional` flags. Functions audit is separately run with the Functions lockfile.
+- Current audit baseline remains D-016: root production graph has 3 moderate packages; Functions production graph has 9 moderate packages, including the transitive `uuid` GHSA-w5hq-g745-h8pq path; full root audit reports 4 high / 20 moderate / 0 critical, with high findings in dev/test packages.
+- Candidate Firebase Admin / Functions SDK versions `14.7.0` / `7.4.0` were previously tested in an ephemeral generated lockfile and passed Functions build plus emulator integration, clearing the Functions advisories. They are not adopted because the corresponding committed Functions lockfile was not produced. The existing CI intentionally has read-only contents permissions and runs `npm ci`; do not weaken this to let CI write dependency files.
+- Next: obtain a reproducible lockfile generated from the exact candidate manifest in a local Node/npm environment, review Node 22 engine compatibility and SDK breaking changes, run `npm ci`, Functions unit/build/emulator integration, root CI and production audits, then commit manifest + lockfile together. If a candidate remains incompatible, identify the minimal transitive override with tests rather than forcing a broad upgrade.
