@@ -20,6 +20,11 @@ jobs:
           cache-dependency-path: functions/package-lock.json
       - name: Generate exact Functions lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --prefix functions
+      - name: Emit generated lockfile for agent commit
+        run: |
+          echo "CYCLESYNC_LOCKFILE_BEGIN"
+          cat functions/package-lock.json
+          echo "CYCLESYNC_LOCKFILE_END"
       - name: Clean install from generated lockfile
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit production Functions dependencies
