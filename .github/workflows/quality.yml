@@ -42,12 +42,14 @@ jobs:
           node -e 'const a = require("/tmp/npm-audit.json"); const entries = Object.entries(a.vulnerabilities ?? {}); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of entries) { const via = v.via.map((item) => typeof item === "string" ? item : item.name).join(", "); console.log(`${name}: ${v.severity}; direct=${v.isDirect}; range=${v.range}; via=${via}; fix=${JSON.stringify(v.fixAvailable)}`); }'
       - name: Check critical dependency advisories
         run: npm audit --audit-level=critical
-      - name: Report omit-dev dependency audit
+      - name: Report runtime dependency advisory scope
         run: |
-          npm audit --omit=dev --json > /tmp/npm-production-audit.json || true
-          node -e 'const a = require("/tmp/npm-production-audit.json"); console.log("Root production audit:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
-          npm --prefix functions audit --omit=dev --json > /tmp/functions-production-audit.json || true
-          node -e 'const a = require("/tmp/functions-production-audit.json"); console.log("Functions production audit:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
+          npm audit --json > /tmp/root-audit.json || true
+          npm ls --omit=dev --all --json > /tmp/root-runtime-tree.json || true
+          node -e 'const a = require("/tmp/root-audit.json"); const t = require("/tmp/root-runtime-tree.json"); const names = new Set(); const walk = (deps) => { for (const [name, item] of Object.entries(deps ?? {})) { names.add(name); walk(item.dependencies); } }; walk(t.dependencies); const found = Object.entries(a.vulnerabilities ?? {}).filter(([name]) => names.has(name)); console.log("Root runtime graph advisories:", found.length); for (const [name, v] of found) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
+          npm --prefix functions audit --json > /tmp/functions-audit.json || true
+          npm --prefix functions ls --omit=dev --all --json > /tmp/functions-runtime-tree.json || true
+          node -e 'const a = require("/tmp/functions-audit.json"); const t = require("/tmp/functions-runtime-tree.json"); const names = new Set(); const walk = (deps) => { for (const [name, item] of Object.entries(deps ?? {})) { names.add(name); walk(item.dependencies); } }; walk(t.dependencies); const found = Object.entries(a.vulnerabilities ?? {}).filter(([name]) => names.has(name)); console.log("Functions runtime graph advisories:", found.length); for (const [name, v] of found) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
       - name: Verify Expo dependency compatibility
         run: npx expo install --check
       - name: Validate Expo app config
