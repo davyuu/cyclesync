@@ -42,6 +42,12 @@ jobs:
           node -e 'const a = require("/tmp/npm-audit.json"); const entries = Object.entries(a.vulnerabilities ?? {}); console.log("Audit totals:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of entries) { const via = v.via.map((item) => typeof item === "string" ? item : item.name).join(", "); console.log(`${name}: ${v.severity}; direct=${v.isDirect}; range=${v.range}; via=${via}; fix=${JSON.stringify(v.fixAvailable)}`); }'
       - name: Check critical dependency advisories
         run: npm audit --audit-level=critical
+      - name: Report production dependency audit
+        run: |
+          npm audit --omit=dev --json > /tmp/npm-production-audit.json || true
+          node -e 'const a = require("/tmp/npm-production-audit.json"); console.log("Root production audit:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
+          npm --prefix functions audit --omit=dev --json > /tmp/functions-production-audit.json || true
+          node -e 'const a = require("/tmp/functions-production-audit.json"); console.log("Functions production audit:", JSON.stringify(a.metadata?.vulnerabilities ?? {})); for (const [name, v] of Object.entries(a.vulnerabilities ?? {})) console.log(`${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`);'
       - name: Verify Expo dependency compatibility
         run: npx expo install --check
       - name: Validate Expo app config
