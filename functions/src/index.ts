@@ -804,7 +804,10 @@ export const deleteMyAccount = onCall({ region: REGION, timeoutSeconds: 540 }, a
     })),
   );
 
-  // Removing the share documents first makes every partner projection unreadable immediately.
+  // The deletion-job marker blocks projection reads in Firestore rules immediately.
+  // Remove projections while share IDs are still queryable so a retry can finish cleanup.
+  for (const shareId of shareIds) await deleteShareProjection(shareId);
+
   for (let offset = 0; offset < shareIds.length; offset += 450) {
     const batch = db.batch();
     shareIds.slice(offset, offset + 450).forEach((shareId) => {
@@ -812,7 +815,6 @@ export const deleteMyAccount = onCall({ region: REGION, timeoutSeconds: 540 }, a
     });
     await batch.commit();
   }
-  for (const shareId of shareIds) await deleteShareProjection(shareId);
 
   const inviteIds = new Set([
     ...outgoingInvites.docs.map((invite) => invite.id),
