@@ -129,3 +129,18 @@ export async function syncDailyReminder(
 export async function cancelDailyReminder(): Promise<void> {
   if (Platform.OS !== 'web') await cancelCycleSyncReminders();
 }
+
+export async function syncDailyReminder(
+  settings: PrivacySettings,
+  dates?: { nextPeriodDate?: string | null; fertileWindowStartDate?: string | null },
+): Promise<ReminderSyncResult> {
+  const insights = dates
+    ? ({
+        nextPeriodDate: dates.nextPeriodDate ?? null,
+        fertileWindow: dates.fertileWindowStartDate
+          ? { start: dates.fertileWindowStartDate, end: dates.fertileWindowStartDate }
+          : null,
+      } as CycleInsights)
+    : null;
+  return syncCycleReminders(settings, insights);
+}
