@@ -16,7 +16,8 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:rules": "npx --yes firebase-tools emulators:exec --only firestore --project demo-cyclesync \"jest --config jest.rules.config.js --runInBand\"",
-    "firebase:emulators": "firebase emulators:start --only auth,firestore,functions"
+    "firebase:emulators": "firebase emulators:start --only auth,firestore,functions",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -51,6 +52,7 @@
     "node-fetch": "^2.7.0",
     "prettier": "^3.6.2",
     "react-test-renderer": "19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "@playwright/test": "^1.58.2"
   }
 }
