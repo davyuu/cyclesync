@@ -71,3 +71,8 @@ GitHub Actions quality workflows use least-privilege `contents: read` permission
 ## D-018 — Derive cycle profile identity from its Firestore document path
 
 Cycle profile documents are keyed by the owner/profile UID and do not contain a redundant `profileId` field. Firestore write triggers must use `event.params.profileId` as the fallback profile identity, while validating `ownerId` from the document data. Requiring both fields silently skipped projection refreshes when a user edited cycle preferences. The pure resolver is unit-tested and the emulator lifecycle test verifies a profile preference edit updates the partner projection.
+
+
+## D-019 — Accessible feedback and recoverable loading states
+
+Use semantic accessibility roles and explicit labels for navigation, headings, actions and date controls. Maintain at least 44-point interactive targets for secondary actions. Theme text combinations used for normal-sized text must meet WCAG AA contrast (4.5:1), enforced with automated tests for shared design tokens. Dashboard, calendar and tracking reads must expose loading and recoverable error states, with cleanup-safe asynchronous effects. Actual and predicted calendar dates must remain distinguishable through labels/semantics and not colour alone.
