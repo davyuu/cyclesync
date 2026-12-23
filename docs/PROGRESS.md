@@ -80,3 +80,18 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Added month-grid and marker utilities for actual periods, predicted periods, fertile-window estimates, ovulation and daily logs.
 - Replaced Calendar and Tracking placeholders with initial calendar/period-management and daily check-in experiences; dashboard now surfaces cycle estimates and quick actions.
 - Validation on commit `a8f39ba08fa6de8000bd574bb6e9833e4a13c045`: 19 Jest suites / 105 unit tests passed; coverage 97.22% statements, 93.2% branches, 97.82% functions, 98.52% lines; 15 Firestore Emulator security tests passed; Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript and web export all passed. Full npm audit still reports 15 high / 19 moderate / zero critical advisories; see D-016.\n- No manual browser tapping, responsive visual review, native simulator/device launch, live OAuth, or production Firebase test has been performed. These are external/manual checks, not claimed as complete.
+
+
+## Milestone 5 — Partner sharing (implementation and automated validation complete)
+
+- Added secure invitation creation, preview, acceptance and decline. Invitation tokens contain 32 cryptographically random bytes; only SHA-256 hashes are stored. Invitations expire after seven days and are single-use.
+- Invitation creation performs duplicate and pending-invite-limit checks inside a Firestore transaction. Acceptance atomically validates recipient identity and expiry, rejects replay, checks for an existing active share, creates the share and marks the invite accepted.
+- Added verified-email checks for invitation creation, discovery, preview, acceptance and decline.
+- Added BASIC, CALENDAR and DETAILED share permissions. The server builds per-share projections; DETAILED includes only mood, symptoms and energy from daily logs. Private notes, sexual activity, sleep and exercise details are never projected.
+- Added backend permission changes, invitation revocation, share revocation and partner leave actions.
+- Added Cloud Functions triggers to refresh projections when share metadata, cycle profile, periods, daily logs or account display name change. Inactive shares have their projections deleted.
+- Added read-only partner profile and invitation screens, a share-management UI, invitation preview and navigation into shared profiles.
+- Firestore rules keep invitation records server-only, deny client writes to share metadata and projections, and permit partner projection reads only while the share is active and the stored projection permission matches the current share permission. Tests cover stale projection denial after revocation/downgrade and private-field exclusion.
+- Latest full CI run: [run 51216377547](https://github.com/davyuu/cyclesync/actions/runs/51216377547) passed Cloud Functions build/domain tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 21 Jest suites / 114 tests, 18 Firestore Emulator rules tests and Expo web export.
+- Full dependency audit still reports 15 high and 19 moderate advisories, with zero critical; see D-016. No production Firebase project, live OAuth, manual browser interaction, native simulator/device launch or deployment has been tested.
+- Current implementation branch: `milestone/05-partner-sharing`. PR/merge pending.
