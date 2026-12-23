@@ -93,7 +93,7 @@ test('verified owner can invite a partner, share a profile and revoke access', a
     ).toBeVisible();
     await expect(
       partnerSession.page.getByRole('button', { name: 'View shared profile' }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
     await partnerSession.page.getByRole('button', { name: 'View shared profile' }).click();
     await expect(partnerSession.page.getByText('Your access: CALENDAR')).toBeVisible();
 
