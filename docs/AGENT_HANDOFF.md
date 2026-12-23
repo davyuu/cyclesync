@@ -261,7 +261,6 @@ Next:
 
 Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
 
-
 ## Latest handoff checkpoint — M10 merged; M11 authenticated E2E underway (2026-12-23)
 
 M10 PR #13 merged to main at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. PR CI [#51442486071](https://github.com/davyuu/cyclesync/actions/runs/51442486071) and post-merge main CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. Functions production audit now reports 0 vulnerabilities with Admin 14.7.0 / Functions 7.4.1 and a committed exact lockfile. Root production graph retains 3 moderate advisories; full root audit is 4 high / 20 moderate / 0 critical, with no high/critical production findings. CI gates high/critical production advisories. Four transitive Firebase packages still declare Node >=24.12.0 while configured Functions runtime is Node 22; emulator integration passed on Node 22, but do not change runtime or deploy without confirming Firebase support.
