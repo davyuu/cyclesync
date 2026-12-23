@@ -185,3 +185,32 @@ Next steps:
 5. Open PR only after the full M8 workflow is green.
 
 Latest M7 validation: [PR run #51407515755](https://github.com/davyuu/cyclesync/actions/runs/51407515755), [main run #51408191405](https://github.com/davyuu/cyclesync/actions/runs/51408191405).
+
+## Latest handoff checkpoint — Milestone 9 UX resilience (2026-12-23)
+
+Current branch: `milestone/09-ux-resilience`  
+Base/main checkpoint: `92a1b23fc2a54a1268f910bdc1457086db8eeb8f` (M8 merge from PR #11). M9 is an accessibility and UX resilience pass.
+
+M9 implementation includes WCAG AA theme text contrast tests and adjusted colors; keyboard-focus and 320px responsive sign-in E2E checks; accessible headings, labels, tabs and improved touch targets; retryable profile/calendar/tracking load errors; asynchronous data loading effects with cleanup; scrollable Settings; and improved calendar day labels/selection semantics.
+
+Last full green workflow: [#51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867) on `395b606c1fd295721f65dffb9391c90a98ea2bf0`:
+
+- 26 Jest suites / 146 tests.
+- 20 Firestore Emulator rules tests.
+- One Auth + Functions + Firestore Emulator lifecycle integration suite.
+- 8 Playwright Chromium tests.
+- Cloud Functions install/audit/build/tests; Expo compatibility/config/native prebuild; Prettier, ESLint, TypeScript and web export all passed.
+- Production audit: root runtime 3 moderate packages; Functions runtime 9 moderate packages; no production high/critical findings. Full root audit: 4 high / 20 moderate / 0 critical.
+
+CI nuance: run #51421187867 had a temporary Prettier diagnostic step that formatted files in the ephemeral runner before checking. The diagnostic is not retained. The formatting deltas for `app/(tabs)/_layout.tsx` and `app/(tabs)/calendar.tsx` have since been committed, and the diagnostic was removed from the workflow. The latest branch head has not yet received a clean full CI run in this session. Do not merge until PR checks pass without formatting bootstrap.
+
+Next actions:
+
+1. Re-read current M9 files and confirm the branch diff against `main`.
+2. Open PR #12 from `milestone/09-ux-resilience` to `main`.
+3. Wait for PR checks; repair failures and merge only when all required checks are green.
+4. Continue authenticated browser E2E coverage for onboarding, period CRUD, daily tracking and partner sharing.
+5. Reassess moderate production dependency advisories; current runtime advisories remain unresolved.
+6. Keep live Google OAuth, deployed Firebase, native simulator/device launch, manual screen-reader/visual QA, backup-retention setup and production deployment marked as not performed.
+
+No production infrastructure has been deployed and no paid resources have been created.

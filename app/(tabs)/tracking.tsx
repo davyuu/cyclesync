@@ -40,17 +40,22 @@ export default function TrackingScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const gridDates = useMemo(() => getMonthGridDates(monthDate), [monthDate]);
 
   const reload = useCallback(async () => {
     if (!user) return;
+    setLoading(true);
+    setLoadError(null);
     try {
       const nextLogs = await getDailyLogs(user.uid, gridDates[0], gridDates[gridDates.length - 1]);
       setLogs(nextLogs);
       setError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.');
+      setLoadError(
+        loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.',
+      );
     } finally {
       setLoading(false);
     }
@@ -64,10 +69,11 @@ export default function TrackingScreen() {
         if (!active) return;
         setLogs(nextLogs);
         setError(null);
+        setLoadError(null);
       })
       .catch((loadError: unknown) => {
         if (!active) return;
-        setError(
+        setLoadError(
           loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.',
         );
       })
@@ -154,13 +160,17 @@ export default function TrackingScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>DAILY CHECK-IN</Text>
-        <Text style={styles.title}>How are you today?</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          How are you today?
+        </Text>
         <Text style={styles.description}>
           Every field is optional. A quick check-in is enough, and you can edit or delete it later.
         </Text>
 
         <Card>
-          <Text style={styles.sectionTitle}>Your entry</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            Your entry
+          </Text>
           <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
           <TextInput
             accessibilityLabel="Daily log date"
@@ -321,15 +331,33 @@ export default function TrackingScreen() {
         </Card>
 
         <Card>
-          <Text style={styles.sectionTitle}>Saved check-ins</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            Saved check-ins
+          </Text>
           {loading ? <Text style={styles.helper}>Loading your check-ins…</Text> : null}
-          {!loading && logs.length === 0 ? (
+          {loadError ? (
+            <View style={styles.errorNotice}>
+              <Text accessibilityRole="alert" style={styles.error}>
+                {loadError}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading daily check-ins"
+                onPress={() => void reload()}
+                style={styles.retryButton}
+              >
+                <Text style={styles.retryText}>Try again</Text>
+              </Pressable>
+            </View>
+          ) : null}
+          {!loading && !loadError && logs.length === 0 ? (
             <Text style={styles.helper}>No check-ins for this month yet.</Text>
           ) : null}
           {[...logs].reverse().map((log) => (
             <View key={log.id} style={styles.logRow}>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`View check-in for ${log.date}`}
                 onPress={() => selectLog(log)}
                 style={styles.logSummary}
               >
@@ -341,6 +369,7 @@ export default function TrackingScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`Edit check-in for ${log.date}`}
                 onPress={() => selectLog(log)}
                 style={styles.textButton}
               >
@@ -348,6 +377,7 @@ export default function TrackingScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`Delete check-in for ${log.date}`}
                 disabled={saving}
                 onPress={() => void remove(log)}
                 style={styles.textButton}
@@ -413,7 +443,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
   },
   selectedChip: { backgroundColor: colors.lavender, borderColor: colors.plum },
   chipText: { color: colors.secondaryInk, fontSize: 12 },
@@ -436,6 +468,21 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
   success: { color: colors.plum, fontSize: 13, fontWeight: '700' },
+  errorNotice: {
+    backgroundColor: colors.blush,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  retryButton: {
+    minHeight: 44,
+    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+  },
+  retryText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
   error: { color: '#A13F52', fontSize: 13, lineHeight: 19 },
   logRow: {
     flexDirection: 'row',
@@ -447,7 +494,7 @@ const styles = StyleSheet.create({
   },
   logSummary: { flex: 1, gap: 3 },
   logDate: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  textButton: { padding: spacing.xs },
+  textButton: { minWidth: 44, minHeight: 44, justifyContent: 'center', padding: spacing.xs },
   textButtonText: { color: colors.plum, fontSize: 12, fontWeight: '700' },
   deleteText: { color: '#A13F52', fontSize: 12, fontWeight: '700' },
 });

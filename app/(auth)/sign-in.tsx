@@ -44,7 +44,9 @@ export default function SignInScreen() {
     <Page>
       <View style={styles.content}>
         <Text style={styles.eyebrow}>CYCLESYNC</Text>
-        <Text style={styles.title}>A little more in tune with you.</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          A little more in tune with you.
+        </Text>
         <Text style={styles.copy}>
           Sign in to keep your cycle information private and available across your devices.
         </Text>

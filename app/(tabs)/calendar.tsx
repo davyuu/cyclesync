@@ -49,10 +49,13 @@ export default function CalendarScreen() {
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const gridDates = useMemo(() => getMonthGridDates(monthDate), [monthDate]);
 
   const reload = useCallback(async () => {
     if (!user) return;
+    setLoading(true);
+    setLoadError(null);
     try {
       const [nextPeriods, nextLogs] = await Promise.all([
         getPeriods(user.uid),
@@ -60,9 +63,11 @@ export default function CalendarScreen() {
       ]);
       setPeriods(nextPeriods);
       setLoggedDates(nextLogs.map((log) => log.date));
-      setError(null);
+      setLoadError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
+      setLoadError(
+        loadError instanceof Error ? loadError.message : 'Unable to load your calendar.',
+      );
     } finally {
       setLoading(false);
     }
@@ -79,11 +84,13 @@ export default function CalendarScreen() {
         if (!active) return;
         setPeriods(nextPeriods);
         setLoggedDates(nextLogs.map((log) => log.date));
-        setError(null);
+        setLoadError(null);
       })
       .catch((loadError: unknown) => {
         if (!active) return;
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
+        setLoadError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your calendar.',
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -190,7 +197,9 @@ export default function CalendarScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>YOUR HISTORY</Text>
-        <Text style={styles.title}>Calendar</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Calendar
+        </Text>
         <Text style={styles.description}>
           Recorded dates and estimates are shown separately. Select a day to see its markers.
         </Text>
@@ -247,6 +256,7 @@ export default function CalendarScreen() {
                 <Pressable
                   key={date}
                   accessibilityRole="button"
+                  accessibilityState={{ selected: date === selectedDate }}
                   accessibilityLabel={`${dateLabel(date)}${labels.length ? `, ${labels.join(', ')}` : ''}`}
                   onPress={() => setSelectedDate(date)}
                   style={[
@@ -287,7 +297,9 @@ export default function CalendarScreen() {
           </View>
 
           <View style={styles.selectedSummary}>
-            <Text style={styles.selectedTitle}>{dateLabel(selectedDate)}</Text>
+            <Text accessibilityRole="header" style={styles.selectedTitle}>
+              {dateLabel(selectedDate)}
+            </Text>
             <Text style={styles.copy}>
               {selectedMarkers
                 ? [
@@ -343,7 +355,9 @@ export default function CalendarScreen() {
 
         <Card>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Period history</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Period history
+            </Text>
             <Pressable
               accessibilityRole="button"
               onPress={openNewPeriod}
@@ -393,7 +407,7 @@ export default function CalendarScreen() {
             </View>
           ) : null}
           {loading ? <Text style={styles.copy}>Loading your period history…</Text> : null}
-          {!loading && periods.length === 0 ? (
+          {!loading && !loadError && periods.length === 0 ? (
             <Text style={styles.copy}>
               No recorded periods yet. Add your first period to build your history.
             </Text>
@@ -408,6 +422,7 @@ export default function CalendarScreen() {
               </View>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`Edit period starting ${dateLabel(period.startDate)}`}
                 onPress={() => openEditPeriod(period)}
                 style={styles.textButton}
               >
@@ -415,6 +430,7 @@ export default function CalendarScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`Delete period starting ${dateLabel(period.startDate)}`}
                 disabled={saving}
                 onPress={() => void removePeriod(period.id)}
                 style={styles.textButton}
@@ -428,6 +444,21 @@ export default function CalendarScreen() {
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
           </Text>
+        ) : null}
+        {loadError ? (
+          <View style={styles.errorNotice}>
+            <Text accessibilityRole="alert" style={styles.error}>
+              {loadError}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading calendar"
+              onPress={() => void reload()}
+              style={styles.retryButton}
+            >
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          </View>
         ) : null}
       </ScrollView>
     </Page>
@@ -448,9 +479,9 @@ const styles = StyleSheet.create({
   monthHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthTitle: { color: colors.ink, fontSize: 18, fontWeight: '700' },
   monthArrow: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.blush,
     alignItems: 'center',
     justifyContent: 'center',
@@ -475,7 +506,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 3,
   },
-  outsideDay: { opacity: 0.38 },
+  outsideDay: { backgroundColor: colors.canvas },
   actualDay: { backgroundColor: colors.rose },
   predictedDay: { borderStyle: 'dashed', borderColor: colors.plum },
   fertileDay: { backgroundColor: colors.lavender },
@@ -503,6 +534,8 @@ const styles = StyleSheet.create({
   copy: { color: colors.secondaryInk, fontSize: 13, lineHeight: 19 },
   disclaimer: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   smallButton: {
+    minHeight: 44,
+    justifyContent: 'center',
     backgroundColor: colors.blush,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
@@ -551,8 +584,23 @@ const styles = StyleSheet.create({
   },
   periodText: { flex: 1, gap: 3 },
   periodDate: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  textButton: { padding: spacing.xs },
+  textButton: { minWidth: 44, minHeight: 44, justifyContent: 'center', padding: spacing.xs },
   textButtonText: { color: colors.plum, fontWeight: '700', fontSize: 12 },
   deleteText: { color: '#A13F52', fontWeight: '700', fontSize: 12 },
-  error: { color: '#A13F52', fontSize: 13, lineHeight: 19 },
+  errorNotice: {
+    backgroundColor: colors.blush,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  retryButton: {
+    minHeight: 44,
+    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+  },
+  retryText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
+  error: { color: '#8F3047', fontSize: 13, lineHeight: 19 },
 });

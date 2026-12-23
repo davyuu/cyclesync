@@ -226,7 +226,9 @@ export default function PartnerScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>SHARE ON YOUR TERMS</Text>
-        <Text style={styles.title}>Partner sharing</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Partner sharing
+        </Text>
         <Text style={styles.copy}>
           Invite someone to a read-only view. Choose what they can see and change or revoke access
           at any time.
@@ -349,7 +351,9 @@ export default function PartnerScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>People you share with</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            People you share with
+          </Text>
           {ownedShares.length === 0 ? (
             <Text style={styles.copySmall}>No active partner access yet.</Text>
           ) : (
@@ -388,8 +392,10 @@ export default function PartnerScreen() {
                 </View>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Revoke partner access"
                   disabled={saving}
                   onPress={() => confirmRevokeShare(share)}
+                  style={styles.actionTextButton}
                 >
                   <Text style={styles.dangerText}>Revoke access</Text>
                 </Pressable>
@@ -418,8 +424,10 @@ export default function PartnerScreen() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Leave this shared profile"
                   disabled={saving}
                   onPress={() => confirmLeaveShare(share)}
+                  style={styles.actionTextButton}
                 >
                   <Text style={styles.dangerText}>Leave shared profile</Text>
                 </Pressable>
@@ -440,8 +448,10 @@ export default function PartnerScreen() {
                 </Text>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={`Revoke invitation for ${invite.recipientEmail}`}
                   disabled={saving}
                   onPress={() => confirmRevokeInvite(invite)}
+                  style={styles.actionTextButton}
                 >
                   <Text style={styles.dangerText}>Revoke invitation</Text>
                 </Pressable>
@@ -540,6 +550,7 @@ const styles = StyleSheet.create({
   primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   disabled: { opacity: 0.45 },
   secondaryButton: {
+    minHeight: 44,
     borderRadius: radius.control,
     backgroundColor: colors.blush,
     alignItems: 'center',
@@ -571,6 +582,8 @@ const styles = StyleSheet.create({
   rowTitle: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   permissionChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: {
+    minHeight: 44,
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.pill,
@@ -580,8 +593,19 @@ const styles = StyleSheet.create({
   chipSelected: { borderColor: colors.plum, backgroundColor: colors.blush },
   chipText: { color: colors.secondaryInk, fontSize: 11, fontWeight: '600' },
   chipTextSelected: { color: colors.plum },
-  dangerText: { color: '#A33D50', fontSize: 12, fontWeight: '700', paddingVertical: spacing.xs },
-  refreshButton: { alignSelf: 'center', padding: spacing.sm },
+  actionTextButton: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
+  },
+  dangerText: { color: '#8F3047', fontSize: 12, fontWeight: '700' },
+  refreshButton: {
+    minHeight: 44,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    padding: spacing.sm,
+  },
   refreshText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
   success: { color: '#3D7A5A', fontSize: 13 },
   error: { color: '#A33D50', fontSize: 13, lineHeight: 19 },

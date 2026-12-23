@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestones 0–7 are merged. Milestone 8 integration hardening is underway. The current branch adds Firebase Auth/Functions/Firestore emulator lifecycle tests for invite acceptance, partner projection privacy, permission downgrade/revocation, export completeness and account deletion. CI covers 136 Jest tests, 20 Firestore Emulator rules tests, Cloud Functions build/tests, Expo prebuild, web export and 6 Playwright Chromium smoke tests. Live OAuth, native device launch, callable lifecycle integration and production deployment remain unverified.
+> **Project status:** Milestones 0–8 are merged. Milestone 9 (`milestone/09-ux-resilience`) adds accessibility and UX resilience improvements: WCAG AA text-contrast tests, keyboard and narrow-screen sign-in checks, accessible labels/touch targets, retryable loading states, and asynchronous data loading. The latest full green CI evidence is [run #51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867) (26 Jest suites / 146 tests, 20 Firestore rules tests, one Functions emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export). That run used a temporary runner-only formatter diagnostic; the diagnostic has been removed and its source formatting changes are committed. A clean final-head CI run is still required. Live OAuth, native device launch, manual visual QA and production deployment remain unverified.
 
 ## Start here
 
@@ -34,8 +34,8 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 2 — User profile and onboarding (merged; Firestore rules emulator tests pass)
 - [x] Milestone 3 — Cycle calculation engine (merged; deterministic unit tests pass)
 - [x] Milestone 4 — Calendar and daily tracking (automated validation green; PR/merge and manual UX checks pending)
-- [ ] Milestone 5 — Partner sharing
-- [ ] Milestone 6 — Notifications and privacy lifecycle
-- [ ] Milestone 7 — Full QA and deployment readiness
+- [x] Milestone 5 — Partner sharing
+- [x] Milestone 6 — Notifications and privacy lifecycle
+- [x] Milestone 7 — Full QA and CI hardening (merged)
 
-Cycle calculations, owner-only period/daily-log persistence, partner sharing, local reminders, owner-scoped export and account deletion are implemented. Milestone 7 branch run [#51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223) passed all CI jobs, including 25 Jest suites / 136 tests, 20 Firestore rules tests and 6 Playwright browser tests. A subsequent CI refinement aligns the app's Node 24.12 requirement with the Node 22 Cloud Functions runtime. Production deployment and external live OAuth/device/callable integration verification remain outstanding. The latest full npm audit reports 4 high and 20 moderate advisories (zero critical); see D-016.
+M8 is merged via PR #11 and adds Auth + Functions + Firestore Emulator lifecycle integration coverage. M9 is in progress on `milestone/09-ux-resilience`; see [Progress](docs/PROGRESS.md) for exact validation and outstanding work. Production dependency audit currently reports 3 moderate root runtime packages and 9 moderate Functions runtime packages, with no production high/critical findings; the full root audit reports 4 high / 20 moderate (zero critical), primarily dev/test high findings. See D-016. Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.

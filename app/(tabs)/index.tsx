@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { Card } from '@/components/Card';
@@ -23,17 +23,38 @@ export default function DashboardScreen() {
   const { profile } = useProfile();
   const [periods, setPeriods] = useState<StoredPeriod[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const today = getLocalTodayDateOnly();
+
+  const reload = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    setError(null);
+    try {
+      setPeriods(await getPeriods(user.uid));
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
     let active = true;
     getPeriods(user.uid)
       .then((items) => {
-        if (active) setPeriods(items);
+        if (!active) return;
+        setPeriods(items);
+        setError(null);
       })
-      .catch(() => {
-        if (active) setPeriods([]);
+      .catch((loadError: unknown) => {
+        if (!active) return;
+        setError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.',
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -64,9 +85,15 @@ export default function DashboardScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>CYCLESYNC</Text>
-            <Text style={styles.heading}>Your cycle, at a glance</Text>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Your cycle, at a glance
+            </Text>
           </View>
-          <View style={styles.avatar}>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.avatar}
+          >
             <Text style={styles.avatarText}>♡</Text>
           </View>
         </View>
@@ -75,6 +102,8 @@ export default function DashboardScreen() {
           <Text style={styles.heroLabel}>YOUR CYCLE</Text>
           {loading ? (
             <Text style={styles.heroTitle}>Loading your cycle…</Text>
+          ) : error ? (
+            <Text style={styles.heroCopy}>Your cycle information could not be loaded.</Text>
           ) : insights?.anchorStartDate ? (
             <>
               <Text style={styles.heroTitle}>
@@ -102,9 +131,27 @@ export default function DashboardScreen() {
           )}
         </Card>
 
+        {error ? (
+          <View style={styles.errorNotice}>
+            <Text accessibilityRole="alert" style={styles.errorText}>
+              {error}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Retry loading cycle history"
+              onPress={() => void reload()}
+              style={styles.retryButton}
+            >
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
         {insights?.anchorStartDate ? (
           <Card>
-            <Text style={styles.sectionTitle}>Coming up</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Coming up
+            </Text>
             <View style={styles.summaryRow}>
               <View style={styles.summaryItem}>
                 <Text style={styles.summaryLabel}>Next period estimate</Text>
@@ -128,7 +175,9 @@ export default function DashboardScreen() {
           </Card>
         ) : null}
 
-        <Text style={styles.sectionTitle}>Quick actions</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          Quick actions
+        </Text>
         <Link href="/(tabs)/calendar" asChild>
           <Pressable accessibilityRole="button" style={styles.actionCard}>
             <Text style={styles.cardTitle}>Manage period history</Text>
@@ -227,6 +276,22 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: spacing.lg,
   },
+  errorNotice: {
+    backgroundColor: colors.blush,
+    borderRadius: radius.control,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  errorText: { color: '#8F3047', fontSize: 13, lineHeight: 19 },
+  retryButton: {
+    minHeight: 44,
+    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.control,
+    backgroundColor: colors.surface,
+  },
+  retryText: { color: colors.plum, fontSize: 13, fontWeight: '700' },
   disclaimer: {
     color: colors.muted,
     fontSize: 12,

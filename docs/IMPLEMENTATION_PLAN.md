@@ -115,7 +115,7 @@ Acceptance:
 ## Milestone 7 — Full QA, hardening and deployment readiness
 
 **Branch:** `milestone/07-final-qa`  
-**Status:** In progress; initial product/spec and external-validation audit underway.
+**Status:** Merged to main via PR #10. CI hardening and signed-out Playwright smoke tests are complete; remaining manual/device QA is tracked separately.
 
 Audit the complete product spec; do not assume previous work is correct.
 
@@ -174,3 +174,21 @@ No production deployment, live OAuth, live Firebase integration, native device l
 - Pin Firebase CLI version in emulator scripts and wire integration tests into CI.
 - Completed: emulator integration suite passed; production dependency graph audit is now reported from lockfile dev flags. Root runtime graph has 3 moderate packages (`expo`, `@expo/fingerprint`, `minimatch`); Functions runtime graph has 9 moderate packages in the `firebase-admin` / Google Cloud / `uuid <11.1.1` chain (GHSA-w5hq-g745-h8pq); no production high or critical findings. Full root audit reports 4 high / 20 moderate, with high findings in dev/test-only `jsdom` / `parse5` packages.
 - Remaining: assess and patch moderate production advisories; broaden callable export/deletion partial-failure tests; finish accessibility, responsive, offline and error-state audits. An ephemeral candidate using `firebase-admin@14.7.0` and `firebase-functions@7.4.0` passed build and emulator tests and showed zero Functions advisories, but its generated lockfile was not committed; the branch intentionally retains the prior SDKs until the matching lockfile is committed through the normal workflow.
+
+## Milestone 8 — Sharing lifecycle integration hardening
+
+**Branch:** `milestone/08-integration-hardening`  
+**Status:** Merged via PR #11 at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`.
+
+Acceptance evidence includes the Auth + Functions + Firestore Emulator lifecycle suite for invite identity/token hashing, acceptance, projection privacy/refresh, permission downgrade, revocation, export completeness and account deletion isolation. CI also reports production-only dependency advisories. No live OAuth or deployed Firebase test is claimed.
+
+## Milestone 9 — UX resilience and accessibility
+
+**Branch:** `milestone/09-ux-resilience`  
+**Status:** Implementation in progress; final clean-head CI and PR merge pending.
+
+Scope: improve screen-reader semantics, keyboard operation, minimum touch targets and text contrast; make dashboard/calendar/tracking loading failures recoverable; avoid synchronous state updates inside effects; verify sign-in usability at narrow mobile widths; improve accessible calendar day labels and actual/predicted distinctions.
+
+Automated acceptance evidence from [CI run #51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867): 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export. This run used a temporary runner-only Prettier diagnostic; the diagnostic is removed and the formatted source files are committed. A clean final-head CI run without formatting mutations is required before merge.
+
+Further acceptance work: add signed-in E2E for onboarding, period CRUD, daily tracking and partner sharing with emulator-backed auth; complete manual screen-reader/visual responsive checks on iOS and Android; assess and remediate production dependency advisories with committed lockfiles; keep live OAuth, Firebase deployment, device launch, backup retention and production deployment as external checks.
