@@ -99,7 +99,7 @@ Acceptance:
 ## Milestone 6 — Notifications and privacy lifecycle
 
 **Branch:** `milestone/06-notifications`  
-**Status:** Implementation and automated validation complete. CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. PR #9 is next. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
+**Status:** Merged to `main` via PR #9 (squash merge `31396d05b547832c27afe4a9d8efca5f265df2ba`). Push and PR CI passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
 
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
 
@@ -114,7 +114,8 @@ Acceptance:
 
 ## Milestone 7 — Full QA, hardening and deployment readiness
 
-**Branch:** `milestone/07-final-qa`
+**Branch:** `milestone/07-final-qa`  
+**Status:** In progress; initial product/spec and external-validation audit underway.
 
 Audit the complete product spec; do not assume previous work is correct.
 
