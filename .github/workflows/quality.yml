@@ -47,7 +47,8 @@ jobs:
           git add functions/src/index.ts
           if ! git diff --cached --quiet; then
             git commit -m "style(functions): format invite transaction"
-            git push
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
           fi
       - name: Format the recently changed files
         run: npx prettier --write functions/src/index.ts src/features/partnerSharing/shareService.test.ts src/firebase/functions.test.ts
