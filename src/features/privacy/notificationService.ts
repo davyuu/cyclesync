@@ -59,7 +59,9 @@ export async function syncDailyReminder(
 
   await cancelCycleSyncReminders();
   const periodDate = settings.periodReminderEnabled
-    ? localReminderDate(cycleDates.nextPeriodDate ? addDays(cycleDates.nextPeriodDate, -1) : null)
+    ? localReminderDate(
+        cycleDates.nextPeriodDate ? addDays(cycleDates.nextPeriodDate, -1) : null,
+      )
     : null;
   const fertileDate = settings.fertileWindowReminderEnabled
     ? localReminderDate(cycleDates.fertileWindowStartDate)
@@ -88,6 +90,7 @@ export async function syncDailyReminder(
   }
 
   const channel = Platform.OS === 'android' ? { channelId: 'daily-check-in' } : {};
+  let scheduled = false;
   if (settings.dailyReminderEnabled) {
     await scheduleReminder(
       'daily-check-in',
@@ -101,6 +104,7 @@ export async function syncDailyReminder(
         ...channel,
       },
     );
+    scheduled = true;
   }
 
   if (periodDate) {
@@ -111,6 +115,7 @@ export async function syncDailyReminder(
         : 'Your predicted period may be approaching.',
       { type: Notifications.SchedulableTriggerInputTypes.DATE, date: periodDate, ...channel },
     );
+    scheduled = true;
   }
 
   if (fertileDate) {
@@ -121,26 +126,12 @@ export async function syncDailyReminder(
         : 'Your estimated fertile window may be starting.',
       { type: Notifications.SchedulableTriggerInputTypes.DATE, date: fertileDate, ...channel },
     );
+    scheduled = true;
   }
 
-  return { supported: true, scheduled: true };
+  return { supported: true, scheduled };
 }
 
 export async function cancelDailyReminder(): Promise<void> {
   if (Platform.OS !== 'web') await cancelCycleSyncReminders();
-}
-
-export async function syncDailyReminder(
-  settings: PrivacySettings,
-  dates?: { nextPeriodDate?: string | null; fertileWindowStartDate?: string | null },
-): Promise<ReminderSyncResult> {
-  const insights = dates
-    ? ({
-        nextPeriodDate: dates.nextPeriodDate ?? null,
-        fertileWindow: dates.fertileWindowStartDate
-          ? { start: dates.fertileWindowStartDate, end: dates.fertileWindowStartDate }
-          : null,
-      } as CycleInsights)
-    : null;
-  return syncCycleReminders(settings, insights);
 }
