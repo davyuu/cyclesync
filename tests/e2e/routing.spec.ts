@@ -23,6 +23,19 @@ test.describe('signed-out web experience', () => {
     await expect(signInButton).toBeFocused();
   });
 
+  test('keeps the sign-in screen usable at narrow mobile widths', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: 'A little more in tune with you.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
+    const dimensions = await page.evaluate(() => ({
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
+    }));
+    expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+  });
+
   test('protects the calendar route from signed-out visitors', async ({ page }) => {
     await page.goto('/calendar');
 
