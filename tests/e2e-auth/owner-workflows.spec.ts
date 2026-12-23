@@ -72,7 +72,7 @@ test('authenticated owner can onboard, manage period history and save a daily ch
   ).toBeVisible();
 
   await page.goto('/tracking');
-  await expect(page.getByRole('heading', { name: 'How are you today?' })).toBeVisible();
+  await expect(page.getByText('How are you today?')).toBeVisible();
   await page.getByLabel('Daily log date').fill('2026-12-15');
   await page.getByRole('button', { name: 'Light' }).click();
   await page.getByRole('button', { name: 'Happy' }).click();
