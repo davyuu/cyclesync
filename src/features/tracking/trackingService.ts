@@ -9,7 +9,7 @@ import {
   serverTimestamp,
   where,
 } from 'firebase/firestore';
-import { getFirebaseClient } from '@/firebase/client';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import type { PeriodRecord } from '@/features/cycles/cycleEngine';
 import {
   validateDailyLogInput,
@@ -36,11 +36,7 @@ export type StoredDailyLog = Omit<DailyLogInput, 'privateNotes' | 'sexualActivit
 };
 
 function database() {
-  const app = getFirebaseClient();
-  if (!app) {
-    throw new Error('Tracking storage is unavailable while development mock mode is enabled.');
-  }
-  return getFirestore(app);
+  return getFirebaseFirestore();
 }
 
 function assertUid(uid: string) {
