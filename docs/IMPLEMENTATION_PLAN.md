@@ -82,7 +82,7 @@ Acceptance:
 ## Milestone 5 — Partner sharing (security gate)
 
 **Branch:** `milestone/05-partner-sharing`  
-**Status:** Implementation and automated validation complete; PR/merge pending. CI run #51216377547 passed 114 Jest tests and 18 Firestore Emulator rules tests, plus Functions build, Expo prebuild, lint, format, typecheck and web export.
+**Status:** Merged to `main` via PR #8 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated CI passed 114 Jest tests and 18 Firestore Emulator rules tests, plus Functions build, Expo prebuild, lint, format, typecheck and web export. Callable lifecycle end-to-end emulator tests and manual device checks remain external.
 
 Deliver invitations, acceptance, read-only partner view, per-share projections, BASIC/CALENDAR/DETAILED permission levels, permission changes, revocation, pending invite management, and multiple profile/share schema support.
 
@@ -98,7 +98,8 @@ Acceptance:
 
 ## Milestone 6 — Notifications and privacy lifecycle
 
-**Branch:** `milestone/06-notifications`
+**Branch:** `milestone/06-notifications`  
+**Status:** Implementation pushed; CI repair and full validation in progress. No PR yet.
 
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
 
