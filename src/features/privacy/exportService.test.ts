@@ -1,3 +1,7 @@
+import { httpsCallable } from 'firebase/functions';
+import { getFirebaseFunctions } from '@/firebase/functions';
+import { deleteMyAccount, exportMyData } from './exportService';
+
 jest.mock('@/firebase/functions', () => ({
   getFirebaseFunctions: jest.fn(() => ({ name: 'test-functions' })),
 }));
@@ -5,10 +9,6 @@ jest.mock('@/firebase/functions', () => ({
 jest.mock('firebase/functions', () => ({
   httpsCallable: jest.fn(() => jest.fn().mockResolvedValue({ data: { deleted: true } })),
 }));
-
-import { httpsCallable } from 'firebase/functions';
-import { getFirebaseFunctions } from '@/firebase/functions';
-import { deleteMyAccount, exportMyData } from './exportService';
 
 describe('privacy callable service', () => {
   beforeEach(() => jest.clearAllMocks());
