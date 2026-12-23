@@ -186,7 +186,6 @@ Next steps:
 
 Latest M7 validation: [PR run #51407515755](https://github.com/davyuu/cyclesync/actions/runs/51407515755), [main run #51408191405](https://github.com/davyuu/cyclesync/actions/runs/51408191405).
 
-
 ## Latest handoff checkpoint — Milestone 9 UX resilience (2026-12-23)
 
 Current branch: `milestone/09-ux-resilience`  
@@ -195,6 +194,7 @@ Base/main checkpoint: `92a1b23fc2a54a1268f910bdc1457086db8eeb8f` (M8 merge from 
 M9 implementation includes WCAG AA theme text contrast tests and adjusted colors; keyboard-focus and 320px responsive sign-in E2E checks; accessible headings, labels, tabs and improved touch targets; retryable profile/calendar/tracking load errors; asynchronous data loading effects with cleanup; scrollable Settings; and improved calendar day labels/selection semantics.
 
 Last full green workflow: [#51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867) on `395b606c1fd295721f65dffb9391c90a98ea2bf0`:
+
 - 26 Jest suites / 146 tests.
 - 20 Firestore Emulator rules tests.
 - One Auth + Functions + Firestore Emulator lifecycle integration suite.
@@ -205,6 +205,7 @@ Last full green workflow: [#51421187867](https://github.com/davyuu/cyclesync/act
 CI nuance: run #51421187867 had a temporary Prettier diagnostic step that formatted files in the ephemeral runner before checking. The diagnostic is not retained. The formatting deltas for `app/(tabs)/_layout.tsx` and `app/(tabs)/calendar.tsx` have since been committed, and the diagnostic was removed from the workflow. The latest branch head has not yet received a clean full CI run in this session. Do not merge until PR checks pass without formatting bootstrap.
 
 Next actions:
+
 1. Re-read current M9 files and confirm the branch diff against `main`.
 2. Open PR #12 from `milestone/09-ux-resilience` to `main`.
 3. Wait for PR checks; repair failures and merge only when all required checks are green.
