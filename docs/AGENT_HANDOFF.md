@@ -73,7 +73,7 @@ Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c
 
 Milestone 4 is merged via PR #7 at merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`. It adds owner-scoped period and daily-log CRUD, separate private detail documents, strict owner-only rules, indexes, calendar utilities and Calendar/Tracking/dashboard screens. Automated validation passed 19 Jest suites / 105 tests, 15 Firestore Emulator security tests, Expo prebuild, lint, format, typecheck and web export. Manual browser/device checks remain unperformed.
 
-Milestone 5 branch: `milestone/05-partner-sharing`, current implementation commit `cf90f81863650bcd17bbf9389ec23ba9dabd0563`. Implementation includes:
+Milestone 5 is merged to `main` via PR #8 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`); implementation commit was `cf90f81863650bcd17bbf9389ec23ba9dabd0563`. Implementation includes:
 
 - Callable Cloud Functions for invitation create/list/preview/accept/decline/revoke, permission changes, share revoke and partner leave.
 - Seven-day invitations with 256-bit random URL-safe tokens, SHA-256 hash storage and transactional single-use acceptance bound to a verified email.
@@ -85,4 +85,6 @@ Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 1
 
 Important M5 validation limits: no live Firebase project deployment, no Auth/Functions emulator end-to-end exercise of callable invitation lifecycle, no manual browser/device interaction, no native simulator/device launch and no live OAuth test. Domain logic, client call wiring, Firestore rules and Functions compilation/tests are automated, but do not claim end-to-end callable verification. Full npm audit continues to report previously documented high/moderate advisories (D-016); the critical audit gate passes.
 
-Next: open a draft PR for `milestone/05-partner-sharing` against `main`, run PR CI, address review/CI findings, then proceed to Milestone 6. Do not deploy Firebase or incur paid resources without explicit authorization.
+Milestone 6 — Notifications and privacy lifecycle is implemented on `milestone/06-notifications`. It adds opt-in local daily/period/fertile-window reminders (neutral copy by default), owner-only privacy settings, callable data export and account deletion, and relationship/projection cleanup. The current settings screen reloads preferences and resynchronizes reminders without prompting on load; saving enabled reminders may request permission. Current branch CI #51220217613 failed only because `docs/DECISIONS.md` and `docs/PRIVACY_AND_SECURITY.md` were not formatted; Functions build/tests, Expo dependency/config checks and native prebuild passed, while lint/typecheck/Jest/Firestore rules/web export were skipped. CI workflow is being cleaned to remove its auto-commit behavior and use read-only contents permissions. No Milestone 6 PR has been opened yet.
+
+Next: finish M6 formatting and CI hardening, run all app and Firestore rules tests, inspect export/deletion cleanup logic, update this handoff and progress docs with final evidence, then open PR #9 against `main`. After M6, proceed to Milestone 7 full QA and hardening. Do not deploy Firebase or incur paid resources without explicit authorization.
