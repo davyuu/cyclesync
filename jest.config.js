@@ -4,6 +4,7 @@ module.exports = {
   testPathIgnorePatterns: [
     '/node_modules/',
     '/functions/',
+    '/tests/e2e/',
     '/src/features/onboarding/firestore.rules.test.ts',
   ],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],

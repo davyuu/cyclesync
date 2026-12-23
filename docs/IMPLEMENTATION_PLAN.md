@@ -99,7 +99,7 @@ Acceptance:
 ## Milestone 6 — Notifications and privacy lifecycle
 
 **Branch:** `milestone/06-notifications`  
-**Status:** Implementation and automated validation complete. CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. PR #9 is next. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
+**Status:** Merged to `main` via PR #9 (squash merge `31396d05b547832c27afe4a9d8efca5f265df2ba`). Push and PR CI passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
 
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
 
@@ -114,7 +114,8 @@ Acceptance:
 
 ## Milestone 7 — Full QA, hardening and deployment readiness
 
-**Branch:** `milestone/07-final-qa`
+**Branch:** `milestone/07-final-qa`  
+**Status:** In progress; initial product/spec and external-validation audit underway.
 
 Audit the complete product spec; do not assume previous work is correct.
 
@@ -137,3 +138,27 @@ Acceptance:
 - A generated implementation is not “done” until acceptance criteria and tests have evidence.
 - Genuine blockers (missing credentials, unavailable external services, security failures, or required paid actions) must be documented; continue with independent work that does not depend on them.
 - Production deployment, paid resources, app-store submission and other externally consequential actions still require explicit authorization.
+
+## Milestone 7 — Full QA and hardening
+
+**Branch:** `milestone/07-final-qa`  
+**Status:** QA fixes implemented; full CI is green on commit `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`. PR and merge are pending.
+
+Completed in the current QA pass:
+
+- Jest and Playwright test discovery are isolated.
+- Root lockfile includes Playwright; clean `npm ci` succeeds.
+- CI has read-only contents permission and no self-modifying commits.
+- Signed-out browser tests cover the public sign-in experience and protected dashboard/calendar/tracking routes.
+- Latest CI run [#51403309084](https://github.com/davyuu/cyclesync/actions/runs/51403309084) passed: 25 Jest suites / 136 tests, 20 Firestore rules tests, 3 Playwright Chromium tests, Functions build/tests, Expo dependency/config/native prebuild, formatting, lint, typecheck and web export.
+
+Still required before calling Milestone 7 complete:
+
+- Open and merge a PR only after PR-triggered checks pass.
+- Expand browser tests for authenticated/onboarding/tracking/sharing flows where a safe emulator-backed setup is available.
+- Complete accessibility, responsive layout, keyboard/screen-reader, contrast, offline/network failure and error/empty/loading-state audits.
+- Complete callable Functions integration tests for invite lifecycle and export/deletion using emulators.
+- Review and remediate the current dependency audit (4 high / 20 moderate / 0 critical on 2026-12-23) with production-only audit distinction.
+- Record any manual testing requiring a configured Firebase project, OAuth clients, native simulator or physical device.
+
+No production deployment, live OAuth, live Firebase integration, native device launch or manual visual QA is claimed.

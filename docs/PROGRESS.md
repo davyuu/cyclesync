@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestone 5 is merged. Milestone 6 implementation and automated validation are complete on `milestone/06-notifications`; PR creation is next. Milestone 7 full QA is the next implementation phase. Milestones are progress reports, not approval gates.
+**Current phase:** Milestones 0–6 are merged. Milestone 7 QA hardening is underway on `milestone/07-final-qa`; the latest full CI run is green. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -11,8 +11,8 @@
 - **Milestone 3 — Cycle calculation engine:** Merged to `main` via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Final push and PR workflows passed: 16 Jest suites / 80 tests, 97.5% statements, 95.23% branches, 98.43% functions, 98.83% lines, plus 9/9 Firestore rules tests, Expo prebuild, lint, format, typecheck and web export.
 - **Milestone 4 — Calendar and daily tracking:** Merged to `main` via PR #7 at merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`. Automated validation passed (19 Jest suites / 105 tests, 15 Firestore Emulator rules tests, Expo prebuild, lint, format, typecheck and web export). Manual browser/device checks remain unperformed.
 - **Milestone 5 — Partner sharing:** Merged to `main` via PR #8 on 2026-12-23 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated validation passed; callable lifecycle emulator end-to-end checks and manual platform testing remain outstanding.
-- **Milestone 6 — Notifications and privacy lifecycle:** Implementation and automated validation complete on `milestone/06-notifications`. Final implementation CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: Cloud Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. The workflow now uses Node 22 and read-only contents permission with no self-formatting commits. PR creation is next. Manual browser/device, live OAuth, callable Functions emulator integration and production Firebase checks remain outstanding.
-- **Milestone 7 — Full QA and deployment readiness:** Planned.
+- **Milestone 6 — Notifications and privacy lifecycle:** Merged to `main` via PR #9 at merge commit `31396d05b547832c27afe4a9d8efca5f265df2ba`. Final push CI [#51265518758](https://github.com/davyuu/cyclesync/actions/runs/51265518758) and PR CI [#51266188027](https://github.com/davyuu/cyclesync/actions/runs/51266188027) passed: Cloud Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. The workflow uses Node 22 and read-only contents permission with no self-formatting commits. Manual browser/device, live OAuth, callable Functions emulator integration and production Firebase checks remain outstanding.
+- **Milestone 7 — Full QA and deployment readiness:** In progress on `milestone/07-final-qa`; full product-spec audit, web E2E coverage, accessibility and responsive QA are the focus. Production deployment remains separately gated.
 
 ## Milestone 1 automated validation
 
@@ -57,6 +57,12 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Final CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: 25 Jest suites / 136 tests; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines; 20 Firestore Emulator rules tests; Cloud Functions build/domain tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. The final workflow cleanup commit restores read-only `contents` permissions and removes all CI auto-commit steps.
 - No manual browser interaction, iOS/Android simulator/device launch, live OAuth, live Firebase deployment or callable Functions emulator lifecycle integration test has been performed. Firebase backup retention and production data-retention policy still require configuration before production.
 
+## Milestone 7 — Full QA and hardening (in progress)
+
+- Created `milestone/07-final-qa` from merged main commit `31396d05b547832c27afe4a9d8efca5f265df2ba`.
+- Starting audit against `docs/PRODUCT_SPEC.md`, `docs/PRIVACY_AND_SECURITY.md` and the current route/service/rules implementation. Existing automated CI is green, but manual browser interaction, native device launch, live OAuth and callable lifecycle emulator integration remain unverified.
+- Planned QA additions: browser E2E smoke tests for unauthenticated routing, public sign-in route, protected-route behavior in mock mode, and core navigation; audit accessibility labels and non-colour calendar cues; verify responsive and error states where automated coverage is feasible.
+
 ## Security and testing status
 
 - M1 automated CI is green; live OAuth and device checks are pending external development setup.
@@ -67,8 +73,8 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 
 ## Next implementation work
 
-1. Open PR #9 for Milestone 6 against `main`, validate the PR workflow and merge after all checks pass.
-2. Proceed to Milestone 7 full QA and hardening; audit the product spec, security rules, callable Functions and platform behavior.
+1. Complete Milestone 7 automated web E2E coverage and final product/security audit; fix any regressions.
+2. Review accessibility, responsive behavior, loading/error/empty states and generated native build configuration.
 3. Keep external checks visible: live OAuth, callable Functions emulator integration, manual browser interaction, native simulator/device launch, backup-retention configuration and production deployment.
 
 ## Milestone 3 — Cycle calculation engine (merged)
@@ -104,3 +110,40 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Latest full CI run: [run 51216377547](https://github.com/davyuu/cyclesync/actions/runs/51216377547) passed Cloud Functions build/domain tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 21 Jest suites / 114 tests, 18 Firestore Emulator rules tests and Expo web export.
 - Full dependency audit still reports 15 high and 19 moderate advisories, with zero critical; see D-016. No production Firebase project, live OAuth, manual browser interaction, native simulator/device launch or deployment has been tested.
 - Merged via PR #8 at `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`. No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified.
+
+## Milestone 7 — Full QA and hardening (active branch; CI green)
+
+**Branch:** `milestone/07-final-qa`  
+**Latest validated commit:** `7d76b301d29c078d9d0b1bbd7a62be93fcbf3e80`  
+**CI:** [Quality checks run #51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223) — completed successfully on 2026-12-23.
+
+Implemented during this QA pass:
+
+- Jest now excludes `tests/e2e/`; Playwright tests are run only by the Playwright runner. This fixes the prior CI failure where Jest attempted to execute Playwright's test DSL.
+- Playwright dependency is declared in `package.json` and the matching root `package-lock.json` is committed. `npm ci` succeeds without a CI-time lockfile mutation.
+- GitHub Actions now has `contents: read` permissions. Removed both self-mutating workflow steps that installed/committed a lockfile or formatted/committed documentation.
+- Fixed the Expo Router root-stack declaration that emitted missing `(auth)` route warnings by registering `(auth)/sign-in` explicitly.
+- Added a static-hosting fallback for dynamic shared-profile URLs and Firebase Hosting rewrites so invitation/shared deep links resolve to the web app entry point.
+- CI root app checks use Node 24.12.0 to meet Firebase JS SDK engine requirements; Cloud Functions install/build/test use Node 22 to match the deployed Functions runtime.
+- Existing Playwright signed-out smoke tests verify public sign-in content and protection of dashboard, calendar and daily tracking routes.
+
+Exact automated validation from run #51403309084:
+
+- `npm ci` — passed.
+- Cloud Functions `npm ci --prefix functions --ignore-scripts`, critical audit gate, build and domain tests — passed.
+- Full dependency audit reporting — 4 high, 20 moderate, 0 critical advisories (latest observed scan; see D-016).
+- Expo dependency compatibility, public config and iOS/Android native prebuild — passed.
+- Prettier, ESLint and TypeScript — passed.
+- Jest — 25 suites / 136 tests passed; coverage 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
+- Firestore Emulator security rules — 20 tests passed.
+- Expo web static export — passed.
+- Playwright Chromium E2E — 6 tests passed (signed-out landing, dashboard/calendar/tracking/partner/settings guards, shared-profile sign-in prompt and Expo Router route-warning regression).
+- CI workflow uses read-only repository permissions and no longer writes commits to its branch.
+
+Commits in the QA fix series:
+
+- `8f69d990452bfeab9e3a4e0024252e64d9a46c1f` — exclude Playwright specs from Jest.
+- `39a598690d2a9f4098a3b110454bc6b80a02609b` — read-only workflow permissions and dependency installation from committed lockfile.
+- `982b84ccbfa8e223c8a7296c487b55bcdfc49c13` — remove self-mutating formatting bootstrap.
+
+Remaining M7 work: open PR, validate its PR-triggered checks and merge only when green; broaden browser coverage where possible; audit accessibility/responsive/error/offline states and all defined requirements; review and remediate dependency advisories without destabilizing the Expo SDK. No manual browser UX review, live OAuth, native simulator/device launch, live Firebase, or callable export/deletion lifecycle integration was performed. CI browser tests are headless Chromium automation only. The latest successful run #51406817223 preceded the final CI-only Node version split; revalidate the current head before merge.

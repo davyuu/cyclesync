@@ -87,22 +87,71 @@ Important M5 validation limits: no live Firebase project deployment, no Auth/Fun
 
 ## Milestone 6 — Notifications and privacy lifecycle
 
-Implementation and automated validation are complete on `milestone/06-notifications`. Final implementation CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed on code commit `b883e0511ef6b5fea6bf95bd2f1378bd5604cd62`:
+Milestone 6 is merged to `main` via PR #9 at squash merge commit `31396d05b547832c27afe4a9d8efca5f265df2ba`. Push CI [#51265518758](https://github.com/davyuu/cyclesync/actions/runs/51265518758) and PR CI [#51266188027](https://github.com/davyuu/cyclesync/actions/runs/51266188027) passed:
 
 - 25 Jest suites / 136 tests; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
 - 20 Firestore Emulator security rules tests.
 - Cloud Functions build/domain tests, Expo dependency compatibility/config/native prebuild, Prettier, ESLint, TypeScript and Expo web export.
-- CI workflow restored to read-only `contents: read`, Node 22, and no self-formatting or self-pushing steps (workflow cleanup commit `bdb8c32215cd9f045172ddce176bfa7fa4449334`).
+- CI uses Node 22, read-only `contents: read`, and no self-formatting/self-pushing steps.
 
-Implementation includes:
+M6 includes opt-in local daily/period/fertile-window reminders, owner-only privacy settings, neutral notification copy by default, authenticated owner-scoped data export, and account deletion. Account deletion writes a server-only deletion-job marker; Firestore rules immediately block affected share/projection reads. Projections are removed before share records so retries can finish partial cleanup. Partner deletion never deletes another owner's source profile.
 
-- Owner-only privacy settings and opt-in daily, predicted-period and estimated fertile-window reminders, disabled by default.
-- Neutral notification content by default; optional explicit cycle wording; local iOS/Android scheduling, Android channel, permission handling and cancellation scoped to CycleSync notifications. Web reports local notification support as unavailable.
-- Settings reloads and restores saved reminders without prompting for permission; saving enabled reminders may request permission.
-- Authenticated owner-scoped data export including private owner records but excluding invitation token hashes.
-- Account deletion requires recent authentication, writes a server-only deletion-job marker, and removes projections before share documents so cleanup can be retried. Firestore rules immediately block share/projection reads while a deletion marker exists. Deleting a partner account does not delete another owner's source profile.
-- Tests cover reminder preferences, permissions, platform behavior, privacy persistence, owner/partner rules and deletion access boundaries.
+External M6 validation still outstanding: no manual browser interaction, native simulator/device launch, live OAuth, deployed Firebase project, or callable Functions export/deletion lifecycle integration against Auth/Functions emulators. Firebase backup retention and production data-retention policy remain to be configured before production.
 
-Remaining external checks: no manual browser interaction, iOS/Android simulator or physical-device launch, live OAuth, deployed Firebase project or callable Functions lifecycle integration test against Firebase emulators has been performed. Backup retention and production data-retention policy remain to be configured before production.
+## Milestone 7 — Full QA and hardening
 
-Next: open PR #9 against `main`, verify PR-triggered CI, merge after checks pass, then proceed to Milestone 7 full QA and hardening. Do not deploy Firebase or incur paid resources without explicit authorization.
+Current branch: `milestone/07-final-qa`, created from merged main commit `31396d05b547832c27afe4a9d8efca5f265df2ba`.
+
+Next work:
+
+1. Audit every Product Spec requirement against current routes, screens, services, Firestore rules and Functions.
+2. Add browser E2E smoke coverage and verify protected/public routes and navigation in web mock mode.
+3. Review accessibility semantics, calendar actual-vs-predicted cues, responsive layouts, and loading/empty/error states.
+4. Re-run complete CI after fixes; distinguish automated evidence from manual/device/external checks.
+5. Update README, progress, plan and handoff, then open PR #10.
+
+Do not deploy Firebase, configure paid services, or submit apps to stores without explicit authorization.
+
+## Latest handoff checkpoint — 2026-12-23
+
+Current working branch: `milestone/07-final-qa`  
+Latest validated commit: `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`  
+Latest green full CI before the final Node-version split: [Quality checks run #51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223). Current branch includes a further CI refinement to run app checks on Node 24.12.0 and Functions checks on Node 22; that new head must pass before merge.
+
+The earlier CI failure was not a formatting failure after all: after the temporary formatting step, Prettier, lint and typecheck passed, but Jest discovered `tests/e2e/routing.spec.ts` and failed because Playwright's runner was invoked inside Jest. Fixed by excluding `/tests/e2e/` in `jest.config.js`.
+
+Also removed temporary CI self-mutation:
+
+- Root `package-lock.json` now includes the declared `@playwright/test` dependency.
+- CI uses `npm ci` from the committed lockfile.
+- `.github/workflows/quality.yml` sets `permissions: contents: read`.
+- Removed lockfile bootstrap, formatting bootstrap and both workflow git push steps.
+
+Latest successful CI evidence:
+
+- Functions dependency install, critical audit gate, build/domain tests — pass.
+- Expo dependency compatibility, public config and iOS/Android prebuild — pass.
+- Prettier, ESLint, TypeScript — pass.
+- Jest: 25 suites / 136 tests passed; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
+- Firestore Emulator rules: 20 tests passed.
+- Expo web export — pass.
+- Playwright Chromium: 6 signed-out smoke tests passed (landing/sign-in, dashboard/calendar/tracking/partner/settings protection, shared-profile sign-in prompt, and no missing Expo Router route warnings).
+- Full npm audit reports 4 high, 20 moderate, zero critical advisories. See D-016; this aggregate includes development/test dependencies and is not a production-only audit.
+
+Additional M7 changes include an explicit `(auth)/sign-in` root-stack registration, static deep-link fallback for the local web server, Firebase Hosting rewrites to `/index.html`, and a Node 24.12 / Node 22 CI runtime split.
+
+QA fix commits:
+
+- `8f69d990452bfeab9e3a4e0024252e64d9a46c1f`
+- `39a598690d2a9f4098a3b110454bc6b80a02609b`
+- `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`
+
+Next agent actions:
+
+1. PR #10 is open from `milestone/07-final-qa` to `main`; wait for current PR checks and merge only if green.
+2. Continue the Product Spec audit; signed-in E2E and callable lifecycle emulator integration are not yet covered end-to-end.
+3. Review accessibility, keyboard/screen-reader behavior, responsive layouts, actual-vs-predicted calendar cues, and loading/empty/error/offline states.
+4. Run `npm audit --omit=dev` and assess all advisories; do not assume the zero-critical gate means production-safe.
+5. Update README, PROGRESS, IMPLEMENTATION_PLAN and this handoff after each material checkpoint.
+
+Not performed: live Google OAuth, live/deployed Firebase, manual visual/browser UX review, native simulator/device launch, callable invitation/export/deletion end-to-end emulator integration, production deployment or store submission. Do not claim these were tested. Do not deploy or incur paid infrastructure without explicit authorization.

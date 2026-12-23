@@ -15,7 +15,7 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: colors.canvas },
           }}
         >
-          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(auth)/sign-in" />
           <Stack.Screen name="(onboarding)" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="invite" />
