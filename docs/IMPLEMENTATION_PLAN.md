@@ -163,7 +163,6 @@ Still required before calling Milestone 7 complete:
 
 No production deployment, live OAuth, live Firebase integration, native device launch or manual visual QA is claimed.
 
-
 ## Milestone 8 — Integration hardening and production readiness
 
 **Branch:** `milestone/08-integration-hardening`  
