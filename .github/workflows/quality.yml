@@ -53,10 +53,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: Diagnose M9 formatting (temporary, read-only)
-        run: |
-          npx prettier --write "app/(tabs)/_layout.tsx" "app/(tabs)/calendar.tsx"
-          git diff -- "app/(tabs)/_layout.tsx" "app/(tabs)/calendar.tsx"
       - name: Check formatting
         run: npm run format:check
       - name: Lint
