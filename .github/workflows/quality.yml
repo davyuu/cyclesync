@@ -42,17 +42,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: One-time format M7 handoff
-        run: npx prettier --write docs/AGENT_HANDOFF.md
-      - name: Commit M7 handoff formatting
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/AGENT_HANDOFF.md
-          if ! git diff --cached --quiet; then
-            git commit -m "style(docs): format M7 handoff"
-            git push
-          fi
       - name: Check formatting
         run: npm run format:check
       - name: Lint
