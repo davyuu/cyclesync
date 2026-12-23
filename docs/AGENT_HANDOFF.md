@@ -89,3 +89,12 @@ Milestone 4 branch: `milestone/04-calendar`, based on main commit `682993ca3d141
 - Tests for date grid, marker logic, validation, service behavior and Firestore security.
 
 M4 automated validation passed on commit `a8f39ba08fa6de8000bd574bb6e9833e4a13c045`: 19 Jest suites / 105 tests, 97.22% statements, 93.2% branches, 97.82% functions, 98.52% lines; 15 Firestore Emulator rules tests; Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript and web export all passed. Optional missing-document reads are restricted to owner-prefixed deterministic IDs; existing documents require owner/profile matches. Full npm audit still reports 15 high / 19 moderate / zero critical advisories (D-016). No manual browser/device verification has been done. Open the M4 PR, wait for PR CI, merge if green, then continue to M5.
+
+
+## 2026-12-23 — Milestone 5 checkpoint
+
+Milestone 5 implementation is on `milestone/05-partner-sharing`. Full CI run #51216377547 passed: Cloud Functions build/domain tests; Expo SDK compatibility/config/iOS+Android prebuild; formatting, lint and typecheck; 21 Jest suites / 114 tests; 18 Firestore Emulator rules tests; and web export.
+
+Implementation includes secure hashed single-use seven-day invitations, transactional creation and acceptance, permission levels and per-share projections, revocation/leave, projection refresh triggers, invitation preview/accept/decline screens and read-only shared profile UI. Private notes, sexual activity, sleep and exercise are excluded from partner projections.
+
+Remaining before merge: open PR against main and confirm PR-triggered CI. Remaining manual/external checks: live Firebase callable flows, real Google OAuth, browser interaction, native simulator/device launch and production configuration. Full npm audit continues to report 15 high / 19 moderate / zero critical advisories (D-016).
