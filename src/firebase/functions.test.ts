@@ -17,12 +17,12 @@ describe('Firebase Functions client', () => {
   });
 
   it('fails closed when Firebase configuration is unavailable', async () => {
-    await jest.isolateModulesAsync(async () => {
+    jest.isolateModules(() => {
       const client = jest.requireMock('@/firebase/client') as {
         getFirebaseClient: jest.Mock;
       };
       client.getFirebaseClient.mockReturnValue(null);
-      const { getFirebaseFunctions } = await import('./functions');
+      const { getFirebaseFunctions } = jest.requireActual('./functions') as typeof import('./functions');
       expect(() => getFirebaseFunctions()).toThrow('mock mode');
     });
   });
