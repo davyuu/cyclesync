@@ -214,3 +214,27 @@ Next actions:
 6. Keep live Google OAuth, deployed Firebase, native simulator/device launch, manual screen-reader/visual QA, backup-retention setup and production deployment marked as not performed.
 
 No production infrastructure has been deployed and no paid resources have been created.
+
+
+## Latest handoff checkpoint — Milestone 9 merged; Milestone 10 started (2026-12-23)
+
+M9 PR #12 merged to `main` at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. The clean final-head PR workflow [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed on `ee1f043808f5b79086cc613617a065273a2db166`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore Emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo config/prebuild, format, lint, typecheck and web export. It passed without the temporary formatter diagnostic. Post-merge main workflow [#51430002814](https://github.com/davyuu/cyclesync/actions/runs/51430002814) was in progress at the time this checkpoint was written.
+
+M10 branch: `milestone/10-dependency-security`, based on M9 merge commit above.
+
+M10 status and constraints:
+
+- Existing CI already reports root and Functions production advisory graphs by filtering lockfile production flags; critical audit gate is not equivalent to a clean audit.
+- Baseline from D-016: 3 moderate root runtime packages and 9 moderate Functions runtime packages; full root audit 4 high / 20 moderate / 0 critical. Functions advisories include the transitive `uuid` GHSA-w5hq-g745-h8pq chain.
+- Prior ephemeral candidate `firebase-admin@14.7.0` + `firebase-functions@7.4.0` passed build and emulator integration and showed zero Functions advisories, but no matching lockfile was committed. The repo must not be described as fixed.
+- The connected GitHub file-editing path cannot generate an exact npm lockfile. CI is deliberately read-only and `npm ci` based (D-017); do not weaken this design to let CI push lockfiles. Candidate remediation needs a real Node/npm lockfile generation environment, followed by a clean committed-lockfile CI run.
+
+Next actions:
+
+1. Finish checking the M9 post-merge main CI run #51430002814.
+2. Obtain exact lockfile generation for the Admin 14.7 / Functions 7.4 candidate in a Node/npm environment; check SDK breaking changes and Node 22 engine warnings.
+3. Commit the Functions manifest and lockfile together; run clean install, build, domain tests and Auth/Functions/Firestore emulator lifecycle tests.
+4. Re-run root/Functions production audits and full CI; patch root Expo advisories separately only with compatible SDK-supported versions.
+5. If the candidate cannot be adopted safely, document the residual risk and mitigation rather than forcing dependency upgrades.
+
+Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
