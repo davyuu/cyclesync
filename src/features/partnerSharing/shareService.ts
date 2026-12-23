@@ -52,7 +52,9 @@ export async function getShares(uid: string): Promise<ShareRecord[]> {
   }
   return [...byId.values()].sort((a, b) => {
     if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
-    return a.partnerDisplayName.localeCompare(b.partnerDisplayName);
+    const aName = a.partnerDisplayName ?? a.partnerEmail ?? a.ownerDisplayName ?? '';
+    const bName = b.partnerDisplayName ?? b.partnerEmail ?? b.ownerDisplayName ?? '';
+    return aName.localeCompare(bName);
   });
 }
 
