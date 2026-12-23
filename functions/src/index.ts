@@ -18,6 +18,7 @@ import {
   hashInviteToken,
   isSharePermissionLevel,
   getShareIdsForAccountDeletion,
+  resolveSourceOwnerAndProfile,
   type ShareDailyLog,
 } from './domain.js';
 
@@ -611,10 +612,12 @@ async function refreshOwnerShares(ownerId: string, profileId: string) {
 function sourceOwnerAndProfile(
   before: DocumentSnapshot<DocumentData> | undefined,
   after: DocumentSnapshot<DocumentData> | undefined,
+  fallbackProfileId?: string,
 ) {
-  const data = after?.data() ?? before?.data();
-  if (!data?.ownerId || !data?.profileId) return null;
-  return { ownerId: String(data.ownerId), profileId: String(data.profileId) };
+  return resolveSourceOwnerAndProfile(
+    (after?.data() ?? before?.data()) as Record<string, unknown> | undefined,
+    fallbackProfileId,
+  );
 }
 
 export const refreshProjectionForShare = onDocumentWritten(
@@ -643,7 +646,11 @@ export const refreshProjectionForDailyLog = onDocumentWritten(
 export const refreshProjectionForCycleProfile = onDocumentWritten(
   { document: 'cycleProfiles/{profileId}', region: REGION },
   async (event) => {
-    const owner = sourceOwnerAndProfile(event.data?.before, event.data?.after);
+    const owner = sourceOwnerAndProfile(
+      event.data?.before,
+      event.data?.after,
+      event.params.profileId,
+    );
     if (owner) await refreshOwnerShares(owner.ownerId, owner.profileId);
   },
 );
