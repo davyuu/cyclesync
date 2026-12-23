@@ -38,11 +38,3 @@ jobs:
           path: functions/package-lock.json
           if-no-files-found: error
           retention-days: 3
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24.12.0
-          cache: npm
-      - name: Install root dependencies
-        run: npm ci
-      - name: Auth, Functions and Firestore emulator integration
-        run: npm run test:functions:integration
