@@ -24,12 +24,18 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - name: Install Cloud Functions dependencies
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
         run: npm --prefix functions audit --audit-level=critical
       - name: Build and test Cloud Functions
         run: npm --prefix functions test
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.12.0
       - name: Report dependency audit
         run: |
           npm audit --json > /tmp/npm-audit.json || true
