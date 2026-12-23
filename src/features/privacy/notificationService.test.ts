@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { syncDailyReminder } from './notificationService';
+import { cancelDailyReminder, syncCycleReminders, syncDailyReminder } from './notificationService';
 import { DEFAULT_PRIVACY_SETTINGS } from './types';
 
 jest.mock('expo-notifications', () => ({
@@ -109,6 +109,65 @@ describe('local reminder scheduling', () => {
         trigger: expect.objectContaining({ type: 'date' }),
       }),
     );
+  });
+
+  it('reports when an opted-in cycle reminder has no reliable upcoming date', async () => {
+    await expect(
+      syncDailyReminder({
+        ...DEFAULT_PRIVACY_SETTINGS,
+        periodReminderEnabled: true,
+        fertileWindowReminderEnabled: true,
+      }),
+    ).resolves.toEqual({
+      supported: true,
+      scheduled: false,
+      reason: 'no-upcoming-date',
+    });
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not prompt for permission while restoring saved reminders', async () => {
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: false } as never);
+    await expect(
+      syncCycleReminders(
+        { ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true },
+        null,
+        false,
+      ),
+    ).resolves.toEqual({
+      supported: true,
+      scheduled: false,
+      reason: 'permission-denied',
+    });
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('uses explicit reminder wording only when neutral content is disabled', async () => {
+    await syncDailyReminder({
+      ...DEFAULT_PRIVACY_SETTINGS,
+      dailyReminderEnabled: true,
+      neutralNotificationContent: false,
+    });
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({ body: 'Your daily check-in is ready.' }),
+      }),
+    );
+  });
+
+  it('cancels only CycleSync reminders and skips cancellation on web', async () => {
+    await cancelDailyReminder();
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      'cyclesync-reminder',
+    );
+    expect(Notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalledWith(
+      'unrelated-notification',
+    );
+
+    jest.clearAllMocks();
+    platform.OS = 'web';
+    await cancelDailyReminder();
+    expect(Notifications.getAllScheduledNotificationsAsync).not.toHaveBeenCalled();
   });
 
   it('does not schedule when notification permission is denied', async () => {
