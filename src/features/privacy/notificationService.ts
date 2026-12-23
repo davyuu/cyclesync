@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { addDays } from '@/features/cycles/dateOnly';
 import type { PrivacySettings } from './types';
@@ -78,7 +79,7 @@ export async function syncDailyReminder(
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('daily-check-in', {
       name: 'CycleSync reminders',
-      importance: Notifications.AndroidImportance.DEFAULT,
+      importance: AndroidImportance.DEFAULT,
       vibrationPattern: [0, 200, 100, 200],
     });
   }
