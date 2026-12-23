@@ -1,30 +1,19 @@
-import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 
-const apiKey = 'e2e-placeholder-api-key';
+const execFileAsync = promisify(execFile);
 const password = 'CycleSync-E2E-Password-2026!';
 
-async function createVerifiedUser(request: APIRequestContext, label: string) {
+async function createVerifiedUser(label: string) {
   const email = `cyclesync-${label}-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
-  const signUp = await request.post(
-    `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=${apiKey}`,
-    { data: { email, password, returnSecureToken: true } },
+  const { stdout } = await execFileAsync(
+    process.execPath,
+    ['functions/scripts/create-emulator-user.cjs', email, password],
   );
-  expect(signUp.ok()).toBeTruthy();
-  const { idToken } = (await signUp.json()) as { idToken: string };
-  const verify = await request.post(
-    `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=${apiKey}`,
-    { data: { idToken, emailVerified: true, returnSecureToken: true } },
-  );
-  expect(verify.ok()).toBeTruthy();
-  const verifiedSession = (await verify.json()) as { emailVerified: boolean };
-  expect(verifiedSession.emailVerified).toBe(true);
-  const lookup = await request.post(
-    `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
-    { data: { idToken } },
-  );
-  expect(lookup.ok()).toBeTruthy();
-  const lookupData = (await lookup.json()) as { users: Array<{ emailVerified: boolean }> };
-  expect(lookupData.users[0]?.emailVerified).toBe(true);
+  const user = JSON.parse(stdout) as { email: string; emailVerified: boolean };
+  expect(user.email).toBe(email);
+  expect(user.emailVerified).toBe(true);
   return { email, password };
 }
 
@@ -73,11 +62,11 @@ async function signInAndOnboard(
 test('verified owner can invite a partner, share a profile and revoke access', async ({
   browser,
   page,
-  request,
+  
 }) => {
   test.setTimeout(180_000);
-  const owner = await createVerifiedUser(request, 'owner');
-  const partner = await createVerifiedUser(request, 'partner');
+  const owner = await createVerifiedUser('owner');
+  const partner = await createVerifiedUser('partner');
 
   await signIn(page, owner);
   await completeOnboarding(page, 'CycleSync Owner');
