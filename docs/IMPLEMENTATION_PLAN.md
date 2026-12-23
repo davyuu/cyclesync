@@ -82,7 +82,7 @@ Acceptance:
 ## Milestone 5 — Partner sharing (security gate)
 
 **Branch:** `milestone/05-partner-sharing`  
-**Status:** Implementation and automated validation complete; PR/merge pending. CI run #51216377547 passed 114 Jest tests and 18 Firestore Emulator rules tests, plus Functions build, Expo prebuild, lint, format, typecheck and web export.
+**Status:** Merged to `main` via PR #8 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated CI passed 114 Jest tests and 18 Firestore Emulator rules tests, plus Functions build, Expo prebuild, lint, format, typecheck and web export. Callable lifecycle end-to-end emulator tests and manual device checks remain external.
 
 Deliver invitations, acceptance, read-only partner view, per-share projections, BASIC/CALENDAR/DETAILED permission levels, permission changes, revocation, pending invite management, and multiple profile/share schema support.
 
@@ -98,7 +98,8 @@ Acceptance:
 
 ## Milestone 6 — Notifications and privacy lifecycle
 
-**Branch:** `milestone/06-notifications`
+**Branch:** `milestone/06-notifications`  
+**Status:** Implementation and automated validation complete. CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. PR #9 is next. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
 
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
 
@@ -107,9 +108,9 @@ Acceptance:
 - Neutral lock-screen copy by default.
 - Notification preferences and platform support documented and tested.
 - Export is owner-scoped.
-- Deletion is authenticated, idempotent and tested.
+- Deletion is authenticated, requires recent sign-in, and is tested for owner/partner relationship cleanup boundaries.
 - Deleting a partner account never deletes another owner's profile.
-- Revocation and cleanup remain safe under partial failures.
+- A deletion-job marker blocks share/projection reads immediately; projection cleanup occurs before share records are deleted so retries can finish cleanup safely.
 
 ## Milestone 7 — Full QA, hardening and deployment readiness
 

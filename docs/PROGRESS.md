@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestone 5 partner sharing implementation and push CI are complete; draft PR and pull-request validation are the next checkpoint. Milestones are progress reports, not approval gates.
+**Current phase:** Milestone 5 is merged. Milestone 6 implementation and automated validation are complete on `milestone/06-notifications`; PR creation is next. Milestone 7 full QA is the next implementation phase. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -10,8 +10,8 @@
 - **Milestone 2 — User profile and onboarding:** Merged to `main` via PR #5 at merge commit `947f52578135f1be64679c13157efad48899e65d`. Owner-scoped profile persistence, onboarding/settings UI, routing, validation and Firestore rules emulator tests are included.
 - **Milestone 3 — Cycle calculation engine:** Merged to `main` via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Final push and PR workflows passed: 16 Jest suites / 80 tests, 97.5% statements, 95.23% branches, 98.43% functions, 98.83% lines, plus 9/9 Firestore rules tests, Expo prebuild, lint, format, typecheck and web export.
 - **Milestone 4 — Calendar and daily tracking:** Merged to `main` via PR #7 at merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`. Automated validation passed (19 Jest suites / 105 tests, 15 Firestore Emulator rules tests, Expo prebuild, lint, format, typecheck and web export). Manual browser/device checks remain unperformed.
-- **Milestone 5 — Partner sharing:** Implementation complete on `milestone/05-partner-sharing` at commit `cf90f81863650bcd17bbf9389ec23ba9dabd0563`; push CI passed. Draft PR and PR-triggered CI are pending. See details below.
-- **Milestone 6 — Notifications and privacy lifecycle:** Planned.
+- **Milestone 5 — Partner sharing:** Merged to `main` via PR #8 on 2026-12-23 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated validation passed; callable lifecycle emulator end-to-end checks and manual platform testing remain outstanding.
+- **Milestone 6 — Notifications and privacy lifecycle:** Implementation and automated validation complete on `milestone/06-notifications`. Final implementation CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: Cloud Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. The workflow now uses Node 22 and read-only contents permission with no self-formatting commits. PR creation is next. Manual browser/device, live OAuth, callable Functions emulator integration and production Firebase checks remain outstanding.
 - **Milestone 7 — Full QA and deployment readiness:** Planned.
 
 ## Milestone 1 automated validation
@@ -35,7 +35,7 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - The profile write uses one Firestore transaction to create/update both documents.
 - Firestore rules emulator tests are being wired into CI using `@firebase/rules-unit-testing`.
 
-## Milestone 5 — Partner sharing (implementation complete; PR validation pending)
+## Milestone 5 — Partner sharing (merged; post-merge validation limits documented)
 
 - Added callable Cloud Functions for invite creation, preview, verified-email acceptance, decline, invite revocation, permission changes, share revocation and partner leave.
 - Invitations use 256-bit cryptographically random URL-safe tokens, store SHA-256 hashes only, expire after seven days and are single-use through a Firestore transaction on acceptance.
@@ -47,6 +47,16 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 114 tests; 96.66% statements, 91.75% branches, 98.23% functions, 98.50% lines; 18 Firestore Emulator security tests; Cloud Functions build/tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export.
 - No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified. Full npm audit continues to report previously documented high/moderate findings (D-016); the critical audit gate passes.
 
+## Milestone 6 — Notifications and privacy lifecycle (implementation and automated validation complete)
+
+- Added owner-only `privacySettings/{uid}` persistence for daily check-in, predicted-period and estimated fertile-window reminders. All are disabled by default; neutral lock-screen copy is the default.
+- Added local iOS/Android scheduling, Android notification channel setup, permission-denied handling, optional explicit cycle-specific wording, no-prompt restore behavior and scoped cancellation that preserves unrelated notifications. Web stores preferences but reports local reminders as unsupported.
+- Settings derives cycle reminder dates from the cycle engine and actual period history. Predicted-period reminders are scheduled one day before the estimated next period; fertile-window reminders are scheduled for the estimated window start.
+- Added authenticated callable export and deletion. Export includes only the caller's own source data, safe invite metadata (never token hashes), owned/joined share metadata and projections the caller may view. Deletion requires recent authentication and removes both owned and joined share relationships without deleting another owner's source records.
+- Hardened partial-failure cleanup: an `accountDeletionJobs/{uid}` marker is written first; Firestore rules immediately block share/projection reads for the deleting account and affected partners. Projections are deleted while share IDs remain queryable, then share documents are removed, so retries can finish cleanup without orphaning projections. Owners retain access to their own share metadata when a partner is deleting.
+- Final CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed: 25 Jest suites / 136 tests; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines; 20 Firestore Emulator rules tests; Cloud Functions build/domain tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. The final workflow cleanup commit restores read-only `contents` permissions and removes all CI auto-commit steps.
+- No manual browser interaction, iOS/Android simulator/device launch, live OAuth, live Firebase deployment or callable Functions emulator lifecycle integration test has been performed. Firebase backup retention and production data-retention policy still require configuration before production.
+
 ## Security and testing status
 
 - M1 automated CI is green; live OAuth and device checks are pending external development setup.
@@ -57,11 +67,11 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 
 ## Next implementation work
 
-1. Confirm PR #5's PR-triggered workflow is green, then merge Milestone 2.
-2. Perform manual browser interaction and, when a development Firebase project/OAuth client IDs are available, live OAuth and iOS/Android device checks.
-3. Complete Milestone 4 period CRUD, daily log CRUD, calendar/dashboard integration and security tests.
+1. Open PR #9 for Milestone 6 against `main`, validate the PR workflow and merge after all checks pass.
+2. Proceed to Milestone 7 full QA and hardening; audit the product spec, security rules, callable Functions and platform behavior.
+3. Keep external checks visible: live OAuth, callable Functions emulator integration, manual browser interaction, native simulator/device launch, backup-retention configuration and production deployment.
 
-## Milestone 3 — Cycle calculation engine (in progress)
+## Milestone 3 — Cycle calculation engine (merged)
 
 - Added pure date-only calendar arithmetic using UTC calendar-day operations, avoiding local timezone shifts.
 - Added deterministic insight calculation for recent observed cycle intervals, median cycle/period lengths, preference fallback, next-period estimate/range, estimated ovulation, fertile window, cycle day, phase and confidence reasons.
@@ -93,4 +103,4 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Firestore rules keep invitation records server-only, deny client writes to share metadata and projections, and permit partner projection reads only while the share is active and the stored projection permission matches the current share permission. Tests cover stale projection denial after revocation/downgrade and private-field exclusion.
 - Latest full CI run: [run 51216377547](https://github.com/davyuu/cyclesync/actions/runs/51216377547) passed Cloud Functions build/domain tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 21 Jest suites / 114 tests, 18 Firestore Emulator rules tests and Expo web export.
 - Full dependency audit still reports 15 high and 19 moderate advisories, with zero critical; see D-016. No production Firebase project, live OAuth, manual browser interaction, native simulator/device launch or deployment has been tested.
-- Current implementation branch: `milestone/05-partner-sharing`. PR/merge pending.
+- Merged via PR #8 at `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`. No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified.

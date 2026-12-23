@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import {
   FieldValue,
   Timestamp,
@@ -16,6 +17,7 @@ import {
   createInviteToken,
   hashInviteToken,
   isSharePermissionLevel,
+  getShareIdsForAccountDeletion,
   type ShareDailyLog,
 } from './domain.js';
 
@@ -652,3 +654,201 @@ export const refreshProjectionForAccount = onDocumentWritten(
     await refreshOwnerShares(event.params.uid, event.params.uid);
   },
 );
+
+function exportValue(value: unknown): unknown {
+  if (value instanceof Timestamp) return value.toDate().toISOString();
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(exportValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, exportValue(item)]));
+  }
+  return value;
+}
+
+function exportDocument(snapshot: FirebaseFirestore.DocumentSnapshot<DocumentData>) {
+  if (!snapshot.exists) return null;
+  return {
+    id: snapshot.id,
+    ...(exportValue(snapshot.data()) as Record<string, unknown>),
+  };
+}
+
+function exportQuery(snapshot: FirebaseFirestore.QuerySnapshot<DocumentData>) {
+  return snapshot.docs.map((item) => ({
+    id: item.id,
+    ...(exportValue(item.data()) as Record<string, unknown>),
+  }));
+}
+
+export const exportMyData = onCall({ region: REGION }, async (request) => {
+  const actor = requireAuth(request);
+  const [
+    account,
+    cycleProfile,
+    periodIndex,
+    privacySettings,
+    periods,
+    dailyLogs,
+    privateDailyDetails,
+    outgoingInvites,
+    incomingInvites,
+    ownedShares,
+    joinedShares,
+  ] = await Promise.all([
+    db.doc(`users/${actor.uid}`).get(),
+    db.doc(`cycleProfiles/${actor.uid}`).get(),
+    db.doc(`periodIndexes/${actor.uid}`).get(),
+    db.doc(`privacySettings/${actor.uid}`).get(),
+    db
+      .collection('periods')
+      .where('ownerId', '==', actor.uid)
+      .where('profileId', '==', actor.uid)
+      .get(),
+    db
+      .collection('dailyLogs')
+      .where('ownerId', '==', actor.uid)
+      .where('profileId', '==', actor.uid)
+      .get(),
+    db
+      .collection('privateDailyDetails')
+      .where('ownerId', '==', actor.uid)
+      .where('profileId', '==', actor.uid)
+      .get(),
+    db.collection('shareInvites').where('ownerId', '==', actor.uid).get(),
+    db.collection('shareInvites').where('recipientEmailLower', '==', actor.email).get(),
+    db.collection('shares').where('ownerId', '==', actor.uid).get(),
+    db.collection('shares').where('partnerId', '==', actor.uid).get(),
+  ]);
+
+  const pendingInvites = new Map<string, ReturnType<typeof safeInvite>>();
+  for (const invite of [...outgoingInvites.docs, ...incomingInvites.docs]) {
+    pendingInvites.set(invite.id, safeInvite(invite));
+  }
+  const sharedProfiles = await Promise.all(
+    joinedShares.docs
+      .filter((share) => share.data().status === 'active')
+      .map(async (share) => {
+        const shareId = share.id;
+        const [summary, days] = await Promise.all([
+          db.doc(`sharedProfiles/${shareId}`).get(),
+          db.collection(`sharedProfiles/${shareId}/days`).get(),
+        ]);
+        return {
+          shareId,
+          summary: exportDocument(summary),
+          days: exportQuery(days),
+        };
+      }),
+  );
+
+  return {
+    exportedAt: new Date().toISOString(),
+    account: exportDocument(account),
+    cycleProfile: exportDocument(cycleProfile),
+    periodIndex: exportDocument(periodIndex),
+    periods: exportQuery(periods),
+    dailyLogs: exportQuery(dailyLogs),
+    privateDailyDetails: exportQuery(privateDailyDetails),
+    privacySettings: exportDocument(privacySettings),
+    ownedShares: exportQuery(ownedShares),
+    joinedShares: exportQuery(joinedShares),
+    pendingInvites: [...pendingInvites.values()],
+    sharedProfiles,
+  };
+});
+
+async function deleteQueryDocuments(query: FirebaseFirestore.Query<DocumentData>) {
+  const snapshot = await query.get();
+  for (let offset = 0; offset < snapshot.docs.length; offset += 450) {
+    const batch = db.batch();
+    snapshot.docs.slice(offset, offset + 450).forEach((item) => batch.delete(item.ref));
+    await batch.commit();
+  }
+}
+
+export const deleteMyAccount = onCall({ region: REGION, timeoutSeconds: 540 }, async (request) => {
+  const actor = requireAuth(request);
+  const authTime = Number(request.auth?.token.auth_time ?? 0);
+  if (!authTime || Date.now() / 1000 - authTime > 5 * 60) {
+    throw new HttpsError(
+      'failed-precondition',
+      'For your security, sign out and sign back in before deleting your account.',
+    );
+  }
+
+  const deletionJob = db.doc(`accountDeletionJobs/${actor.uid}`);
+  await deletionJob.set(
+    {
+      ownerId: actor.uid,
+      status: 'deleting',
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true },
+  );
+
+  const [ownedShares, joinedShares, outgoingInvites, incomingInvites] = await Promise.all([
+    db.collection('shares').where('ownerId', '==', actor.uid).get(),
+    db.collection('shares').where('partnerId', '==', actor.uid).get(),
+    db.collection('shareInvites').where('ownerId', '==', actor.uid).get(),
+    db.collection('shareInvites').where('recipientEmailLower', '==', actor.email).get(),
+  ]);
+
+  const shares = new Map<string, QueryDocumentSnapshot<DocumentData>>();
+  for (const share of [...ownedShares.docs, ...joinedShares.docs]) shares.set(share.id, share);
+  const shareIds = getShareIdsForAccountDeletion(
+    actor.uid,
+    [...shares.values()].map((share) => ({
+      id: share.id,
+      ownerId: String(share.data().ownerId),
+      partnerId: String(share.data().partnerId),
+    })),
+  );
+
+  // The deletion-job marker blocks projection reads in Firestore rules immediately.
+  // Remove projections while share IDs are still queryable so a retry can finish cleanup.
+  for (const shareId of shareIds) await deleteShareProjection(shareId);
+
+  for (let offset = 0; offset < shareIds.length; offset += 450) {
+    const batch = db.batch();
+    shareIds.slice(offset, offset + 450).forEach((shareId) => {
+      batch.delete(db.doc(`shares/${shareId}`));
+    });
+    await batch.commit();
+  }
+
+  const inviteIds = new Set([
+    ...outgoingInvites.docs.map((invite) => invite.id),
+    ...incomingInvites.docs.map((invite) => invite.id),
+  ]);
+  for (let offset = 0; offset < inviteIds.size; offset += 450) {
+    const batch = db.batch();
+    [...inviteIds].slice(offset, offset + 450).forEach((inviteId) => {
+      batch.delete(db.doc(`shareInvites/${inviteId}`));
+    });
+    await batch.commit();
+  }
+
+  for (const collectionName of ['periods', 'dailyLogs', 'privateDailyDetails']) {
+    await deleteQueryDocuments(
+      db
+        .collection(collectionName)
+        .where('ownerId', '==', actor.uid)
+        .where('profileId', '==', actor.uid),
+    );
+  }
+  await Promise.all([
+    db.doc(`periodIndexes/${actor.uid}`).delete(),
+    db.doc(`cycleProfiles/${actor.uid}`).delete(),
+    db.doc(`privacySettings/${actor.uid}`).delete(),
+    db.doc(`users/${actor.uid}`).delete(),
+  ]);
+
+  await deletionJob.delete();
+  try {
+    await getAuth(app).deleteUser(actor.uid);
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (code !== 'auth/user-not-found') throw error;
+  }
+  return { deleted: true };
+});

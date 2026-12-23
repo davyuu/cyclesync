@@ -181,6 +181,53 @@ service cloud.firestore {
         ]);
     }
 
+    function validPrivacySettings(uid) {
+      return request.resource.data.keys().hasAll([
+          'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
+          'dailyReminderMinute', 'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'neutralNotificationContent', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
+          'dailyReminderMinute', 'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'neutralNotificationContent', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.ownerId == uid
+        && request.resource.data.dailyReminderEnabled is bool
+        && request.resource.data.dailyReminderHour is int
+        && request.resource.data.dailyReminderHour >= 0
+        && request.resource.data.dailyReminderHour <= 23
+        && request.resource.data.dailyReminderMinute is int
+        && request.resource.data.dailyReminderMinute >= 0
+        && request.resource.data.dailyReminderMinute <= 59
+        && request.resource.data.periodReminderEnabled is bool
+        && request.resource.data.fertileWindowReminderEnabled is bool
+        && request.resource.data.neutralNotificationContent is bool
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /privacySettings/{uid} {
+      allow get: if isUser(uid);
+      allow list: if false;
+      allow create: if isUser(uid) && validPrivacySettings(uid);
+      allow update: if isUser(uid)
+        && resource.data.ownerId == uid
+        && request.resource.data.ownerId == uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validPrivacySettings(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute',
+          'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'neutralNotificationContent', 'updatedAt'
+        ]);
+      allow delete: if isUser(uid) && resource.data.ownerId == uid;
+    }
+
+    match /accountDeletionJobs/{uid} {
+      allow read, write: if false;
+    }
+
     match /periodIndexes/{uid} {
       allow get: if isUser(uid);
       allow list: if false;
@@ -301,7 +348,12 @@ service cloud.firestore {
     function isShareOwner(shareId) {
       return signedIn()
         && shareExists(shareId)
-        && shareData(shareId).ownerId == request.auth.uid;
+        && shareData(shareId).ownerId == request.auth.uid
+        && !exists(/databases/$(database)/documents/accountDeletionJobs/$(request.auth.uid));
+    }
+
+    function accountIsDeleting(uid) {
+      return exists(/databases/$(database)/documents/accountDeletionJobs/$(uid));
     }
 
     function canReadShareProjection(shareId) {
@@ -309,6 +361,8 @@ service cloud.firestore {
         && shareExists(shareId)
         && shareData(shareId).status == 'active'
         && shareData(shareId).partnerId == request.auth.uid
+        && !accountIsDeleting(shareData(shareId).ownerId)
+        && !accountIsDeleting(shareData(shareId).partnerId)
         && resource.data.permissionLevel == shareData(shareId).permissionLevel
         && !resource.data.keys().hasAny([
           'privateNotes', 'sexualActivity', 'tokenHash', 'recipientEmailLower'
@@ -324,8 +378,15 @@ service cloud.firestore {
       // Share metadata is readable by the owner and the invited partner; writes are callable-only.
       allow get, list: if signedIn()
         && (
-          resource.data.ownerId == request.auth.uid
-          || resource.data.partnerId == request.auth.uid
+          (
+            resource.data.ownerId == request.auth.uid
+            && !accountIsDeleting(resource.data.ownerId)
+          )
+          || (
+            resource.data.partnerId == request.auth.uid
+            && !accountIsDeleting(resource.data.partnerId)
+            && !accountIsDeleting(resource.data.ownerId)
+          )
         );
       allow create, update, delete: if false;
     }

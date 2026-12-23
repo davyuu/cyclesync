@@ -449,6 +449,60 @@ describe('Firestore owner profile rules', () => {
     await assertSucceeds(getDocs(daysQuery));
   });
 
+  it('blocks share metadata and projections as soon as either account begins deletion', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    const secondOwnerDb = testEnv
+      .authenticatedContext('owner-2', { email: 'owner-2@example.com' })
+      .firestore();
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
+      await setDoc(doc(firestore, 'shares/owner-deleting'), {
+        ownerId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+        status: 'active',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/owner-deleting'), {
+        shareId: 'owner-deleting',
+        ownerId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+      });
+      await setDoc(doc(firestore, 'accountDeletionJobs/owner'), {
+        ownerId: 'owner',
+        status: 'deleting',
+      });
+      await setDoc(doc(firestore, 'shares/partner-deleting'), {
+        ownerId: 'owner-2',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+        status: 'active',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/partner-deleting'), {
+        shareId: 'partner-deleting',
+        ownerId: 'owner-2',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+      });
+      await setDoc(doc(firestore, 'accountDeletionJobs/partner'), {
+        ownerId: 'partner',
+        status: 'deleting',
+      });
+    });
+
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/owner-deleting')));
+    await assertFails(getDoc(doc(ownerDb, 'sharedProfiles/owner-deleting')));
+    await assertFails(getDoc(doc(partnerDb, 'shares/owner-deleting')));
+    await assertSucceeds(getDoc(doc(secondOwnerDb, 'sharedProfiles/partner-deleting')));
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/partner-deleting')));
+    await assertSucceeds(getDoc(doc(secondOwnerDb, 'shares/partner-deleting')));
+  });
+
   it('blocks stale projections after revocation or permission downgrade', async () => {
     const partnerDb = testEnv
       .authenticatedContext('partner', { email: 'partner@example.com' })
@@ -502,5 +556,56 @@ describe('Firestore owner profile rules', () => {
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-1')));
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-2')));
     await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-3')));
+  });
+  it('keeps privacy settings owner-scoped and validates reminder preferences', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const strangerDb = testEnv
+      .authenticatedContext('stranger', { email: 'stranger@example.com' })
+      .firestore();
+    const settings = {
+      ownerId: 'owner',
+      dailyReminderEnabled: true,
+      dailyReminderHour: 20,
+      dailyReminderMinute: 30,
+      periodReminderEnabled: true,
+      fertileWindowReminderEnabled: false,
+      neutralNotificationContent: true,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    const settingsRef = doc(ownerDb, 'privacySettings/owner');
+
+    await assertSucceeds(setDoc(settingsRef, settings));
+    await assertSucceeds(getDoc(settingsRef));
+    await assertSucceeds(
+      updateDoc(settingsRef, {
+        dailyReminderHour: 19,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(getDoc(doc(strangerDb, 'privacySettings/owner')));
+    await assertFails(getDocs(collection(strangerDb, 'privacySettings')));
+    await assertFails(
+      updateDoc(doc(strangerDb, 'privacySettings/owner'), {
+        dailyReminderEnabled: false,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(ownerDb, 'privacySettings/other'), {
+        ...settings,
+        ownerId: 'other',
+      }),
+    );
+    await assertFails(
+      setDoc(doc(ownerDb, 'privacySettings/invalid'), {
+        ...settings,
+        dailyReminderHour: 24,
+      }),
+    );
+    await assertFails(getDoc(doc(ownerDb, 'accountDeletionJobs/owner')));
+    await assertFails(setDoc(doc(ownerDb, 'accountDeletionJobs/owner'), { status: 'pending' }));
   });
 });

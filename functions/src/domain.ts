@@ -44,6 +44,23 @@ export type SharedDay = {
   energy?: number | null;
 };
 
+export type ShareRelationship = {
+  id: string;
+  ownerId: string;
+  partnerId: string;
+};
+
+export function getShareIdsForAccountDeletion(uid: string, shares: ShareRelationship[]): string[] {
+  if (!uid.trim()) throw new Error('A signed-in account is required.');
+  return [
+    ...new Set(
+      shares
+        .filter((share) => share.ownerId === uid || share.partnerId === uid)
+        .map((share) => share.id),
+    ),
+  ];
+}
+
 export function createInviteToken(): string {
   return randomBytes(32).toString('base64url');
 }

@@ -1,64 +1,201 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { cancelDailyReminder, syncCycleReminders, syncDailyReminder } from './notificationService';
+import { DEFAULT_PRIVACY_SETTINGS } from './types';
+
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 3 },
-  SchedulableTriggerInputTypes: { DAILY: 'daily' },
-  cancelAllScheduledNotificationsAsync: jest.fn(),
+  SchedulableTriggerInputTypes: { DAILY: 'daily', DATE: 'date' },
+  getAllScheduledNotificationsAsync: jest.fn(),
+  cancelScheduledNotificationAsync: jest.fn(),
+  setNotificationChannelAsync: jest.fn(),
   getPermissionsAsync: jest.fn(),
   requestPermissionsAsync: jest.fn(),
   scheduleNotificationAsync: jest.fn(),
-  setNotificationChannelAsync: jest.fn(),
 }));
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
 }));
 
-import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
-import { syncDailyReminder } from './notificationService';
-import { DEFAULT_PRIVACY_SETTINGS } from './types';
+const platform = Platform as unknown as { OS: string };
 
 describe('local reminder scheduling', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (Platform as { OS: string }).OS = 'ios';
-    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: true });
+    platform.OS = 'ios';
+    jest.mocked(Notifications.getAllScheduledNotificationsAsync).mockResolvedValue([
+      {
+        identifier: 'cyclesync-reminder',
+        content: { data: { kind: 'daily-check-in' } },
+      },
+      {
+        identifier: 'unrelated-notification',
+        content: { data: { kind: 'other-feature' } },
+      },
+    ] as never);
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: true } as never);
+    jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValue({
+      granted: true,
+    } as never);
   });
 
-  it('schedules a recurring neutral reminder after permission is granted', async () => {
-    const result = await syncDailyReminder({
-      ...DEFAULT_PRIVACY_SETTINGS,
-      dailyReminderEnabled: true,
-      dailyReminderHour: 19,
-      dailyReminderMinute: 45,
+  it('cancels only CycleSync reminders when disabled', async () => {
+    await expect(syncDailyReminder(DEFAULT_PRIVACY_SETTINGS)).resolves.toEqual({
+      supported: true,
+      scheduled: false,
     });
-    expect(result).toEqual({ supported: true, scheduled: true });
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      'cyclesync-reminder',
+    );
+    expect(Notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalledWith(
+      'unrelated-notification',
+    );
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
+  it('requests permission and schedules neutral daily content', async () => {
+    await expect(
+      syncDailyReminder({
+        ...DEFAULT_PRIVACY_SETTINGS,
+        dailyReminderEnabled: true,
+        dailyReminderHour: 19,
+        dailyReminderMinute: 15,
+      }),
+    ).resolves.toEqual({ supported: true, scheduled: true });
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        content: {
+        content: expect.objectContaining({
           title: 'CycleSync',
           body: 'A reminder is ready when you are.',
-          sound: false,
           data: { kind: 'daily-check-in' },
-        },
-        trigger: expect.objectContaining({ type: 'daily', hour: 19, minute: 45 }),
+        }),
+        trigger: expect.objectContaining({ type: 'daily', hour: 19, minute: 15 }),
       }),
     );
   });
 
+  it('schedules opted-in period and fertile-window reminders without sensitive default copy', async () => {
+    await expect(
+      syncDailyReminder(
+        {
+          ...DEFAULT_PRIVACY_SETTINGS,
+          periodReminderEnabled: true,
+          fertileWindowReminderEnabled: true,
+        },
+        {
+          nextPeriodDate: '2027-01-10',
+          fertileWindowStartDate: '2027-01-05',
+        },
+      ),
+    ).resolves.toEqual({ supported: true, scheduled: true });
+
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          data: { kind: 'period-reminder' },
+          body: 'A reminder is ready when you are.',
+        }),
+        trigger: expect.objectContaining({ type: 'date' }),
+      }),
+    );
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({
+          data: { kind: 'fertile-window-reminder' },
+          body: 'A reminder is ready when you are.',
+        }),
+        trigger: expect.objectContaining({ type: 'date' }),
+      }),
+    );
+  });
+
+  it('reports when an opted-in cycle reminder has no reliable upcoming date', async () => {
+    await expect(
+      syncDailyReminder({
+        ...DEFAULT_PRIVACY_SETTINGS,
+        periodReminderEnabled: true,
+        fertileWindowReminderEnabled: true,
+      }),
+    ).resolves.toEqual({
+      supported: true,
+      scheduled: false,
+      reason: 'no-upcoming-date',
+    });
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not prompt for permission while restoring saved reminders', async () => {
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: false } as never);
+    await expect(
+      syncCycleReminders({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true }, null, false),
+    ).resolves.toEqual({
+      supported: true,
+      scheduled: false,
+      reason: 'permission-denied',
+    });
+    expect(Notifications.requestPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('uses explicit reminder wording only when neutral content is disabled', async () => {
+    await syncDailyReminder({
+      ...DEFAULT_PRIVACY_SETTINGS,
+      dailyReminderEnabled: true,
+      neutralNotificationContent: false,
+    });
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({ body: 'Your daily check-in is ready.' }),
+      }),
+    );
+  });
+
+  it('cancels only CycleSync reminders and skips cancellation on web', async () => {
+    await cancelDailyReminder();
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
+      'cyclesync-reminder',
+    );
+    expect(Notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalledWith(
+      'unrelated-notification',
+    );
+
+    jest.clearAllMocks();
+    platform.OS = 'web';
+    await cancelDailyReminder();
+    expect(Notifications.getAllScheduledNotificationsAsync).not.toHaveBeenCalled();
+  });
+
   it('does not schedule when notification permission is denied', async () => {
-    (Notifications.getPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });
-    (Notifications.requestPermissionsAsync as jest.Mock).mockResolvedValue({ granted: false });
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted: false } as never);
+    jest.mocked(Notifications.requestPermissionsAsync).mockResolvedValue({
+      granted: false,
+    } as never);
+
     await expect(
       syncDailyReminder({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true }),
-    ).resolves.toEqual({ supported: true, scheduled: false, reason: 'permission-denied' });
+    ).resolves.toEqual({
+      supported: true,
+      scheduled: false,
+      reason: 'permission-denied',
+    });
     expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
   });
 
-  it('reports local reminders as unavailable on web', async () => {
-    (Platform as { OS: string }).OS = 'web';
+  it('documents local reminder support as unavailable on web', async () => {
+    platform.OS = 'web';
     await expect(
       syncDailyReminder({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true }),
     ).resolves.toEqual({ supported: false, scheduled: false, reason: 'web' });
-    expect(Notifications.cancelAllScheduledNotificationsAsync).not.toHaveBeenCalled();
+    expect(Notifications.getPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  it('creates the Android channel before scheduling on Android', async () => {
+    platform.OS = 'android';
+    await syncDailyReminder({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderEnabled: true });
+    expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(
+      'cycle-reminders',
+      expect.objectContaining({ name: 'CycleSync reminders' }),
+    );
   });
 });

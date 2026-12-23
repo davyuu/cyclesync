@@ -5,6 +5,7 @@ import {
   createInviteToken,
   hashInviteToken,
   isSharePermissionLevel,
+  getShareIdsForAccountDeletion,
 } from './domain.js';
 
 const baseInput = {
@@ -89,5 +90,15 @@ describe('partner-sharing domain', () => {
     assert.equal('privateNotes' in day, false);
     assert.equal('sexualActivity' in day, false);
     assert.equal(JSON.stringify({ summary, days }).includes('Never share this.'), false);
+  });
+  it('plans deletion of only shares involving the deleted account', () => {
+    const shares = [
+      { id: 'owned', ownerId: 'owner', partnerId: 'partner-a' },
+      { id: 'joined', ownerId: 'other-owner', partnerId: 'owner' },
+      { id: 'unrelated', ownerId: 'other-owner', partnerId: 'other-partner' },
+      { id: 'self', ownerId: 'owner', partnerId: 'owner' },
+    ];
+    assert.deepEqual(getShareIdsForAccountDeletion('owner', shares), ['owned', 'joined', 'self']);
+    assert.throws(() => getShareIdsForAccountDeletion(' ', shares), /signed-in account/);
   });
 });
