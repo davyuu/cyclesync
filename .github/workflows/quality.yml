@@ -85,3 +85,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Web E2E smoke tests
         run: npm run test:e2e
+      - name: Authenticated web E2E workflows
+        run: npm run test:e2e:auth
