@@ -114,14 +114,17 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 ## Milestone 7 — Full QA and hardening (active branch; CI green)
 
 **Branch:** `milestone/07-final-qa`  
-**Latest validated commit:** `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`  
-**CI:** [Quality checks run #51403309084](https://github.com/davyuu/cyclesync/actions/runs/51403309084) — completed successfully on 2026-12-23.
+**Latest validated commit:** `7d76b301d29c078d9d0b1bbd7a62be93fcbf3e80`  
+**CI:** [Quality checks run #51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223) — completed successfully on 2026-12-23.
 
 Implemented during this QA pass:
 
 - Jest now excludes `tests/e2e/`; Playwright tests are run only by the Playwright runner. This fixes the prior CI failure where Jest attempted to execute Playwright's test DSL.
 - Playwright dependency is declared in `package.json` and the matching root `package-lock.json` is committed. `npm ci` succeeds without a CI-time lockfile mutation.
 - GitHub Actions now has `contents: read` permissions. Removed both self-mutating workflow steps that installed/committed a lockfile or formatted/committed documentation.
+- Fixed the Expo Router root-stack declaration that emitted missing `(auth)` route warnings by registering `(auth)/sign-in` explicitly.
+- Added a static-hosting fallback for dynamic shared-profile URLs and Firebase Hosting rewrites so invitation/shared deep links resolve to the web app entry point.
+- CI root app checks use Node 24.12.0 to meet Firebase JS SDK engine requirements; Cloud Functions install/build/test use Node 22 to match the deployed Functions runtime.
 - Existing Playwright signed-out smoke tests verify public sign-in content and protection of dashboard, calendar and daily tracking routes.
 
 Exact automated validation from run #51403309084:
@@ -134,7 +137,7 @@ Exact automated validation from run #51403309084:
 - Jest — 25 suites / 136 tests passed; coverage 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
 - Firestore Emulator security rules — 20 tests passed.
 - Expo web static export — passed.
-- Playwright Chromium E2E — 3 tests passed (signed-out landing and protected routes).
+- Playwright Chromium E2E — 6 tests passed (signed-out landing, dashboard/calendar/tracking/partner/settings guards, shared-profile sign-in prompt and Expo Router route-warning regression).
 - CI workflow uses read-only repository permissions and no longer writes commits to its branch.
 
 Commits in the QA fix series:
@@ -143,4 +146,4 @@ Commits in the QA fix series:
 - `39a598690d2a9f4098a3b110454bc6b80a02609b` — read-only workflow permissions and dependency installation from committed lockfile.
 - `982b84ccbfa8e223c8a7296c487b55bcdfc49c13` — remove self-mutating formatting bootstrap.
 
-Remaining M7 work: open PR, validate its PR-triggered checks and merge only when green; broaden browser coverage where possible; audit accessibility/responsive/error/offline states and all defined requirements; review and remediate dependency advisories without destabilizing the Expo SDK. No manual browser UX review, live OAuth, native simulator/device launch, live Firebase, or callable export/deletion lifecycle integration was performed. CI browser tests are headless Chromium automation only.
+Remaining M7 work: open PR, validate its PR-triggered checks and merge only when green; broaden browser coverage where possible; audit accessibility/responsive/error/offline states and all defined requirements; review and remediate dependency advisories without destabilizing the Expo SDK. No manual browser UX review, live OAuth, native simulator/device launch, live Firebase, or callable export/deletion lifecycle integration was performed. CI browser tests are headless Chromium automation only. The latest successful run #51406817223 preceded the final CI-only Node version split; revalidate the current head before merge.
