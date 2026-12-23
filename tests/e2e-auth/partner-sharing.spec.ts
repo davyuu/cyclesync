@@ -11,7 +11,7 @@ async function createVerifiedUser(label: string) {
     process.execPath,
     ['functions/scripts/create-emulator-user.cjs', email, password],
   );
-  const user = JSON.parse(stdout) as { email: string; emailVerified: boolean };
+  const user = JSON.parse(stdout.toString()) as { email: string; emailVerified: boolean };
   expect(user.email).toBe(email);
   expect(user.emailVerified).toBe(true);
   return { email, password };
@@ -59,11 +59,7 @@ async function signInAndOnboard(
   return { context, page };
 }
 
-test('verified owner can invite a partner, share a profile and revoke access', async ({
-  browser,
-  page,
-  
-}) => {
+test('verified owner can invite a partner, share a profile and revoke access', async ({ browser, page }) => {
   test.setTimeout(180_000);
   const owner = await createVerifiedUser('owner');
   const partner = await createVerifiedUser('partner');
