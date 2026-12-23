@@ -200,7 +200,6 @@ The green run included a temporary runner-only Prettier diagnostic that formatte
 
 Remaining: open PR #12 and obtain green PR checks; extend authenticated browser E2E for onboarding, period CRUD, daily logs and partner workflows with emulator-backed auth; complete broader screen-reader and responsive visual review on real iOS/Android devices; reassess moderate production dependency advisories with committed lockfiles. Live Google OAuth, deployed Firebase, native device launch, manual UX review, backup-retention configuration and production deployment remain outstanding.
 
-
 ## Milestone 9 — UX resilience and accessibility (merged)
 
 - Merged PR #12 to `main` at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`.
