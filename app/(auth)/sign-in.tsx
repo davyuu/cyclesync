@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Redirect } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { Page } from '@/components/Page';
 import { colors, radius, spacing } from '@/theme/tokens';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 export default function SignInScreen() {
   const { user, loading, error, googleReady, signInWithGoogle } = useAuth();
+  const { inviteToken } = useLocalSearchParams<{ inviteToken?: string }>();
   const [submitting, setSubmitting] = useState(false);
 
   if (loading) {
@@ -21,7 +22,11 @@ export default function SignInScreen() {
   }
 
   if (user) {
-    return <Redirect href="/" />;
+    return inviteToken ? (
+      <Redirect href={{ pathname: '/invite', params: { token: inviteToken } }} />
+    ) : (
+      <Redirect href="/" />
+    );
   }
 
   const handleSignIn = async () => {

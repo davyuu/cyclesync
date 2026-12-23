@@ -360,9 +360,147 @@ describe('Firestore owner profile rules', () => {
     );
   });
 
-  it('keeps invitation and shared projection collections denied', async () => {
-    const db = testEnv.authenticatedContext('owner', { email: 'owner@example.com' }).firestore();
-    await assertFails(setDoc(doc(db, 'shareInvites/invite-1'), { ownerId: 'owner' }));
-    await assertFails(getDoc(doc(db, 'sharedProfiles/share-1')));
+  it('keeps invitation records server-only and share metadata read-only', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    const strangerDb = testEnv
+      .authenticatedContext('stranger', { email: 'stranger@example.com' })
+      .firestore();
+    const share = {
+      ownerId: 'owner',
+      profileId: 'owner',
+      partnerId: 'partner',
+      partnerEmail: 'partner@example.com',
+      partnerDisplayName: 'Partner',
+      ownerDisplayName: 'Owner',
+      permissionLevel: 'CALENDAR',
+      status: 'active',
+    };
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
+      await setDoc(doc(firestore, 'shares/share-1'), share);
+    });
+
+    await assertFails(setDoc(doc(ownerDb, 'shareInvites/invite-1'), { ownerId: 'owner' }));
+    await assertFails(getDoc(doc(ownerDb, 'shareInvites/invite-1')));
+    await assertSucceeds(getDoc(doc(ownerDb, 'shares/share-1')));
+    await assertSucceeds(getDoc(doc(partnerDb, 'shares/share-1')));
+    await assertFails(getDoc(doc(strangerDb, 'shares/share-1')));
+    await assertFails(updateDoc(doc(partnerDb, 'shares/share-1'), { permissionLevel: 'DETAILED' }));
+    await assertFails(setDoc(doc(ownerDb, 'shares/forged'), { ...share, partnerId: 'stranger' }));
+  });
+
+  it('allows only an active partner to read the matching per-share projection', async () => {
+    const ownerDb = testEnv
+      .authenticatedContext('owner', { email: 'owner@example.com' })
+      .firestore();
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    const strangerDb = testEnv
+      .authenticatedContext('stranger', { email: 'stranger@example.com' })
+      .firestore();
+    const share = {
+      ownerId: 'owner',
+      profileId: 'owner',
+      partnerId: 'partner',
+      permissionLevel: 'CALENDAR',
+      status: 'active',
+    };
+    const projection = {
+      shareId: 'share-1',
+      ownerId: 'owner',
+      profileId: 'owner',
+      permissionLevel: 'CALENDAR',
+      phase: 'follicular',
+      cycleDay: 8,
+      nextPeriodDate: '2026-04-01',
+    };
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
+      await setDoc(doc(firestore, 'shares/share-1'), share);
+      await setDoc(doc(firestore, 'sharedProfiles/share-1'), projection);
+      await setDoc(doc(firestore, 'sharedProfiles/share-1/days/2026-03-08'), {
+        ...projection,
+        date: '2026-03-08',
+        actualPeriod: false,
+      });
+    });
+
+    await assertSucceeds(getDoc(doc(ownerDb, 'sharedProfiles/share-1')));
+    await assertSucceeds(getDoc(doc(partnerDb, 'sharedProfiles/share-1')));
+    await assertSucceeds(getDoc(doc(partnerDb, 'sharedProfiles/share-1/days/2026-03-08')));
+    await assertFails(getDoc(doc(strangerDb, 'sharedProfiles/share-1')));
+    await assertFails(getDoc(doc(strangerDb, 'sharedProfiles/share-1/days/2026-03-08')));
+    await assertFails(
+      setDoc(doc(partnerDb, 'sharedProfiles/share-1/days/2026-03-09'), {
+        ...projection,
+        date: '2026-03-09',
+      }),
+    );
+    const daysQuery = query(
+      collection(partnerDb, 'sharedProfiles/share-1/days'),
+      where('permissionLevel', '==', 'CALENDAR'),
+    );
+    await assertSucceeds(getDocs(daysQuery));
+  });
+
+  it('blocks stale projections after revocation or permission downgrade', async () => {
+    const partnerDb = testEnv
+      .authenticatedContext('partner', { email: 'partner@example.com' })
+      .firestore();
+    const staleProjection = {
+      shareId: 'share-1',
+      ownerId: 'owner',
+      profileId: 'owner',
+      permissionLevel: 'DETAILED',
+      phase: 'luteal',
+      mood: 'calm',
+      symptoms: ['cramps'],
+      energy: 3,
+    };
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const firestore = context.firestore();
+      await setDoc(doc(firestore, 'shares/share-1'), {
+        ownerId: 'owner',
+        profileId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+        status: 'active',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/share-1'), staleProjection);
+      await setDoc(doc(firestore, 'shares/share-2'), {
+        ownerId: 'owner',
+        profileId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'CALENDAR',
+        status: 'revoked',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/share-2'), {
+        ...staleProjection,
+        shareId: 'share-2',
+        permissionLevel: 'CALENDAR',
+      });
+      await setDoc(doc(firestore, 'shares/share-3'), {
+        ownerId: 'owner',
+        profileId: 'owner',
+        partnerId: 'partner',
+        permissionLevel: 'DETAILED',
+        status: 'active',
+      });
+      await setDoc(doc(firestore, 'sharedProfiles/share-3'), {
+        ...staleProjection,
+        shareId: 'share-3',
+        privateNotes: 'Never project this.',
+      });
+    });
+
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-1')));
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-2')));
+    await assertFails(getDoc(doc(partnerDb, 'sharedProfiles/share-3')));
   });
 });

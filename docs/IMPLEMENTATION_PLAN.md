@@ -64,7 +64,8 @@ Acceptance:
 
 ## Milestone 4 — Calendar and daily tracking
 
-**Branch:** `milestone/04-calendar`
+**Branch:** `milestone/04-calendar`  
+**Status:** Merged to `main` via PR #7 (merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`). Manual browser/device checks remain external.
 
 Deliver monthly calendar, actual/predicted period visualization, fertile window and estimated ovulation, daily log markers, month navigation, period CRUD, daily log CRUD, dashboard summaries and quick logging.
 
@@ -80,7 +81,8 @@ Acceptance:
 
 ## Milestone 5 — Partner sharing (security gate)
 
-**Branch:** `milestone/05-partner-sharing`
+**Branch:** `milestone/05-partner-sharing`  
+**Status:** Implementation and automated validation complete; PR/merge pending. CI run #51216377547 passed 114 Jest tests and 18 Firestore Emulator rules tests, plus Functions build, Expo prebuild, lint, format, typecheck and web export.
 
 Deliver invitations, acceptance, read-only partner view, per-share projections, BASIC/CALENDAR/DETAILED permission levels, permission changes, revocation, pending invite management, and multiple profile/share schema support.
 

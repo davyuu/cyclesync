@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "outDir": "lib",
+    "rootDir": "..",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "../src/features/cycles/dateOnly.ts",
+    "../src/features/cycles/cycleEngine.ts",
+    "../src/features/partnerSharing/types.ts"
+  ],
+  "exclude": ["node_modules", "lib"]
+}

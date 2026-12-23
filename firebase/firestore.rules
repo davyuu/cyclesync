@@ -290,7 +290,56 @@ service cloud.firestore {
         && resource.data.profileId == request.auth.uid;
     }
 
-    // Invitations and partner projections remain denied until the sharing milestone.
+    function shareExists(shareId) {
+      return exists(/databases/$(database)/documents/shares/$(shareId));
+    }
+
+    function shareData(shareId) {
+      return get(/databases/$(database)/documents/shares/$(shareId)).data;
+    }
+
+    function isShareOwner(shareId) {
+      return signedIn()
+        && shareExists(shareId)
+        && shareData(shareId).ownerId == request.auth.uid;
+    }
+
+    function canReadShareProjection(shareId) {
+      return signedIn()
+        && shareExists(shareId)
+        && shareData(shareId).status == 'active'
+        && shareData(shareId).partnerId == request.auth.uid
+        && resource.data.permissionLevel == shareData(shareId).permissionLevel
+        && !resource.data.keys().hasAny([
+          'privateNotes', 'sexualActivity', 'tokenHash', 'recipientEmailLower'
+        ]);
+    }
+
+    match /shareInvites/{inviteId} {
+      // Invitation hashes and recipient metadata are server-only.
+      allow read, write: if false;
+    }
+
+    match /shares/{shareId} {
+      // Share metadata is readable by the owner and the invited partner; writes are callable-only.
+      allow get, list: if signedIn()
+        && (
+          resource.data.ownerId == request.auth.uid
+          || resource.data.partnerId == request.auth.uid
+        );
+      allow create, update, delete: if false;
+    }
+
+    match /sharedProfiles/{shareId} {
+      allow get: if isShareOwner(shareId) || canReadShareProjection(shareId);
+      allow list, create, update, delete: if false;
+
+      match /days/{dayId} {
+        allow get, list: if isShareOwner(shareId) || canReadShareProjection(shareId);
+        allow create, update, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

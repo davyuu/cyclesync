@@ -18,6 +18,8 @@ export default function RootLayout() {
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(onboarding)" />
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="invite" />
+          <Stack.Screen name="shared/[shareId]" />
         </Stack>
       </ProfileProvider>
     </AuthProvider>

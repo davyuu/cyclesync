@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -20,6 +24,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Install Cloud Functions dependencies
+        run: npm ci --prefix functions --ignore-scripts
+      - name: Audit Cloud Functions dependencies
+        run: npm --prefix functions audit --audit-level=critical
+      - name: Build and test Cloud Functions
+        run: npm --prefix functions test
       - name: Report dependency audit
         run: |
           npm audit --json > /tmp/npm-audit.json || true

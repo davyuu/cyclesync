@@ -1,4 +1,4 @@
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, Tabs, useSegments } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -14,6 +14,7 @@ export const TAB_ITEMS = [
 
 export default function TabLayout() {
   const { user, loading: authLoading } = useAuth();
+  const segments = useSegments();
   const { profile, loading: profileLoading, error } = useProfile();
 
   if (authLoading || (user && profileLoading)) {
@@ -39,7 +40,8 @@ export default function TabLayout() {
     return <Redirect href="/" />;
   }
 
-  if (!profile?.cycleProfile?.onboardingCompleted) {
+  const isPartnerRoute = segments.includes('partner');
+  if (!profile?.cycleProfile?.onboardingCompleted && !isPartnerRoute) {
     return <Redirect href="/(onboarding)" />;
   }
 

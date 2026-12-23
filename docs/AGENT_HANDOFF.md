@@ -67,25 +67,22 @@ Milestone 2 is merged to `main` via PR #5 at merge commit `947f52578135f1be64679
 
 Include milestone and branch, commit SHA and PR URL, files changed, implemented features, exact checks/results, checks not run and why, security implications, known issues, and next work. Keep progress updates durable in docs/PROGRESS.md so a new session can resume without repeating discovery.
 
-## Current Milestone 3 work
+## Current implementation checkpoints
 
-Branch: `milestone/03-cycle-engine`, based on main commit `947f52578135f1be64679c13157efad48899e65d`.
+Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. The cycle engine uses strict date-only UTC arithmetic, up to six recent plausible intervals, median estimates, conservative outlier handling, preference fallback, phase/day estimates, ovulation/fertile-window estimates, uncertainty ranges and confidence metadata. CI passed 16 suites / 80 tests.
 
-Added `src/features/cycles/dateOnly.ts` and `cycleEngine.ts` with tests. The engine accepts actual period records, cycle/period preferences, an optional last-period anchor, and an explicit date-only reference date. It returns actual periods separately from predicted next period/range, estimated ovulation, fertile window, cycle day, phase, observed summaries and confidence reasons. Date arithmetic uses UTC calendar days. It does not persist period history; that is M4.
+Milestone 4 is merged via PR #7 at merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`. It adds owner-scoped period and daily-log CRUD, separate private detail documents, strict owner-only rules, indexes, calendar utilities and Calendar/Tracking/dashboard screens. Automated validation passed 19 Jest suites / 105 tests, 15 Firestore Emulator security tests, Expo prebuild, lint, format, typecheck and web export. Manual browser/device checks remain unperformed.
 
-The M3 implementation and CI are in progress. Review the cycle algorithm and test output before merging. Continue automatically into M4 after M3 is validated.
+Milestone 5 branch: `milestone/05-partner-sharing`, current implementation commit `cf90f81863650bcd17bbf9389ec23ba9dabd0563`. Implementation includes:
 
-## Current Milestone 3 and 4 checkpoint
+- Callable Cloud Functions for invitation create/list/preview/accept/decline/revoke, permission changes, share revoke and partner leave.
+- Seven-day invitations with 256-bit random URL-safe tokens, SHA-256 hash storage and transactional single-use acceptance bound to a verified email.
+- BASIC, CALENDAR and DETAILED per-share server-generated projections. DETAILED includes only mood, symptoms and energy; private notes, sexual activity, sleep and exercise are never projected.
+- Projection refresh triggers for share, user, cycle profile, period and daily log writes. Revoked or permission-mismatched projections are blocked by Firestore rules.
+- Partner management, invitation deep-link/sign-in continuation, permission controls and read-only shared-profile UI.
 
-Milestone 3 is merged via PR #6 at merge commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. The cycle engine uses strict date-only UTC arithmetic, up to six recent plausible intervals, median estimates, conservative outlier handling, a preference fallback, phase/day estimates, ovulation/fertile window estimates, uncertainty ranges and confidence metadata. CI passed 16 suites / 80 tests; 97.5% statements, 95.23% branches, 98.43% functions and 98.83% lines.
+Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 114 tests; 96.66% statements, 91.75% branches, 98.23% functions, 98.50% lines; 18 Firestore Emulator security tests; Cloud Functions build/tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. Draft PR and PR-triggered validation are the next steps.
 
-Milestone 4 branch: `milestone/04-calendar`, based on main commit `682993ca3d1411a58b4c0253f7c6c0c971f52ad3`. Current changes add:
+Important M5 validation limits: no live Firebase project deployment, no Auth/Functions emulator end-to-end exercise of callable invitation lifecycle, no manual browser/device interaction, no native simulator/device launch and no live OAuth test. Domain logic, client call wiring, Firestore rules and Functions compilation/tests are automated, but do not claim end-to-end callable verification. Full npm audit continues to report previously documented high/moderate advisories (D-016); the critical audit gate passes.
 
-- `src/features/tracking/validation.ts` for period overlap/date validation and daily log validation.
-- `src/features/tracking/trackingService.ts` for owner-scoped period and daily-log CRUD.
-- Separate `dailyLogs` and `privateDailyDetails` documents. Private notes and sexual activity must never be put in `dailyLogs`.
-- Firestore owner-only rules and indexes for period/log reads; partner sharing and invite collections remain denied.
-- Calendar grid/day markers and initial Calendar, Tracking and dashboard screens.
-- Tests for date grid, marker logic, validation, service behavior and Firestore security.
-
-M4 automated validation passed on commit `a8f39ba08fa6de8000bd574bb6e9833e4a13c045`: 19 Jest suites / 105 tests, 97.22% statements, 93.2% branches, 97.82% functions, 98.52% lines; 15 Firestore Emulator rules tests; Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript and web export all passed. Optional missing-document reads are restricted to owner-prefixed deterministic IDs; existing documents require owner/profile matches. Full npm audit still reports 15 high / 19 moderate / zero critical advisories (D-016). No manual browser/device verification has been done. Open the M4 PR, wait for PR CI, merge if green, then continue to M5.
+Next: open a draft PR for `milestone/05-partner-sharing` against `main`, run PR CI, address review/CI findings, then proceed to Milestone 6. Do not deploy Firebase or incur paid resources without explicit authorization.
