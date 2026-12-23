@@ -7,6 +7,7 @@ import {
   savePeriod,
 } from './trackingService';
 import { emptyDailyLog } from './validation';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import {
   collection,
   deleteDoc,
@@ -20,7 +21,7 @@ import {
 } from 'firebase/firestore';
 
 jest.mock('@/firebase/firestore', () => ({
-  getFirebaseFirestore: jest.fn(() => ({ name: 'test-db' })),
+  getFirebaseFirestore: jest.fn(),
 }));
 
 jest.mock('firebase/firestore', () => ({
@@ -108,7 +109,7 @@ describe('tracking service', () => {
         stored.delete(ref.path);
       }),
     };
-    mockFirestore.getFirestore.mockReturnValue(db as never);
+    jest.mocked(getFirebaseFirestore).mockReturnValue(db as never);
     mockFirestore.runTransaction.mockImplementation(async (_database, callback) =>
       callback(transaction as never),
     );
