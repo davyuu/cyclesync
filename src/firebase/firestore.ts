@@ -1,8 +1,4 @@
-import {
-  connectFirestoreEmulator,
-  getFirestore,
-  type Firestore,
-} from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 import { getFirebaseClient } from '@/firebase/client';
 
 let cachedFirestore: Firestore | null = null;
