@@ -212,6 +212,15 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal('privateNotes' in (detailedDay.data() ?? {}), false);
     assert.equal('sexualActivity' in (detailedDay.data() ?? {}), false);
 
+    await db.doc(`cycleProfiles/${owner.uid}`).update({
+      cycleLengthPreference: 30,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    await waitFor('projection refresh after cycle profile edit', async () => {
+      const summary = await db.doc(`sharedProfiles/${shareId}`).get();
+      return summary.data()?.nextPeriodDate === dateOnlyOffset(2);
+    });
+
     await invoke('updateSharePermission', owner, {
       shareId,
       permissionLevel: 'CALENDAR',
@@ -238,6 +247,13 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal((await db.doc(`cycleProfiles/${owner.uid}`).get()).exists, true);
     assert.equal((await db.doc(`periods/${owner.uid}_period-1`).get()).exists, true);
     assert.equal((await db.doc(`dailyLogs/${owner.uid}_${today}`).get()).exists, true);
-    await assert.rejects(auth.getUser(partner.uid), /user-not-found/i);
+    await assert.rejects(auth.getUser(partner.uid), (error: unknown) => {
+      return (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'auth/user-not-found'
+      );
+    });
   });
 });
