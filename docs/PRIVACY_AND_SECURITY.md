@@ -117,7 +117,6 @@ Use Firebase Emulator Suite tests to verify:
 
 **Do not pass the partner-sharing milestone if any security test fails.** Do not describe rules as secure until emulator tests have run and evidence is recorded.
 
-
 ## 10. Milestone 6 implementation notes
 
 - Notification preferences are stored in owner-only `privacySettings/{uid}` documents. Daily check-in, predicted-period and estimated fertile-window reminders are all opt-in and default off.
