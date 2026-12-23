@@ -1,5 +1,5 @@
-import { doc, getDoc, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
-import { getFirebaseClient } from '@/firebase/client';
+import { doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import { getProfiles, saveProfile } from './profileService';
 
 jest.mock('firebase/firestore', () => ({
@@ -10,8 +10,8 @@ jest.mock('firebase/firestore', () => ({
   serverTimestamp: jest.fn(() => 'server-timestamp'),
 }));
 
-jest.mock('@/firebase/client', () => ({
-  getFirebaseClient: jest.fn(),
+jest.mock('@/firebase/firestore', () => ({
+  getFirebaseFirestore: jest.fn(),
 }));
 
 const input = {
@@ -24,8 +24,7 @@ const input = {
 describe('profile service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(getFirebaseClient).mockReturnValue({ name: '[DEFAULT]' } as never);
-    jest.mocked(getFirestore).mockReturnValue({} as never);
+    jest.mocked(getFirebaseFirestore).mockReturnValue({} as never);
     jest.mocked(doc).mockImplementation(((_db: unknown, collection: string, id: string) => ({
       path: `${collection}/${id}`,
     })) as never);
