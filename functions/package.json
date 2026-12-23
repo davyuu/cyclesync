@@ -7,7 +7,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test lib/functions/src/domain.test.js"
+    "test": "npm run build && node --test lib/functions/src/domain.test.js",
+    "test:integration:run": "node --test lib/functions/src/integration.test.js"
   },
   "dependencies": {
     "firebase-admin": "^13.6.0",
