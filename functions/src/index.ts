@@ -123,15 +123,9 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
     throw new HttpsError('invalid-argument', 'You cannot invite your own account.');
   }
 
-  const [accountSnapshot, profileSnapshot, pendingSnapshot] = await Promise.all([
+  const [accountSnapshot, profileSnapshot] = await Promise.all([
     db.doc(`users/${actor.uid}`).get(),
     db.doc(`cycleProfiles/${actor.uid}`).get(),
-    db
-      .collection('shareInvites')
-      .where('ownerId', '==', actor.uid)
-      .where('status', '==', 'pending')
-      .limit(MAX_PENDING_INVITES)
-      .get(),
   ]);
   if (!accountSnapshot.exists || !profileSnapshot.exists) {
     throw new HttpsError(
@@ -139,45 +133,61 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
       'Complete your cycle profile before inviting a partner.',
     );
   }
-  const activePendingCount = pendingSnapshot.docs.filter(
-    (item) =>
-      item.data().expiresAt instanceof Timestamp && item.data().expiresAt.toMillis() > Date.now(),
-  ).length;
-  if (activePendingCount >= MAX_PENDING_INVITES) {
-    throw new HttpsError('resource-exhausted', 'You have reached the pending invitation limit.');
-  }
-
-  const duplicate = await db
-    .collection('shareInvites')
-    .where('ownerId', '==', actor.uid)
-    .where('recipientEmailLower', '==', recipientEmail)
-    .where('status', '==', 'pending')
-    .limit(1)
-    .get();
-  if (!duplicate.empty) {
-    const existing = duplicate.docs[0];
-    const expiry = existing.data().expiresAt;
-    if (expiry instanceof Timestamp && expiry.toMillis() > Date.now()) {
-      throw new HttpsError(
-        'already-exists',
-        'You already have a pending invitation for this email.',
-      );
-    }
-    await existing.ref.update({ status: 'expired', updatedAt: FieldValue.serverTimestamp() });
-  }
 
   const token = createInviteToken();
   const expiresAt = Timestamp.fromMillis(Date.now() + INVITE_TTL_MS);
   const inviteRef = db.collection('shareInvites').doc();
-  await inviteRef.create({
-    ownerId: actor.uid,
-    profileId: actor.uid,
-    recipientEmailLower: recipientEmail,
-    permissionLevel,
-    tokenHash: hashInviteToken(token),
-    status: 'pending',
-    expiresAt,
-    createdAt: FieldValue.serverTimestamp(),
+  await db.runTransaction(async (transaction) => {
+    const [pendingSnapshot, duplicate] = await Promise.all([
+      transaction.get(
+        db
+          .collection('shareInvites')
+          .where('ownerId', '==', actor.uid)
+          .where('status', '==', 'pending'),
+      ),
+      transaction.get(
+        db
+          .collection('shareInvites')
+          .where('ownerId', '==', actor.uid)
+          .where('recipientEmailLower', '==', recipientEmail)
+          .where('status', '==', 'pending')
+          .limit(1),
+      ),
+    ]);
+    const activePendingCount = pendingSnapshot.docs.filter(
+      (item) =>
+        item.data().expiresAt instanceof Timestamp &&
+        item.data().expiresAt.toMillis() > Date.now(),
+    ).length;
+    if (activePendingCount >= MAX_PENDING_INVITES) {
+      throw new HttpsError('resource-exhausted', 'You have reached the pending invitation limit.');
+    }
+
+    if (!duplicate.empty) {
+      const existing = duplicate.docs[0];
+      const expiry = existing.data().expiresAt;
+      if (expiry instanceof Timestamp && expiry.toMillis() > Date.now()) {
+        throw new HttpsError(
+          'already-exists',
+          'You already have a pending invitation for this email.',
+        );
+      }
+      transaction.update(existing.ref, {
+        status: 'expired',
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+    }
+
+    transaction.create(inviteRef, {
+      ownerId: actor.uid,
+      profileId: actor.uid,
+      recipientEmailLower: recipientEmail,
+      permissionLevel,
+      tokenHash: hashInviteToken(token),
+      status: 'pending',
+      expiresAt,
+      createdAt: FieldValue.serverTimestamp(),
+    });
   });
 
   return {
