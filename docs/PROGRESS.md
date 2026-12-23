@@ -177,13 +177,13 @@ Added a Firebase Auth + Firestore + Functions emulator integration test covering
 
 The integration suite and CI wiring are complete and passed in [run #51415393969](https://github.com/davyuu/cyclesync/actions/runs/51415393969). Exact checks: 25 Jest suites / 136 tests; 20 Firestore rules tests; 1 Firebase Auth + Functions + Firestore emulator integration scenario; 6 Playwright Chromium tests; Functions build/tests; Expo config/prebuild; Prettier, ESLint, TypeScript and web export all passed. M8 now reports production dependency advisories by filtering the committed lockfiles' dev flags. Current production graph: root app 3 moderate packages (`expo`, `@expo/fingerprint`, `minimatch`), Functions 9 moderate packages in the `firebase-admin` / Google Cloud / `uuid <11.1.1` chain (GHSA-w5hq-g745-h8pq). No production high or critical advisories were found. The full root audit still reports 4 high and 20 moderate overall; the high findings are in test tooling (`jsdom` / `parse5`) rather than the production graph. M9 still needs accessibility/offline/error-state review and callable export/deletion partial-failure coverage.
 
-
 ## Milestone 9 — UX resilience and accessibility (active branch)
 
 **Branch:** `milestone/09-ux-resilience`  
 **Base:** `main` at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`. The branch is 35 commits ahead of main before final formatting and documentation updates.
 
 Implemented:
+
 - Added WCAG AA contrast assertions for theme text and key foreground/background pairs; adjusted muted/secondary and period-marker text colors.
 - Added keyboard-focus and 320px viewport checks for the public sign-in screen.
 - Added accessible headings, button labels, tab labels and improved minimum touch targets for partner actions and period-history controls.
