@@ -33,7 +33,9 @@ export default function DashboardScreen() {
     try {
       setPeriods(await getPeriods(user.uid));
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.');
+      setError(
+        loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.',
+      );
     } finally {
       setLoading(false);
     }
@@ -64,9 +66,15 @@ export default function DashboardScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>CYCLESYNC</Text>
-            <Text accessibilityRole="header" style={styles.heading}>Your cycle, at a glance</Text>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Your cycle, at a glance
+            </Text>
           </View>
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.avatar}
+          >
             <Text style={styles.avatarText}>♡</Text>
           </View>
         </View>
@@ -122,7 +130,9 @@ export default function DashboardScreen() {
 
         {insights?.anchorStartDate ? (
           <Card>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>Coming up</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Coming up
+            </Text>
             <View style={styles.summaryRow}>
               <View style={styles.summaryItem}>
                 <Text style={styles.summaryLabel}>Next period estimate</Text>
@@ -146,7 +156,9 @@ export default function DashboardScreen() {
           </Card>
         ) : null}
 
-        <Text accessibilityRole="header" style={styles.sectionTitle}>Quick actions</Text>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          Quick actions
+        </Text>
         <Link href="/(tabs)/calendar" asChild>
           <Pressable accessibilityRole="button" style={styles.actionCard}>
             <Text style={styles.cardTitle}>Manage period history</Text>
