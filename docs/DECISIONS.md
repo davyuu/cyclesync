@@ -51,3 +51,16 @@ Daily log and private-detail documents use deterministic `{uid}_{YYYY-MM-DD}` ID
 ## D-013 — Partner sharing through server-generated per-share projections
 
 Partner access is read-only and never grants direct access to owner source collections. Invitations are created by callable Cloud Functions using 256-bit random URL-safe tokens; only SHA-256 hashes are stored, links expire after seven days, and acceptance is transactional and bound to the recipient's verified account email. Share documents are server-managed. BASIC exposes only coarse cycle status; CALENDAR adds cycle estimates and period/calendar events; DETAILED adds only mood, symptoms and energy. Private notes, sexual activity, sleep and exercise remain private. Cloud Functions maintain one projection per share. Firestore rules consult the current share status and permission level on every projection read, so revoked or stale-permission projections are denied even before asynchronous cleanup finishes. Callable lifecycle end-to-end tests against Firebase emulators remain a required follow-up before production deployment.
+
+
+## D-014 — Local reminders are opt-in and neutral by default
+
+Daily check-in, predicted-period and estimated fertile-window reminders are disabled by default and scheduled locally on iOS/Android only. The app requests notification permission only when the user saves an enabled reminder. Cycle-specific notification wording requires an explicit opt-in by turning off neutral notification content. Reminder cancellation is scoped to CycleSync notification identifiers and must not cancel notifications owned by other features. No push token or notification content is uploaded to the backend.
+
+## D-015 — Owner-scoped export and account deletion
+
+Data export is an authenticated callable and returns only the caller's account, cycle profile, period history, daily logs, private daily details, privacy settings, sharing metadata, safe invitation metadata (never token hashes), and active partner projections available to that caller. Account deletion requires a recent authentication time (five minutes), removes all owned and joined share relationships and their projections, deletes the caller's own source records and Firebase Auth identity, and never deletes another owner's source profile. Cleanup operations are designed to be repeatable after partial failure. Managed backup retention must be documented before production.
+
+## D-016 — Dependency audit residual risk
+
+The full npm dependency audit currently reports 15 high and 19 moderate advisories, with zero critical. The CI critical-advisory gate passes, but this does not mean the dependency tree is vulnerability-free. Remaining advisories require focused review and remediation before production release; forced upgrades that downgrade the Expo SDK are not accepted as a blanket fix.
