@@ -214,3 +214,49 @@ Next actions:
 6. Keep live Google OAuth, deployed Firebase, native simulator/device launch, manual screen-reader/visual QA, backup-retention setup and production deployment marked as not performed.
 
 No production infrastructure has been deployed and no paid resources have been created.
+
+## Latest handoff checkpoint — Milestone 9 merged; Milestone 10 started (2026-12-23)
+
+M9 PR #12 merged to `main` at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. The clean final-head PR workflow [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed on `ee1f043808f5b79086cc613617a065273a2db166`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore Emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo config/prebuild, format, lint, typecheck and web export. It passed without the temporary formatter diagnostic. Post-merge main workflow [#51430002814](https://github.com/davyuu/cyclesync/actions/runs/51430002814) was in progress at the time this checkpoint was written.
+
+M10 branch: `milestone/10-dependency-security`, based on M9 merge commit above.
+
+M10 status and constraints:
+
+- Existing CI already reports root and Functions production advisory graphs by filtering lockfile production flags; critical audit gate is not equivalent to a clean audit.
+- Baseline from D-016: 3 moderate root runtime packages and 9 moderate Functions runtime packages; full root audit 4 high / 20 moderate / 0 critical. Functions advisories include the transitive `uuid` GHSA-w5hq-g745-h8pq chain.
+- Prior ephemeral candidate `firebase-admin@14.7.0` + `firebase-functions@7.4.0` passed build and emulator integration and showed zero Functions advisories, but no matching lockfile was committed. The repo must not be described as fixed.
+- The connected GitHub file-editing path cannot generate an exact npm lockfile. CI is deliberately read-only and `npm ci` based (D-017); do not weaken this design to let CI push lockfiles. Candidate remediation needs a real Node/npm lockfile generation environment, followed by a clean committed-lockfile CI run.
+
+Next actions:
+
+1. Finish checking the M9 post-merge main CI run #51430002814.
+2. Obtain exact lockfile generation for the Admin 14.7 / Functions 7.4 candidate in a Node/npm environment; check SDK breaking changes and Node 22 engine warnings.
+3. Commit the Functions manifest and lockfile together; run clean install, build, domain tests and Auth/Functions/Firestore emulator lifecycle tests.
+4. Re-run root/Functions production audits and full CI; patch root Expo advisories separately only with compatible SDK-supported versions.
+5. If the candidate cannot be adopted safely, document the residual risk and mitigation rather than forcing dependency upgrades.
+
+Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.
+
+## Latest handoff checkpoint — M10 dependency remediation validated (2026-12-23)
+
+Branch: `milestone/10-dependency-security`  
+Latest validated head: `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`  
+Clean full CI: [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) — passed.
+
+M10 implementation:
+
+- `functions/package.json` now declares `firebase-admin@^14.7.0` and `firebase-functions@^7.4.0`; the committed exact lockfile resolves Admin 14.7.0 and Functions 7.4.1.
+- Functions production audit reports 0 vulnerabilities. Clean Functions `npm ci`, build/domain tests and Auth + Functions + Firestore Emulator lifecycle integration pass.
+- `.github/workflows/quality.yml` now gates high/critical advisories in both root and Functions production dependency graphs. The final clean CI run passed root and Functions install, audit gates, Expo config/prebuild, Prettier, lint, typecheck, 26 Jest suites / 146 tests, 20 Firestore rules tests, Functions emulator integration, web export and 8 Playwright Chromium tests.
+- Root production graph still has 3 moderate advisories (Expo / @expo/fingerprint / minimatch). Full root audit reports 4 high / 20 moderate / 0 critical across all dependencies. High findings are in development/test packages. Do not say the repository is vulnerability-free.
+- Functions install on Node 22 still emits EBADENGINE warnings for `@firebase/component@0.7.6`, `@firebase/database@1.1.8`, `@firebase/database-compat@2.1.10` and `@firebase/util@1.15.4` (each requires Node >=24.12.0). Firebase Admin 14.7 docs state Node 22+ support; Firebase Functions' runtime guide currently lists Node 22/20. Emulator lifecycle tests pass on Node 22. Keep this warning visible and do not change the configured runtime without explicit official Firebase runtime support confirmation.
+- Temporary M10 lockfile-generation and formatting diagnostic workflows have been deleted. CI remains read-only; the exact generated lockfile was committed through the normal GitHub contents path.
+
+Next:
+
+1. Open PR #13 from this branch to main and merge only after PR checks are green.
+2. Start M11 authenticated browser E2E: onboarding, period CRUD, daily tracking and partner invite/accept/revoke with emulator-backed auth. Current Playwright suite remains signed-out only (8 tests).
+3. Keep root moderate advisories and Node 22 transitive engine mismatch as explicit release risks; do not deploy or upgrade runtime.
+
+Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual QA, native simulator/device launch, production deployment or app-store submission. No paid infrastructure has been created.

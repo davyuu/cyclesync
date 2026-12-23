@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestones 0–8 are merged. Milestone 9 (`milestone/09-ux-resilience`) adds accessibility and UX resilience improvements: WCAG AA text-contrast tests, keyboard and narrow-screen sign-in checks, accessible labels/touch targets, retryable loading states, and asynchronous data loading. The latest full green CI evidence is [run #51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867) (26 Jest suites / 146 tests, 20 Firestore rules tests, one Functions emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export). That run used a temporary runner-only formatter diagnostic; the diagnostic has been removed and its source formatting changes are committed. A clean final-head CI run is still required. Live OAuth, native device launch, manual visual QA and production deployment remain unverified.
+> **Project status:** Milestone 9 is merged to `main` via PR #12. Milestone 10 dependency security remediation is implemented on `milestone/10-dependency-security`; clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`. The Functions production dependency graph now audits clean (0 vulnerabilities) with `firebase-admin@14.7.0` and `firebase-functions@7.4.1`; root production dependencies retain 3 moderate advisories, with no high/critical production findings. CI now gates high/critical production advisories. Node 22 engine warnings from transitive Firebase packages remain documented; no runtime change or deployment is made. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
 
 ## Start here
 
@@ -37,5 +37,8 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 5 — Partner sharing
 - [x] Milestone 6 — Notifications and privacy lifecycle
 - [x] Milestone 7 — Full QA and CI hardening (merged)
+- [x] Milestone 8 — Sharing lifecycle integration hardening (merged)
+- [x] Milestone 9 — UX resilience and accessibility (merged via PR #12)
+- [ ] Milestone 10 — Dependency security remediation (PR/checkpoint pending; root moderate advisories and Node engine warnings tracked)
 
-M8 is merged via PR #11 and adds Auth + Functions + Firestore Emulator lifecycle integration coverage. M9 is in progress on `milestone/09-ux-resilience`; see [Progress](docs/PROGRESS.md) for exact validation and outstanding work. Production dependency audit currently reports 3 moderate root runtime packages and 9 moderate Functions runtime packages, with no production high/critical findings; the full root audit reports 4 high / 20 moderate (zero critical), primarily dev/test high findings. See D-016. Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
+M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 commits the validated Functions SDK upgrade and reproducible lockfile, adds CI gates for high/critical production advisories, and documents remaining root moderate advisories and Node 22 engine warnings. See [Progress](docs/PROGRESS.md) and D-016. Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
