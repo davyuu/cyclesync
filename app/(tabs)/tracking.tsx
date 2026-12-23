@@ -62,8 +62,28 @@ export default function TrackingScreen() {
   }, [gridDates, user]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (!user) return;
+    let active = true;
+    getDailyLogs(user.uid, gridDates[0], gridDates[gridDates.length - 1])
+      .then((nextLogs) => {
+        if (!active) return;
+        setLogs(nextLogs);
+        setError(null);
+        setLoadError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!active) return;
+        setLoadError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your daily logs.',
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [gridDates, user]);
 
   const updateForm = <K extends keyof DailyLogInput>(key: K, value: DailyLogInput[K]) => {
     setForm((current) => ({ ...current, [key]: value }));
