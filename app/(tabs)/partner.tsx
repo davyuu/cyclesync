@@ -226,7 +226,9 @@ export default function PartnerScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>SHARE ON YOUR TERMS</Text>
-        <Text accessibilityRole="header" style={styles.title}>Partner sharing</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Partner sharing
+        </Text>
         <Text style={styles.copy}>
           Invite someone to a read-only view. Choose what they can see and change or revoke access
           at any time.
@@ -349,7 +351,9 @@ export default function PartnerScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>People you share with</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            People you share with
+          </Text>
           {ownedShares.length === 0 ? (
             <Text style={styles.copySmall}>No active partner access yet.</Text>
           ) : (
