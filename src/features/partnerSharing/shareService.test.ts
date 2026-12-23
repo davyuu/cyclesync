@@ -100,7 +100,7 @@ describe('partner sharing client service', () => {
       );
 
     const result = await getShares('owner');
-    expect(result.map((share) => share.id)).toEqual(['owned-share', 'joined-share']);
+    expect(result.map((share) => share.id)).toEqual(['joined-share', 'owned-share']);
     expect(mockFirestore.where).toHaveBeenCalledWith('ownerId', '==', 'owner');
     expect(mockFirestore.where).toHaveBeenCalledWith('partnerId', '==', 'owner');
   });
