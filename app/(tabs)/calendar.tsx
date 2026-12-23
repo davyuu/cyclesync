@@ -49,12 +49,13 @@ export default function CalendarScreen() {
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const gridDates = useMemo(() => getMonthGridDates(monthDate), [monthDate]);
 
   const reload = useCallback(async () => {
     if (!user) return;
     setLoading(true);
-    setError(null);
+    setLoadError(null);
     try {
       const [nextPeriods, nextLogs] = await Promise.all([
         getPeriods(user.uid),
@@ -62,9 +63,9 @@ export default function CalendarScreen() {
       ]);
       setPeriods(nextPeriods);
       setLoggedDates(nextLogs.map((log) => log.date));
-      setError(null);
+      setLoadError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
+      setLoadError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
     } finally {
       setLoading(false);
     }
@@ -375,7 +376,7 @@ export default function CalendarScreen() {
             </View>
           ) : null}
           {loading ? <Text style={styles.copy}>Loading your period history…</Text> : null}
-          {!loading && !error && periods.length === 0 ? (
+          {!loading && !loadError && periods.length === 0 ? (
             <Text style={styles.copy}>
               No recorded periods yet. Add your first period to build your history.
             </Text>
@@ -409,9 +410,14 @@ export default function CalendarScreen() {
           ))}
         </Card>
         {error ? (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
+        {loadError ? (
           <View style={styles.errorNotice}>
             <Text accessibilityRole="alert" style={styles.error}>
-              {error}
+              {loadError}
             </Text>
             <Pressable
               accessibilityRole="button"
