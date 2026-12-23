@@ -37,9 +37,10 @@ export default function SettingsScreen() {
   const [deleting, setDeleting] = useState(false);
   const [privacyError, setPrivacyError] = useState<string | null>(null);
   const [privacyMessage, setPrivacyMessage] = useState<string | null>(null);
+  const cycleProfile = profile?.cycleProfile;
 
   useEffect(() => {
-    if (!user || !profile?.cycleProfile) return;
+    if (!user || !cycleProfile) return;
     let active = true;
     const loadPrivacy = async () => {
       try {
@@ -55,9 +56,9 @@ export default function SettingsScreen() {
         ].join('-');
         const insights = calculateCycleInsights({
           periods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
-          cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
-          periodLengthPreference: profile.cycleProfile.periodLengthPreference,
-          lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
+          cycleLengthPreference: cycleProfile.cycleLengthPreference,
+          periodLengthPreference: cycleProfile.periodLengthPreference,
+          lastPeriodStartDate: cycleProfile.lastPeriodStartDate,
           asOfDate,
         });
         if (!active) return;
@@ -77,9 +78,9 @@ export default function SettingsScreen() {
     return () => {
       active = false;
     };
-  }, [user, profile?.cycleProfile]);
+  }, [user, cycleProfile]);
 
-  if (!user || !profile?.cycleProfile) {
+  if (!user || !cycleProfile) {
     return null;
   }
 
@@ -103,20 +104,20 @@ export default function SettingsScreen() {
       ].join('-');
       const insights = calculateCycleInsights({
         periods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
-        cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
-        periodLengthPreference: profile.cycleProfile.periodLengthPreference,
-        lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
+        cycleLengthPreference: cycleProfile.cycleLengthPreference,
+        periodLengthPreference: cycleProfile.periodLengthPreference,
+        lastPeriodStartDate: cycleProfile.lastPeriodStartDate,
         asOfDate,
       });
       const reminder = await syncCycleReminders(privacySettings, insights);
-      if (reminder.supported && !reminder.scheduled && reminder.reason === 'permission-denied') {
+      if (reminder.supported && !reminder.scheduled && 'reason' in reminder && reminder.reason === 'permission-denied') {
         setPrivacyMessage(
           'Preferences saved. Enable CycleSync notifications in device settings to schedule reminders.',
         );
       } else if (
         reminder.supported &&
         !reminder.scheduled &&
-        (privacySettings.periodReminderEnabled || privacySettings.fertileWindowReminderEnabled)
+        ('reason' in reminder && reminder.reason === 'no-upcoming-date')
       ) {
         setPrivacyMessage(
           'Settings saved. Cycle reminders will be scheduled when a reliable upcoming date is available.',
@@ -221,9 +222,9 @@ export default function SettingsScreen() {
         <CycleProfileForm
           initialValues={{
             displayName: profile.accountProfile?.displayName ?? user.displayName ?? '',
-            cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
-            periodLengthPreference: profile.cycleProfile.periodLengthPreference,
-            lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
+            cycleLengthPreference: cycleProfile.cycleLengthPreference,
+            periodLengthPreference: cycleProfile.periodLengthPreference,
+            lastPeriodStartDate: cycleProfile.lastPeriodStartDate,
           }}
           onSubmit={async (input) => {
             await saveProfile(user, input);
