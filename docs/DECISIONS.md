@@ -47,3 +47,7 @@ Store date, flow, mood, symptoms, energy, sleep and exercise in owner-only `dail
 ## D-012 — Owner-scoped optional daily detail reads
 
 Daily log and private-detail documents use deterministic `{uid}_{YYYY-MM-DD}` IDs. Firestore permits an owner to `get` a missing document only when its ID is owner-prefixed, enabling first-save transactions without allowing existence probing of another user's records. Existing documents still require matching `ownerId` and `profileId`. Emulator tests cover owner access and cross-user denial.
+
+## D-013 — Partner sharing through server-generated per-share projections
+
+Partner access is read-only and never grants direct access to owner source collections. Invitations are created by callable Cloud Functions using 256-bit random URL-safe tokens; only SHA-256 hashes are stored, links expire after seven days, and acceptance is transactional and bound to the recipient's verified account email. Share documents are server-managed. BASIC exposes only coarse cycle status; CALENDAR adds cycle estimates and period/calendar events; DETAILED adds only mood, symptoms and energy. Private notes, sexual activity, sleep and exercise remain private. Cloud Functions maintain one projection per share. Firestore rules consult the current share status and permission level on every projection read, so revoked or stale-permission projections are denied even before asynchronous cleanup finishes. Callable lifecycle end-to-end tests against Firebase emulators remain a required follow-up before production deployment.
