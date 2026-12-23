@@ -7,7 +7,7 @@ on:
     branches: [main, 'milestone/**']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   quality:
@@ -20,17 +20,6 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Align Expo SDK dependencies
-        run: npx expo install --fix
-      - name: Commit Expo dependency alignment
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(deps): align Expo SDK dependencies"
-            git push
-          fi
       - name: Install Cloud Functions dependencies
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
@@ -49,17 +38,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: Format source files
-        run: npx prettier --write app src functions/src firebase.json jest.config.js tsconfig.json functions/tsconfig.json
-      - name: Commit formatting fixes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app src functions/src firebase.json jest.config.js tsconfig.json functions/tsconfig.json
-          if ! git diff --cached --quiet; then
-            git commit -m "style: format partner sharing implementation"
-            git push
-          fi
       - name: Check formatting
         run: npm run format:check
       - name: Lint
