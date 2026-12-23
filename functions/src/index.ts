@@ -499,10 +499,10 @@ async function writeProjection(
   const daysRef = db.collection(`sharedProfiles/${shareId}/days`);
   const existing = await daysRef.get();
   const desiredDates = new Set(Object.keys(projection.days));
-  const operations: Array<{
+  const operations: {
     ref: FirebaseFirestore.DocumentReference;
     data?: Record<string, unknown>;
-  }> = [
+  }[] = [
     {
       ref: db.doc(`sharedProfiles/${shareId}`),
       data: { ...projection.summary, generatedAt: FieldValue.serverTimestamp() },
