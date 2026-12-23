@@ -28,10 +28,10 @@ test.describe('signed-out web experience', () => {
     await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
     await expect(page.getByText('How are you today?')).toHaveCount(0);
   });
-});
 
-
-  test('protects partner sharing and settings routes from signed-out visitors', async () => {
+  test('protects partner sharing and settings routes from signed-out visitors', async ({
+    page,
+  }) => {
     for (const route of ['/partner', '/settings']) {
       await page.goto(route);
       await expect(page.getByText('A little more in tune with you.')).toBeVisible();
@@ -39,14 +39,18 @@ test.describe('signed-out web experience', () => {
     }
   });
 
-  test('prompts signed-out visitors to sign in before viewing a shared profile', async () => {
+  test('prompts signed-out visitors to sign in before viewing a shared profile', async ({
+    page,
+  }) => {
     await page.goto('/shared/example-share-id');
 
     await expect(page.getByText('Sign in to view this profile')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Continue to sign in' })).toBeVisible();
   });
 
-  test('does not emit Expo Router missing-screen warnings on the sign-in route', async () => {
+  test('does not emit Expo Router missing-screen warnings on the sign-in route', async ({
+    page,
+  }) => {
     const warnings: string[] = [];
     page.on('console', (message) => {
       if (message.type() === 'warning' && message.text().includes('No route named')) {
@@ -58,3 +62,4 @@ test.describe('signed-out web experience', () => {
     await expect(page.getByText('A little more in tune with you.')).toBeVisible();
     expect(warnings).toEqual([]);
   });
+});
