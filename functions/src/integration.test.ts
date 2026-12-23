@@ -211,6 +211,38 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal('privateNotes' in (detailedDay.data() ?? {}), false);
     assert.equal('sexualActivity' in (detailedDay.data() ?? {}), false);
 
+    const ownerExport = await invoke<{
+      account: Record<string, unknown> | null;
+      periods: Record<string, unknown>[];
+      dailyLogs: Record<string, unknown>[];
+      privateDailyDetails: Record<string, unknown>[];
+      ownedShares: Record<string, unknown>[];
+      pendingInvites: Record<string, unknown>[];
+    }>('exportMyData', owner);
+    assert.equal(ownerExport.account?.uid, owner.uid);
+    assert.equal(ownerExport.periods.length, 1);
+    assert.equal(ownerExport.dailyLogs[0]?.mood, 'calm');
+    assert.equal(
+      ownerExport.privateDailyDetails[0]?.privateNotes,
+      'Owner-only note that must never be projected.',
+    );
+    assert.equal(ownerExport.ownedShares.length, 1);
+    assert.equal(JSON.stringify(ownerExport).includes(created.token), false);
+
+    const partnerExport = await invoke<{
+      sharedProfiles: { summary: Record<string, unknown> | null; days: Record<string, unknown>[] }[];
+      periods: Record<string, unknown>[];
+      privateDailyDetails: Record<string, unknown>[];
+    }>('exportMyData', partner);
+    assert.equal(partnerExport.periods.length, 0);
+    assert.equal(partnerExport.privateDailyDetails.length, 0);
+    assert.equal(partnerExport.sharedProfiles.length, 1);
+    assert.equal(partnerExport.sharedProfiles[0]?.summary?.ownerId, owner.uid);
+    assert.equal(
+      JSON.stringify(partnerExport.sharedProfiles).includes('Owner-only note that must never be projected.'),
+      false,
+    );
+
     await db.doc(`cycleProfiles/${owner.uid}`).update({
       cycleLengthPreference: 30,
       updatedAt: FieldValue.serverTimestamp(),
@@ -247,6 +279,20 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal((await db.doc(`periods/${owner.uid}_period-1`).get()).exists, true);
     assert.equal((await db.doc(`dailyLogs/${owner.uid}_${today}`).get()).exists, true);
     await assert.rejects(auth.getUser(partner.uid), (error: unknown) => {
+      if (typeof error !== 'object' || error === null || !('code' in error)) return false;
+      return error.code === 'auth/user-not-found';
+    });
+
+    await invoke('deleteMyAccount', owner);
+    assert.equal((await db.doc(`users/${owner.uid}`).get()).exists, false);
+    assert.equal((await db.doc(`cycleProfiles/${owner.uid}`).get()).exists, false);
+    assert.equal((await db.doc(`periods/${owner.uid}_period-1`).get()).exists, false);
+    assert.equal((await db.doc(`dailyLogs/${owner.uid}_${today}`).get()).exists, false);
+    assert.equal(
+      (await db.doc(`privateDailyDetails/${owner.uid}_${today}`).get()).exists,
+      false,
+    );
+    await assert.rejects(auth.getUser(owner.uid), (error: unknown) => {
       if (typeof error !== 'object' || error === null || !('code' in error)) return false;
       return error.code === 'auth/user-not-found';
     });
