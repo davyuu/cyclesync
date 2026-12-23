@@ -226,7 +226,7 @@ export default function PartnerScreen() {
     <Page>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.eyebrow}>SHARE ON YOUR TERMS</Text>
-        <Text style={styles.title}>Partner sharing</Text>
+        <Text accessibilityRole="header" style={styles.title}>Partner sharing</Text>
         <Text style={styles.copy}>
           Invite someone to a read-only view. Choose what they can see and change or revoke access
           at any time.
@@ -349,7 +349,7 @@ export default function PartnerScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>People you share with</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>People you share with</Text>
           {ownedShares.length === 0 ? (
             <Text style={styles.copySmall}>No active partner access yet.</Text>
           ) : (
@@ -388,8 +388,10 @@ export default function PartnerScreen() {
                 </View>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Revoke partner access"
                   disabled={saving}
                   onPress={() => confirmRevokeShare(share)}
+                  style={styles.actionTextButton}
                 >
                   <Text style={styles.dangerText}>Revoke access</Text>
                 </Pressable>
@@ -418,8 +420,10 @@ export default function PartnerScreen() {
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel="Leave this shared profile"
                   disabled={saving}
                   onPress={() => confirmLeaveShare(share)}
+                  style={styles.actionTextButton}
                 >
                   <Text style={styles.dangerText}>Leave shared profile</Text>
                 </Pressable>
@@ -440,8 +444,10 @@ export default function PartnerScreen() {
                 </Text>
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={`Revoke invitation for ${invite.recipientEmail}`}
                   disabled={saving}
                   onPress={() => confirmRevokeInvite(invite)}
+                  style={styles.actionTextButton}
                 >
                   <Text style={styles.dangerText}>Revoke invitation</Text>
                 </Pressable>
