@@ -180,8 +180,7 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     await assert.rejects(
       invoke('previewShareInvite', intruder, { token: created.token }),
       (error: unknown) =>
-        error instanceof Error &&
-        error.message.includes('different email address'),
+        error instanceof Error && error.message.includes('different email address'),
     );
 
     const preview = await invoke<{ permissionLevel: string }>('previewShareInvite', partner, {
