@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-23  
-**Current phase:** Milestones 0–6 are merged. Milestone 7 full QA and hardening is underway on `milestone/07-final-qa`. Milestones are progress reports, not approval gates.
+**Current phase:** Milestones 0–6 are merged. Milestone 7 QA hardening is underway on `milestone/07-final-qa`; the latest full CI run is green. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -110,3 +110,37 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 - Latest full CI run: [run 51216377547](https://github.com/davyuu/cyclesync/actions/runs/51216377547) passed Cloud Functions build/domain tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 21 Jest suites / 114 tests, 18 Firestore Emulator rules tests and Expo web export.
 - Full dependency audit still reports 15 high and 19 moderate advisories, with zero critical; see D-016. No production Firebase project, live OAuth, manual browser interaction, native simulator/device launch or deployment has been tested.
 - Merged via PR #8 at `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`. No live Firebase project deployment, real Auth/Functions emulator integration, manual browser/device interaction, native simulator/device launch or live OAuth test has been performed. Cloud Functions callable lifecycle is therefore not claimed as end-to-end verified.
+
+
+## Milestone 7 — Full QA and hardening (active branch; CI green)
+
+**Branch:** `milestone/07-final-qa`  
+**Latest validated commit:** `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`  
+**CI:** [Quality checks run #51403309084](https://github.com/davyuu/cyclesync/actions/runs/51403309084) — completed successfully on 2026-12-23.
+
+Implemented during this QA pass:
+
+- Jest now excludes `tests/e2e/`; Playwright tests are run only by the Playwright runner. This fixes the prior CI failure where Jest attempted to execute Playwright's test DSL.
+- Playwright dependency is declared in `package.json` and the matching root `package-lock.json` is committed. `npm ci` succeeds without a CI-time lockfile mutation.
+- GitHub Actions now has `contents: read` permissions. Removed both self-mutating workflow steps that installed/committed a lockfile or formatted/committed documentation.
+- Existing Playwright signed-out smoke tests verify public sign-in content and protection of dashboard, calendar and daily tracking routes.
+
+Exact automated validation from run #51403309084:
+
+- `npm ci` — passed.
+- Cloud Functions `npm ci --prefix functions --ignore-scripts`, critical audit gate, build and domain tests — passed.
+- Full dependency audit reporting — 4 high, 20 moderate, 0 critical advisories (latest observed scan; see D-016).
+- Expo dependency compatibility, public config and iOS/Android native prebuild — passed.
+- Prettier, ESLint and TypeScript — passed.
+- Jest — 25 suites / 136 tests passed; coverage 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
+- Firestore Emulator security rules — 20 tests passed.
+- Expo web static export — passed.
+- Playwright Chromium E2E — 3 tests passed (signed-out landing and protected routes).
+- CI workflow uses read-only repository permissions and no longer writes commits to its branch.
+
+Commits in the QA fix series:
+- `8f69d990452bfeab9e3a4e0024252e64d9a46c1f` — exclude Playwright specs from Jest.
+- `39a598690d2a9f4098a3b110454bc6b80a02609b` — read-only workflow permissions and dependency installation from committed lockfile.
+- `982b84ccbfa8e223c8a7296c487b55bcdfc49c13` — remove self-mutating formatting bootstrap.
+
+Remaining M7 work: open PR, validate its PR-triggered checks and merge only when green; broaden browser coverage where possible; audit accessibility/responsive/error/offline states and all defined requirements; review and remediate dependency advisories without destabilizing the Expo SDK. No manual browser UX review, live OAuth, native simulator/device launch, live Firebase, or callable export/deletion lifecycle integration was performed. CI browser tests are headless Chromium automation only.
