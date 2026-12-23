@@ -54,7 +54,7 @@ async function signInAndOnboard(
   credentials: { email: string; password: string },
   displayName: string,
 ) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ baseURL: 'http://127.0.0.1:4174' });
   const page = await context.newPage();
   await signIn(page, credentials);
   await completeOnboarding(page, displayName);
