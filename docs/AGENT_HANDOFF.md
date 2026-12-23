@@ -215,7 +215,6 @@ Next actions:
 
 No production infrastructure has been deployed and no paid resources have been created.
 
-
 ## Latest handoff checkpoint — Milestone 9 merged; Milestone 10 started (2026-12-23)
 
 M9 PR #12 merged to `main` at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. The clean final-head PR workflow [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed on `ee1f043808f5b79086cc613617a065273a2db166`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore Emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo config/prebuild, format, lint, typecheck and web export. It passed without the temporary formatter diagnostic. Post-merge main workflow [#51430002814](https://github.com/davyuu/cyclesync/actions/runs/51430002814) was in progress at the time this checkpoint was written.
