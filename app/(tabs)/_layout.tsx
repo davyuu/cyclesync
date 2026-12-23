@@ -27,7 +27,10 @@ export default function TabLayout() {
           backgroundColor: colors.canvas,
         }}
       >
-        <ActivityIndicator accessibilityLabel="Loading your CycleSync profile" color={colors.plum} />
+        <ActivityIndicator
+          accessibilityLabel="Loading your CycleSync profile"
+          color={colors.plum}
+        />
       </View>
     );
   }
@@ -38,18 +41,39 @@ export default function TabLayout() {
 
   if (error) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.canvas, padding: spacing.lg, justifyContent: 'center', gap: spacing.md }}>
-        <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 22, fontWeight: '700' }}>
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.canvas,
+          padding: spacing.lg,
+          justifyContent: 'center',
+          gap: spacing.md,
+        }}
+      >
+        <Text
+          accessibilityRole="header"
+          style={{ color: colors.ink, fontSize: 22, fontWeight: '700' }}
+        >
           We couldn't load your profile.
         </Text>
-        <Text accessibilityRole="alert" style={{ color: '#8F3047', fontSize: 14, lineHeight: 21 }}>
+        <Text
+          accessibilityRole="alert"
+          style={{ color: '#8F3047', fontSize: 14, lineHeight: 21 }}
+        >
           {error}
         </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Retry loading profile"
           onPress={() => void refreshProfile()}
-          style={{ minHeight: 48, backgroundColor: colors.plum, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md }}
+          style={{
+            minHeight: 48,
+            backgroundColor: colors.plum,
+            borderRadius: 14,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: spacing.md,
+          }}
         >
           <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>Try again</Text>
         </Pressable>
