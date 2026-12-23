@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Pressable,
+  Platform,
   ScrollView,
   Share,
   StyleSheet,
@@ -110,7 +111,10 @@ export default function PartnerScreen() {
         recipientEmail,
         permissionLevel,
       });
-      const link = Linking.createURL('/invite', { queryParams: { token: result.token } });
+      const link =
+        Platform.OS === 'web'
+          ? `${window.location.origin}/invite?token=${encodeURIComponent(result.token)}`
+          : Linking.createURL('/invite', { queryParams: { token: result.token } });
       setCreatedInvitation({ token: result.token, link, expiresAt: result.expiresAt });
       setRecipientEmail('');
       setMessage('Invitation created. Share the private link with your partner.');
