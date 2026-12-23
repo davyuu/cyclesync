@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Install Milestone 6 Expo modules
-        run: npx expo install expo-notifications expo-file-system expo-sharing
+        run: npx expo install expo-file-system expo-sharing
       - name: Commit Milestone 6 dependency lockfile
         run: |
           git config user.name "github-actions[bot]"
