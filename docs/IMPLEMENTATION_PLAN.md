@@ -193,7 +193,6 @@ Automated acceptance evidence from [CI run #51421187867](https://github.com/davy
 
 Further acceptance work: add signed-in E2E for onboarding, period CRUD, daily tracking and partner sharing with emulator-backed auth; complete manual screen-reader/visual responsive checks on iOS and Android; assess and remediate production dependency advisories with committed lockfiles; keep live OAuth, Firebase deployment, device launch, backup retention and production deployment as external checks.
 
-
 ## Milestone 9 — UX resilience and accessibility
 
 **Branch:** `milestone/09-ux-resilience`  
