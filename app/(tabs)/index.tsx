@@ -42,8 +42,25 @@ export default function DashboardScreen() {
   }, [user]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (!user) return;
+    let active = true;
+    getPeriods(user.uid)
+      .then((items) => {
+        if (!active) return;
+        setPeriods(items);
+        setError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!active) return;
+        setError(loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const cycleProfile = profile?.cycleProfile;
   const insights = useMemo(
