@@ -47,6 +47,10 @@ jobs:
           npm audit --json > /tmp/root-audit.json || true
           npm --prefix functions audit --json > /tmp/functions-audit.json || true
           node -e 'for (const [label, auditPath, lockPath] of [["Root", "/tmp/root-audit.json", "./package-lock.json"], ["Functions", "/tmp/functions-audit.json", "./functions/package-lock.json"]]) { const a = require(auditPath); const lock = require(lockPath); const prod = new Set(Object.entries(lock.packages ?? {}).filter(([path, item]) => path.includes("node_modules/") && !item.dev && !item.devOptional).map(([path, item]) => item.name ?? path.slice(path.lastIndexOf("node_modules/") + 13))); const found = Object.entries(a.vulnerabilities ?? {}).filter(([name]) => prod.has(name)); const counts = found.reduce((all, [, v]) => (all[v.severity] = (all[v.severity] ?? 0) + 1, all), {}); console.log(`${label} production advisories:`, JSON.stringify(counts), `(${found.length} packages)`); for (const [name, v] of found) console.log(`${label} ${name}: ${v.severity}; direct=${v.isDirect}; via=${v.via.map((item) => typeof item === "string" ? item : item.name).join(", ")}`); }'
+      - name: Gate production dependency advisories
+        run: |
+          npm audit --omit=dev --audit-level=high
+          npm --prefix functions audit --omit=dev --audit-level=high
       - name: Verify Expo dependency compatibility
         run: npx expo install --check
       - name: Validate Expo app config
