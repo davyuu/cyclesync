@@ -3,7 +3,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  getFirestore,
   query,
   runTransaction,
   serverTimestamp,
