@@ -92,6 +92,8 @@ export default function PartnerScreen() {
   }, [user]);
 
   useEffect(() => {
+    // The refresh function starts asynchronous I/O before updating state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
   }, [refresh]);
 
