@@ -26,6 +26,13 @@ jobs:
         run: npm --prefix functions audit --omit=dev --audit-level=high
       - name: Build and test Functions
         run: npm --prefix functions test
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: functions-lock-candidate
+          path: functions/package-lock.json
+          if-no-files-found: error
+          retention-days: 3
       - uses: actions/setup-node@v5
         with:
           node-version: 24.12.0
@@ -34,10 +41,3 @@ jobs:
         run: npm ci
       - name: Auth, Functions and Firestore emulator integration
         run: npm run test:functions:integration
-      - name: Upload generated lockfile
-        uses: actions/upload-artifact@v4
-        with:
-          name: functions-lock-candidate
-          path: functions/package-lock.json
-          if-no-files-found: error
-          retention-days: 3
