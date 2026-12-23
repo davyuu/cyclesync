@@ -44,6 +44,18 @@ export type SharedDay = {
   energy?: number | null;
 };
 
+
+export function resolveSourceOwnerAndProfile(
+  data: Record<string, unknown> | undefined,
+  fallbackProfileId?: string,
+): { ownerId: string; profileId: string } | null {
+  const ownerId = data?.ownerId;
+  const profileId = data?.profileId ?? fallbackProfileId;
+  if (typeof ownerId !== 'string' || !ownerId.trim()) return null;
+  if (typeof profileId !== 'string' || !profileId.trim()) return null;
+  return { ownerId, profileId };
+}
+
 export type ShareRelationship = {
   id: string;
   ownerId: string;
