@@ -1,4 +1,4 @@
-import { , doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { getFirebaseFirestore } from '@/firebase/firestore';
 import {
   validateCycleProfileInput,
