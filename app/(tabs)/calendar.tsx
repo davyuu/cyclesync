@@ -88,7 +88,9 @@ export default function CalendarScreen() {
       })
       .catch((loadError: unknown) => {
         if (!active) return;
-        setLoadError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
+        setLoadError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your calendar.',
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
