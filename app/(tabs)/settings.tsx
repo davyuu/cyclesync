@@ -17,6 +17,8 @@ import { colors, radius, spacing } from '@/theme/tokens';
 import { CycleProfileForm } from '@/features/onboarding/CycleProfileForm';
 import { useProfile } from '@/features/onboarding/ProfileProvider';
 import { saveProfile } from '@/features/onboarding/profileService';
+import { calculateCycleInsights } from '@/features/cycles/cycleEngine';
+import { getPeriods } from '@/features/tracking/trackingService';
 import {
   deleteMyAccount,
   exportMyData,
@@ -79,15 +81,33 @@ export default function SettingsScreen() {
     setPrivacyMessage(null);
     try {
       await savePrivacySettings(user.uid, privacySettings);
-      const reminder = await syncDailyReminder(privacySettings);
+      const periods = await getPeriods(user.uid);
+      const cycleInsights = calculateCycleInsights({
+        periods: periods.map(({ id, startDate, endDate }) => ({ id, startDate, endDate })),
+        cycleLengthPreference: profile.cycleProfile.cycleLengthPreference,
+        periodLengthPreference: profile.cycleProfile.periodLengthPreference,
+        lastPeriodStartDate: profile.cycleProfile.lastPeriodStartDate,
+        asOfDate: new Date().toISOString().slice(0, 10),
+      });
+      const reminder = await syncDailyReminder(privacySettings, {
+        nextPeriodDate: cycleInsights.nextPeriodDate,
+        fertileWindowStartDate: cycleInsights.fertileWindow?.start,
+      });
       if (reminder.supported && !reminder.scheduled && reminder.reason === 'permission-denied') {
-        const disabled = { ...privacySettings, dailyReminderEnabled: false };
+        const disabled = {
+          ...privacySettings,
+          dailyReminderEnabled: false,
+          periodReminderEnabled: false,
+          fertileWindowReminderEnabled: false,
+        };
         await savePrivacySettings(user.uid, disabled);
         setPrivacySettings(disabled);
         throw new Error('Notifications are not allowed on this device. Enable permission in device settings to use reminders.');
       }
       setPrivacyMessage(
-        reminder.supported
+        reminder.supported && !reminder.scheduled && reminder.reason === 'no-upcoming-date'
+          ? 'Settings saved. Cycle reminders will be scheduled when a reliable upcoming date is available.'
+          : reminder.supported
           ? 'Privacy and reminder settings saved.'
           : 'Settings saved. Local reminders are available in the iOS and Android apps.',
       );
@@ -237,6 +257,28 @@ export default function SettingsScreen() {
                   value={String(privacySettings.dailyReminderMinute).padStart(2, '0')}
                 />
               </View>
+            </View>
+            <View style={styles.settingRow}>
+              <View style={styles.settingText}>
+                <Text style={styles.settingTitle}>Predicted period reminder</Text>
+                <Text style={styles.muted}>A reminder one day before your estimated period date.</Text>
+              </View>
+              <Switch
+                accessibilityLabel="Enable predicted period reminder"
+                value={privacySettings.periodReminderEnabled}
+                onValueChange={(value) => updatePrivacy('periodReminderEnabled', value)}
+              />
+            </View>
+            <View style={styles.settingRow}>
+              <View style={styles.settingText}>
+                <Text style={styles.settingTitle}>Estimated fertile-window reminder</Text>
+                <Text style={styles.muted}>A reminder when your estimated fertile window begins.</Text>
+              </View>
+              <Switch
+                accessibilityLabel="Enable estimated fertile window reminder"
+                value={privacySettings.fertileWindowReminderEnabled}
+                onValueChange={(value) => updatePrivacy('fertileWindowReminderEnabled', value)}
+              />
             </View>
             <View style={styles.settingRow}>
               <View style={styles.settingText}>
