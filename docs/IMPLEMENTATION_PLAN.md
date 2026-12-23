@@ -192,3 +192,26 @@ Scope: improve screen-reader semantics, keyboard operation, minimum touch target
 Automated acceptance evidence from [CI run #51421187867](https://github.com/davyuu/cyclesync/actions/runs/51421187867): 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export. This run used a temporary runner-only Prettier diagnostic; the diagnostic is removed and the formatted source files are committed. A clean final-head CI run without formatting mutations is required before merge.
 
 Further acceptance work: add signed-in E2E for onboarding, period CRUD, daily tracking and partner sharing with emulator-backed auth; complete manual screen-reader/visual responsive checks on iOS and Android; assess and remediate production dependency advisories with committed lockfiles; keep live OAuth, Firebase deployment, device launch, backup retention and production deployment as external checks.
+
+
+## Milestone 9 — UX resilience and accessibility
+
+**Branch:** `milestone/09-ux-resilience`  
+**Status:** Merged via PR #12 at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. Clean final-head CI [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, format, lint, typecheck and web export.
+
+Deliver accessible semantics, keyboard navigation, WCAG AA text contrast, minimum touch targets, recoverable loading errors, cleanup-safe async effects, narrow viewport support and distinguishable actual/predicted calendar events. Live screen-reader and device QA remain external.
+
+## Milestone 10 — Dependency security remediation
+
+**Branch:** `milestone/10-dependency-security`  
+**Status:** In progress. Production advisory baseline and upgrade candidates are documented in D-016. Current root and Functions production dependencies still have moderate advisories; no fix is claimed yet.
+
+Acceptance:
+
+- Review every production advisory and affected dependency path; prioritize known security advisories and supported upstream patches.
+- Keep root Expo/React Native package compatibility intact; do not apply blanket `npm audit fix --force`.
+- Evaluate Firebase Admin / Functions candidate upgrade and Node 22 engine compatibility.
+- Commit each manifest and its exact generated lockfile together. CI remains read-only and must validate using clean `npm ci`.
+- Run Functions build/domain tests and Auth + Functions + Firestore Emulator integration; run full root CI and production-only audits.
+- Document any remaining advisory with affected path, exploit preconditions, mitigation and release decision.
+- No production deployment or runtime upgrade without explicit approval.
