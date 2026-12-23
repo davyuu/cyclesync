@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestones 0–6 are merged. Milestone 7 full QA and hardening is underway. Automated CI covers app tests, Firestore Emulator rules, Functions build/domain tests, Expo prebuild and web export; live OAuth, device launch, browser UX review, callable lifecycle integration and production deployment remain unverified.
+> **Project status:** Milestones 0–6 are merged. Milestone 7 QA fixes are implemented and the full CI workflow is green on the working branch. CI covers 136 Jest tests, 20 Firestore Emulator rules tests, Cloud Functions build/tests, Expo prebuild, web export and 3 Playwright browser smoke tests. Live OAuth, native device launch, callable lifecycle integration and production deployment remain unverified.
 
 ## Start here
 
@@ -38,4 +38,4 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [ ] Milestone 6 — Notifications and privacy lifecycle
 - [ ] Milestone 7 — Full QA and deployment readiness
 
-Cycle calculations, owner-only period/daily-log persistence, partner sharing, local reminders, owner-scoped export and account deletion are implemented. Production deployment and external live/device verification remain outstanding. Do not describe unverified external workflows as tested.
+Cycle calculations, owner-only period/daily-log persistence, partner sharing, local reminders, owner-scoped export and account deletion are implemented. Current Milestone 7 branch run [#51403309084](https://github.com/davyuu/cyclesync/actions/runs/51403309084) passed all CI jobs, including 25 Jest suites / 136 tests, 20 Firestore rules tests and 3 Playwright browser tests. Production deployment and external live OAuth/device/callable integration verification remain outstanding. The latest full npm audit reports 4 high and 20 moderate advisories (zero critical); see D-016.
