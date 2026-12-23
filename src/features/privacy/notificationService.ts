@@ -1,8 +1,8 @@
 import { AndroidImportance } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { addDays } from '@/features/cycles/dateOnly';
+import type { CycleInsights } from '@/features/cycles/cycleEngine';
 import type { PrivacySettings } from './types';
 
 export type CycleReminderDates = {
@@ -34,9 +34,11 @@ function localReminderDate(dateOnly: string | null | undefined): Date | null {
   return date.getTime() > Date.now() ? date : null;
 }
 
-async function ensurePermission() {
+async function ensurePermission(requestPermission: boolean) {
   let permission = await Notifications.getPermissionsAsync();
-  if (!permission.granted) permission = await Notifications.requestPermissionsAsync();
+  if (!permission.granted && requestPermission) {
+    permission = await Notifications.requestPermissionsAsync();
+  }
   return permission.granted;
 }
 
@@ -51,9 +53,10 @@ async function scheduleReminder(
   });
 }
 
-export async function syncDailyReminder(
+export async function syncCycleReminders(
   settings: PrivacySettings,
-  cycleDates: CycleReminderDates = {},
+  insights: Pick<CycleInsights, 'nextPeriodDate' | 'fertileWindow'> | null,
+  requestPermission = true,
 ): Promise<ReminderSyncResult> {
   if (Platform.OS === 'web') {
     return { supported: false, scheduled: false, reason: 'web' };
@@ -61,10 +64,10 @@ export async function syncDailyReminder(
 
   await cancelCycleSyncReminders();
   const periodDate = settings.periodReminderEnabled
-    ? localReminderDate(cycleDates.nextPeriodDate ? addDays(cycleDates.nextPeriodDate, -1) : null)
+    ? localReminderDate(insights?.nextPeriodDate ? addDays(insights.nextPeriodDate, -1) : null)
     : null;
   const fertileDate = settings.fertileWindowReminderEnabled
-    ? localReminderDate(cycleDates.fertileWindowStartDate)
+    ? localReminderDate(insights?.fertileWindow?.start)
     : null;
   const shouldSchedule =
     settings.dailyReminderEnabled || periodDate !== null || fertileDate !== null;
@@ -85,7 +88,7 @@ export async function syncDailyReminder(
     });
   }
 
-  if (!(await ensurePermission())) {
+  if (!(await ensurePermission(requestPermission))) {
     return { supported: true, scheduled: false, reason: 'permission-denied' };
   }
 
@@ -130,6 +133,19 @@ export async function syncDailyReminder(
   }
 
   return { supported: true, scheduled };
+}
+
+export async function syncDailyReminder(
+  settings: PrivacySettings,
+  dates: CycleReminderDates = {},
+): Promise<ReminderSyncResult> {
+  const insights = {
+    nextPeriodDate: dates.nextPeriodDate ?? null,
+    fertileWindow: dates.fertileWindowStartDate
+      ? { start: dates.fertileWindowStartDate, end: dates.fertileWindowStartDate }
+      : null,
+  };
+  return syncCycleReminders(settings, insights, true);
 }
 
 export async function cancelDailyReminder(): Promise<void> {
