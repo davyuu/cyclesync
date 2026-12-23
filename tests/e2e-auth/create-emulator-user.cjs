@@ -14,7 +14,8 @@ async function main() {
     throw new Error('Usage: create-emulator-user.cjs <email> <password>');
   }
 
-  const projectId = process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'cyclesync-e2e';
+  const projectId =
+    process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || 'cyclesync-e2e';
   const app = initializeApp({ projectId }, `cyclesync-e2e-${Date.now()}`);
   const user = await getAuth(app).createUser({ email, password, emailVerified: true });
   process.stdout.write(
