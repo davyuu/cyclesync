@@ -80,7 +80,7 @@ describe('partner sharing client service', () => {
               ownerId: 'owner-b',
               partnerId: 'owner',
               ownerDisplayName: 'Taylor',
-              partnerDisplayName: 'Owner',
+              partnerDisplayName: null,
               status: 'active',
               permissionLevel: 'BASIC',
             },
