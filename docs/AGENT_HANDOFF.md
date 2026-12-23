@@ -103,6 +103,7 @@ External M6 validation still outstanding: no manual browser interaction, native 
 Current branch: `milestone/07-final-qa`, created from merged main commit `31396d05b547832c27afe4a9d8efca5f265df2ba`.
 
 Next work:
+
 1. Audit every Product Spec requirement against current routes, screens, services, Firestore rules and Functions.
 2. Add browser E2E smoke coverage and verify protected/public routes and navigation in web mock mode.
 3. Review accessibility semantics, calendar actual-vs-predicted cues, responsive layouts, and loading/empty/error states.
