@@ -116,7 +116,7 @@ Do not deploy Firebase, configure paid services, or submit apps to stores withou
 
 Current working branch: `milestone/07-final-qa`  
 Latest validated commit: `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`  
-Green CI: [Quality checks run #51403309084](https://github.com/davyuu/cyclesync/actions/runs/51403309084).
+Latest green full CI before the final Node-version split: [Quality checks run #51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223). Current branch includes a further CI refinement to run app checks on Node 24.12.0 and Functions checks on Node 22; that new head must pass before merge.
 
 The earlier CI failure was not a formatting failure after all: after the temporary formatting step, Prettier, lint and typecheck passed, but Jest discovered `tests/e2e/routing.spec.ts` and failed because Playwright's runner was invoked inside Jest. Fixed by excluding `/tests/e2e/` in `jest.config.js`.
 
@@ -135,8 +135,10 @@ Latest successful CI evidence:
 - Jest: 25 suites / 136 tests passed; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
 - Firestore Emulator rules: 20 tests passed.
 - Expo web export — pass.
-- Playwright Chromium: 3 signed-out smoke tests passed (landing/sign-in content and protected dashboard, calendar and tracking routes).
+- Playwright Chromium: 6 signed-out smoke tests passed (landing/sign-in, dashboard/calendar/tracking/partner/settings protection, shared-profile sign-in prompt, and no missing Expo Router route warnings).
 - Full npm audit reports 4 high, 20 moderate, zero critical advisories. See D-016; this aggregate includes development/test dependencies and is not a production-only audit.
+
+Additional M7 changes include an explicit `(auth)/sign-in` root-stack registration, static deep-link fallback for the local web server, Firebase Hosting rewrites to `/index.html`, and a Node 24.12 / Node 22 CI runtime split.
 
 QA fix commits:
 
@@ -146,7 +148,7 @@ QA fix commits:
 
 Next agent actions:
 
-1. Open a PR from `milestone/07-final-qa` to `main`; wait for PR checks and merge only if green.
+1. PR #10 is open from `milestone/07-final-qa` to `main`; wait for current PR checks and merge only if green.
 2. Continue the Product Spec audit; signed-in E2E and callable lifecycle emulator integration are not yet covered end-to-end.
 3. Review accessibility, keyboard/screen-reader behavior, responsive layouts, actual-vs-predicted calendar cues, and loading/empty/error/offline states.
 4. Run `npm audit --omit=dev` and assess all advisories; do not assume the zero-critical gate means production-safe.
