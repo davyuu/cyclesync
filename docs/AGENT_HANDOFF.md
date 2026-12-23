@@ -81,10 +81,27 @@ Milestone 5 is merged to `main` via PR #8 (merge commit `389d8a8459e24453c7d0622
 - Projection refresh triggers for share, user, cycle profile, period and daily log writes. Revoked or permission-mismatched projections are blocked by Firestore rules.
 - Partner management, invitation deep-link/sign-in continuation, permission controls and read-only shared-profile UI.
 
-Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 114 tests; 96.66% statements, 91.75% branches, 98.23% functions, 98.50% lines; 18 Firestore Emulator security tests; Cloud Functions build/tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. Draft PR and PR-triggered validation are the next steps.
+Push CI passed on `cf90f81863650bcd17bbf9389ec23ba9dabd0563`: 21 Jest suites / 114 tests; 96.66% statements, 91.75% branches, 98.23% functions, 98.50% lines; 18 Firestore Emulator security tests; Cloud Functions build/tests; Expo compatibility/config/prebuild; Prettier, ESLint, TypeScript and web export. PR #8 is merged to `main` at `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`.
 
 Important M5 validation limits: no live Firebase project deployment, no Auth/Functions emulator end-to-end exercise of callable invitation lifecycle, no manual browser/device interaction, no native simulator/device launch and no live OAuth test. Domain logic, client call wiring, Firestore rules and Functions compilation/tests are automated, but do not claim end-to-end callable verification. Full npm audit continues to report previously documented high/moderate advisories (D-016); the critical audit gate passes.
 
-Milestone 6 — Notifications and privacy lifecycle is implemented on `milestone/06-notifications`. It adds opt-in local daily/period/fertile-window reminders (neutral copy by default), owner-only privacy settings, callable data export and account deletion, and relationship/projection cleanup. The current settings screen reloads preferences and resynchronizes reminders without prompting on load; saving enabled reminders may request permission. Current branch CI #51220217613 failed only because `docs/DECISIONS.md` and `docs/PRIVACY_AND_SECURITY.md` were not formatted; Functions build/tests, Expo dependency/config checks and native prebuild passed, while lint/typecheck/Jest/Firestore rules/web export were skipped. CI workflow is being cleaned to remove its auto-commit behavior and use read-only contents permissions. No Milestone 6 PR has been opened yet.
+## Milestone 6 — Notifications and privacy lifecycle
 
-Next: finish M6 formatting and CI hardening, run all app and Firestore rules tests, inspect export/deletion cleanup logic, update this handoff and progress docs with final evidence, then open PR #9 against `main`. After M6, proceed to Milestone 7 full QA and hardening. Do not deploy Firebase or incur paid resources without explicit authorization.
+Implementation and automated validation are complete on `milestone/06-notifications`. Final implementation CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed on code commit `b883e0511ef6b5fea6bf95bd2f1378bd5604cd62`:
+
+- 25 Jest suites / 136 tests; 96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines.
+- 20 Firestore Emulator security rules tests.
+- Cloud Functions build/domain tests, Expo dependency compatibility/config/native prebuild, Prettier, ESLint, TypeScript and Expo web export.
+- CI workflow restored to read-only `contents: read`, Node 22, and no self-formatting or self-pushing steps (workflow cleanup commit `bdb8c32215cd9f045172ddce176bfa7fa4449334`).
+
+Implementation includes:
+- Owner-only privacy settings and opt-in daily, predicted-period and estimated fertile-window reminders, disabled by default.
+- Neutral notification content by default; optional explicit cycle wording; local iOS/Android scheduling, Android channel, permission handling and cancellation scoped to CycleSync notifications. Web reports local notification support as unavailable.
+- Settings reloads and restores saved reminders without prompting for permission; saving enabled reminders may request permission.
+- Authenticated owner-scoped data export including private owner records but excluding invitation token hashes.
+- Account deletion requires recent authentication, writes a server-only deletion-job marker, and removes projections before share documents so cleanup can be retried. Firestore rules immediately block share/projection reads while a deletion marker exists. Deleting a partner account does not delete another owner's source profile.
+- Tests cover reminder preferences, permissions, platform behavior, privacy persistence, owner/partner rules and deletion access boundaries.
+
+Remaining external checks: no manual browser interaction, iOS/Android simulator or physical-device launch, live OAuth, deployed Firebase project or callable Functions lifecycle integration test against Firebase emulators has been performed. Backup retention and production data-retention policy remain to be configured before production.
+
+Next: open PR #9 against `main`, verify PR-triggered CI, merge after checks pass, then proceed to Milestone 7 full QA and hardening. Do not deploy Firebase or incur paid resources without explicit authorization.
