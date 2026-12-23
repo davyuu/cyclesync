@@ -24,7 +24,11 @@ function resolveFile(pathname) {
   if (candidate !== root && !candidate.startsWith(root + sep)) return null;
 
   const candidates = [candidate, candidate + '.html', resolve(candidate, 'index.html')];
-  return candidates.find((file) => existsSync(file) && statSync(file).isFile()) ?? null;
+  const match = candidates.find((file) => existsSync(file) && statSync(file).isFile());
+  if (match) return match;
+
+  const appEntry = resolve(root, 'index.html');
+  return existsSync(appEntry) && statSync(appEntry).isFile() ? appEntry : null;
 }
 
 const server = createServer((request, response) => {
