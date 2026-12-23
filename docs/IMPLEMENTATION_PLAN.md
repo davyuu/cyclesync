@@ -138,3 +138,28 @@ Acceptance:
 - A generated implementation is not “done” until acceptance criteria and tests have evidence.
 - Genuine blockers (missing credentials, unavailable external services, security failures, or required paid actions) must be documented; continue with independent work that does not depend on them.
 - Production deployment, paid resources, app-store submission and other externally consequential actions still require explicit authorization.
+
+
+## Milestone 7 — Full QA and hardening
+
+**Branch:** `milestone/07-final-qa`  
+**Status:** QA fixes implemented; full CI is green on commit `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`. PR and merge are pending.
+
+Completed in the current QA pass:
+
+- Jest and Playwright test discovery are isolated.
+- Root lockfile includes Playwright; clean `npm ci` succeeds.
+- CI has read-only contents permission and no self-modifying commits.
+- Signed-out browser tests cover the public sign-in experience and protected dashboard/calendar/tracking routes.
+- Latest CI run [#51403309084](https://github.com/davyuu/cyclesync/actions/runs/51403309084) passed: 25 Jest suites / 136 tests, 20 Firestore rules tests, 3 Playwright Chromium tests, Functions build/tests, Expo dependency/config/native prebuild, formatting, lint, typecheck and web export.
+
+Still required before calling Milestone 7 complete:
+
+- Open and merge a PR only after PR-triggered checks pass.
+- Expand browser tests for authenticated/onboarding/tracking/sharing flows where a safe emulator-backed setup is available.
+- Complete accessibility, responsive layout, keyboard/screen-reader, contrast, offline/network failure and error/empty/loading-state audits.
+- Complete callable Functions integration tests for invite lifecycle and export/deletion using emulators.
+- Review and remediate the current dependency audit (4 high / 20 moderate / 0 critical on 2026-12-23) with production-only audit distinction.
+- Record any manual testing requiring a configured Firebase project, OAuth clients, native simulator or physical device.
+
+No production deployment, live OAuth, live Firebase integration, native device launch or manual visual QA is claimed.
