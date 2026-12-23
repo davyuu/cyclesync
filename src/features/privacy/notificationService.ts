@@ -1,3 +1,4 @@
+import { AndroidImportance } from 'expo-notifications';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
@@ -77,7 +78,7 @@ export async function syncDailyReminder(
   }
 
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('daily-check-in', {
+    await Notifications.setNotificationChannelAsync('cycle-reminders', {
       name: 'CycleSync reminders',
       importance: AndroidImportance.DEFAULT,
       vibrationPattern: [0, 200, 100, 200],
@@ -88,7 +89,7 @@ export async function syncDailyReminder(
     return { supported: true, scheduled: false, reason: 'permission-denied' };
   }
 
-  const channel = Platform.OS === 'android' ? { channelId: 'daily-check-in' } : {};
+  const channel = Platform.OS === 'android' ? { channelId: 'cycle-reminders' } : {};
   let scheduled = false;
   if (settings.dailyReminderEnabled) {
     await scheduleReminder(
