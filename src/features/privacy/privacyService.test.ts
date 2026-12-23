@@ -1,3 +1,8 @@
+import { getFirebaseClient } from '@/firebase/client';
+import { getDoc, setDoc } from 'firebase/firestore';
+import { getPrivacySettings, savePrivacySettings } from './privacyService';
+import { DEFAULT_PRIVACY_SETTINGS } from './types';
+
 jest.mock('@/firebase/client', () => ({
   getFirebaseClient: jest.fn(),
 }));
@@ -9,11 +14,6 @@ jest.mock('firebase/firestore', () => ({
   serverTimestamp: jest.fn(() => 'server-time'),
   setDoc: jest.fn(),
 }));
-
-import { getFirebaseClient } from '@/firebase/client';
-import { getDoc, setDoc } from 'firebase/firestore';
-import { getPrivacySettings, savePrivacySettings } from './privacyService';
-import { DEFAULT_PRIVACY_SETTINGS } from './types';
 
 describe('privacy settings service', () => {
   beforeEach(() => {
