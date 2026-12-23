@@ -13,15 +13,14 @@ import {
   doc,
   getDoc,
   getDocs,
-  getFirestore,
   query,
   runTransaction,
   serverTimestamp,
   where,
 } from 'firebase/firestore';
 
-jest.mock('@/firebase/client', () => ({
-  getFirebaseClient: jest.fn(() => ({ name: 'test-app' })),
+jest.mock('@/firebase/firestore', () => ({
+  getFirebaseFirestore: jest.fn(() => ({ name: 'test-db' })),
 }));
 
 jest.mock('firebase/firestore', () => ({
@@ -38,7 +37,6 @@ jest.mock('firebase/firestore', () => ({
   }),
   getDoc: jest.fn(),
   getDocs: jest.fn(),
-  getFirestore: jest.fn(() => ({ name: 'test-db' })),
   query: jest.fn((collectionRef, ...conditions) => ({
     kind: 'query',
     collection: collectionRef.collection,
@@ -55,7 +53,6 @@ const mockFirestore = jest.mocked({
   doc,
   getDoc,
   getDocs,
-  getFirestore,
   query,
   runTransaction,
   serverTimestamp,
