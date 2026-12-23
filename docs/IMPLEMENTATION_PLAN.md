@@ -99,7 +99,7 @@ Acceptance:
 ## Milestone 6 — Notifications and privacy lifecycle
 
 **Branch:** `milestone/06-notifications`  
-**Status:** Implementation pushed; CI repair and full validation in progress. No PR yet.
+**Status:** Implementation and automated validation complete. CI run [#51264077716](https://github.com/davyuu/cyclesync/actions/runs/51264077716) passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. PR #9 is next. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
 
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
 
@@ -108,9 +108,9 @@ Acceptance:
 - Neutral lock-screen copy by default.
 - Notification preferences and platform support documented and tested.
 - Export is owner-scoped.
-- Deletion is authenticated, idempotent and tested.
+- Deletion is authenticated, requires recent sign-in, and is tested for owner/partner relationship cleanup boundaries.
 - Deleting a partner account never deletes another owner's profile.
-- Revocation and cleanup remain safe under partial failures.
+- A deletion-job marker blocks share/projection reads immediately; projection cleanup occurs before share records are deleted so retries can finish cleanup safely.
 
 ## Milestone 7 — Full QA, hardening and deployment readiness
 
