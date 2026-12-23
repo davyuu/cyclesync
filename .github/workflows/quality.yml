@@ -48,10 +48,6 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
-      - name: Diagnose M8 formatting
-        run: |
-          npx prettier --write docs/AGENT_HANDOFF.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md functions/src/domain.ts functions/src/domain.test.ts functions/src/integration.test.ts
-          git diff -- docs/AGENT_HANDOFF.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md functions/src/domain.ts functions/src/domain.test.ts functions/src/integration.test.ts
       - name: Check formatting
         run: npm run format:check
       - name: Lint
