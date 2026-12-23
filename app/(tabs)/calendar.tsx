@@ -269,7 +269,7 @@ export default function CalendarScreen() {
           </View>
 
           <View style={styles.selectedSummary}>
-            <Text style={styles.selectedTitle}>{dateLabel(selectedDate)}</Text>
+            <Text accessibilityRole="header" style={styles.selectedTitle}>{dateLabel(selectedDate)}</Text>
             <Text style={styles.copy}>
               {selectedMarkers
                 ? [
@@ -390,6 +390,7 @@ export default function CalendarScreen() {
               </View>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`Edit period starting ${dateLabel(period.startDate)}`}
                 onPress={() => openEditPeriod(period)}
                 style={styles.textButton}
               >
@@ -397,6 +398,7 @@ export default function CalendarScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={`Delete period starting ${dateLabel(period.startDate)}`}
                 disabled={saving}
                 onPress={() => void removePeriod(period.id)}
                 style={styles.textButton}
