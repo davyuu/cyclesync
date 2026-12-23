@@ -162,3 +162,15 @@ Still required before calling Milestone 7 complete:
 - Record any manual testing requiring a configured Firebase project, OAuth clients, native simulator or physical device.
 
 No production deployment, live OAuth, live Firebase integration, native device launch or manual visual QA is claimed.
+
+
+## Milestone 8 — Integration hardening and production readiness
+
+**Branch:** `milestone/08-integration-hardening`  
+**Status:** In progress.
+
+- Fix shared-projection refresh when a cycle profile changes. The profile's ID is its Firestore document path, not a `profileId` field; the trigger now uses the event path as fallback.
+- Add a unit test for owner/profile resolution.
+- Add emulator integration coverage for Auth, callable Functions, Firestore, invitation identity, sharing projections, permission downgrade, revocation, and account-deletion isolation.
+- Pin Firebase CLI version in emulator scripts and wire integration tests into CI.
+- Remaining: run and repair emulator integration suite; report production-only dependency advisories; assess Functions dependency engine warnings and moderate advisories; broaden callable export/deletion partial-failure tests; finish accessibility, responsive, offline and error-state audits.
