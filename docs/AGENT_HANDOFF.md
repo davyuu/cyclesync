@@ -170,7 +170,13 @@ Important code defect found and fixed:
 
 Added `functions/src/integration.test.ts` for Auth/Functions/Firestore emulator lifecycle coverage. It exercises invite identity/token hashing, preview/accept, detailed projection privacy, cycle-profile refresh, permission downgrade, revoke, and deletion of the partner account without deleting the owner's source data. Added `test:integration:run` and root `test:functions:integration` scripts using pinned Firebase CLI 16.0.1. CI now runs this emulator integration suite after Firestore rules tests.
 
-No successful M8 CI run is recorded yet. Next steps:
+Latest successful M8 CI: [run #51415393969](https://github.com/davyuu/cyclesync/actions/runs/51415393969). It passed 25 Jest suites / 136 tests, 20 Firestore rules tests, one Auth+Functions+Firestore emulator lifecycle scenario, 6 Playwright Chromium tests, Functions build/tests, Expo config/prebuild, lint/typecheck/format and web export.
+
+Production dependency audit from the same run: root runtime graph 3 moderate packages (`expo`, `@expo/fingerprint`, `minimatch`), no high/critical; Functions runtime graph 9 moderate packages in the Firebase Admin / Google Cloud / `uuid <11.1.1` chain (GHSA-w5hq-g745-h8pq), no high/critical. Full root audit: 4 high / 20 moderate, with high findings limited to dev/test `jsdom` / `parse5` packages.
+
+A candidate SDK upgrade (`firebase-admin@14.7.0`, `firebase-functions@7.4.0`) passed build, tests and emulator integration in run #51411392326 and produced zero Functions advisories. It was not adopted because the generated matching Functions lockfile was not committed. Current branch remains on Admin 13.6 / Functions 6.4 with 9 moderate runtime advisories; do not describe these as fixed.
+
+Next steps:
 
 1. Run CI on the M8 branch and fix TypeScript, formatting, emulator startup, and integration failures.
 2. Check whether the Functions emulator's Node 22 runtime and transitive Firebase package engine warnings are acceptable; do not silently change the deployed runtime.
