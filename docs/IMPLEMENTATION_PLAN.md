@@ -203,7 +203,7 @@ Deliver accessible semantics, keyboard navigation, WCAG AA text contrast, minimu
 ## Milestone 10 — Dependency security remediation
 
 **Branch:** `milestone/10-dependency-security`  
-**Status:** Implementation and clean push CI complete on `milestone/10-dependency-security`; PR #13 and merge are next. Functions production audit is clean (0 vulnerabilities); root production retains 3 moderate advisories, with no high/critical findings. Four transitive Firebase packages still declare Node >=24.12.0 while the Functions runtime is Node 22. See D-016.
+**Status:** Merged via PR #13 at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. PR CI [#51442486071](https://github.com/davyuu/cyclesync/actions/runs/51442486071) and post-merge main CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. Functions production audit is clean (0 vulnerabilities); root production retains 3 moderate advisories, with no high/critical findings. Four transitive Firebase packages still declare Node >=24.12.0 while the Functions runtime is Node 22. See D-016.
 
 Acceptance:
 
@@ -216,3 +216,16 @@ Acceptance:
 - Full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Functions emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/audit, Expo prebuild, lint, typecheck, format and web export.
 - Keep root moderate advisories and Node engine warnings documented; do not describe the whole repository as vulnerability-free.
 - No production deployment or runtime upgrade without explicit approval.
+
+
+## Milestone 11 — Authenticated browser E2E
+
+**Branch:** `milestone/11-authenticated-e2e-v2` (branched from M10-merged main)  
+**Status:** In progress. Current CI validation is underway; no authenticated browser E2E pass is claimed yet.
+
+- Add a centralized Firestore client that connects to the Firestore Emulator in development when `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` is set; route profile, tracking, privacy and partner-sharing Firestore access through it.
+- Add a browser-only test sign-in hook guarded by both `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`. It uses Firebase Auth Emulator credentials and is not enabled in production.
+- Add a dedicated Playwright config and an Auth + Firestore Emulator E2E scenario for account creation/sign-in, onboarding, period create/edit/delete and daily check-in create/delete.
+- CI invokes the authenticated browser suite inside `firebase emulators:exec --only auth,firestore` after the existing signed-out smoke tests.
+
+Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in hook in production, existing rules and Functions integration suites green. Next add partner invitation/acceptance/revocation browser coverage with the Functions Emulator.
