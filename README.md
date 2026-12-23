@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestones 0–6 are merged. Milestone 7 QA fixes are implemented and the full CI workflow passed on the working branch. CI covers 136 Jest tests, 20 Firestore Emulator rules tests, Cloud Functions build/tests, Expo prebuild, web export and 6 Playwright Chromium smoke tests. Live OAuth, native device launch, callable lifecycle integration and production deployment remain unverified.
+> **Project status:** Milestones 0–7 are merged. Milestone 8 integration hardening is underway. The current branch adds Firebase Auth/Functions/Firestore emulator lifecycle tests for invite acceptance, partner projection privacy, permission downgrade/revocation, export completeness and account deletion. CI covers 136 Jest tests, 20 Firestore Emulator rules tests, Cloud Functions build/tests, Expo prebuild, web export and 6 Playwright Chromium smoke tests. Live OAuth, native device launch, callable lifecycle integration and production deployment remain unverified.
 
 ## Start here
 

@@ -6,6 +6,7 @@ import {
   hashInviteToken,
   isSharePermissionLevel,
   getShareIdsForAccountDeletion,
+  resolveSourceOwnerAndProfile,
 } from './domain.js';
 
 const baseInput = {
@@ -35,6 +36,19 @@ const baseInput = {
 };
 
 describe('partner-sharing domain', () => {
+  it('resolves cycle-profile trigger identity from its document path', () => {
+    assert.deepEqual(resolveSourceOwnerAndProfile({ ownerId: 'owner-1' }, 'owner-1'), {
+      ownerId: 'owner-1',
+      profileId: 'owner-1',
+    });
+    assert.deepEqual(
+      resolveSourceOwnerAndProfile({ ownerId: 'owner-1', profileId: 'profile-1' }, 'fallback'),
+      { ownerId: 'owner-1', profileId: 'profile-1' },
+    );
+    assert.equal(resolveSourceOwnerAndProfile({ profileId: 'profile-1' }, 'profile-1'), null);
+    assert.equal(resolveSourceOwnerAndProfile({ ownerId: 'owner-1' }), null);
+  });
+
   it('creates high-entropy URL-safe invite tokens and stores only a one-way hash', () => {
     const first = createInviteToken();
     const second = createInviteToken();

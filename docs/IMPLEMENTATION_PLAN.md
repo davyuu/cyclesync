@@ -162,3 +162,15 @@ Still required before calling Milestone 7 complete:
 - Record any manual testing requiring a configured Firebase project, OAuth clients, native simulator or physical device.
 
 No production deployment, live OAuth, live Firebase integration, native device launch or manual visual QA is claimed.
+
+## Milestone 8 — Integration hardening and production readiness
+
+**Branch:** `milestone/08-integration-hardening`  
+**Status:** In progress.
+
+- Fix shared-projection refresh when a cycle profile changes. The profile's ID is its Firestore document path, not a `profileId` field; the trigger now uses the event path as fallback.
+- Add a unit test for owner/profile resolution.
+- Add emulator integration coverage for Auth, callable Functions, Firestore, invitation identity, sharing projections, permission downgrade, revocation, and account-deletion isolation.
+- Pin Firebase CLI version in emulator scripts and wire integration tests into CI.
+- Completed: emulator integration suite passed; production dependency graph audit is now reported from lockfile dev flags. Root runtime graph has 3 moderate packages (`expo`, `@expo/fingerprint`, `minimatch`); Functions runtime graph has 9 moderate packages in the `firebase-admin` / Google Cloud / `uuid <11.1.1` chain (GHSA-w5hq-g745-h8pq); no production high or critical findings. Full root audit reports 4 high / 20 moderate, with high findings in dev/test-only `jsdom` / `parse5` packages.
+- Remaining: assess and patch moderate production advisories; broaden callable export/deletion partial-failure tests; finish accessibility, responsive, offline and error-state audits. An ephemeral candidate using `firebase-admin@14.7.0` and `firebase-functions@7.4.0` passed build and emulator tests and showed zero Functions advisories, but its generated lockfile was not committed; the branch intentionally retains the prior SDKs until the matching lockfile is committed through the normal workflow.
