@@ -20,6 +20,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Align Expo SDK dependencies
+        run: npx expo install --fix
+      - name: Commit Expo dependency alignment
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(deps): align Expo SDK dependencies"
+            git push
+          fi
       - name: Install Cloud Functions dependencies
         run: npm ci --prefix functions --ignore-scripts
       - name: Audit Cloud Functions dependencies
