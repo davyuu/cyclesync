@@ -248,12 +248,8 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal((await db.doc(`periods/${owner.uid}_period-1`).get()).exists, true);
     assert.equal((await db.doc(`dailyLogs/${owner.uid}_${today}`).get()).exists, true);
     await assert.rejects(auth.getUser(partner.uid), (error: unknown) => {
-      return (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error &&
-        error.code === 'auth/user-not-found'
-      );
+      if (typeof error !== 'object' || error === null || !('code' in error)) return false;
+      return error.code === 'auth/user-not-found';
     });
   });
 });
