@@ -44,7 +44,6 @@ export type SharedDay = {
   energy?: number | null;
 };
 
-
 export function resolveSourceOwnerAndProfile(
   data: Record<string, unknown> | undefined,
   fallbackProfileId?: string,
