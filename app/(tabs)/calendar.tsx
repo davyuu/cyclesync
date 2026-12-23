@@ -74,8 +74,29 @@ export default function CalendarScreen() {
   }, [gridDates, user]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    if (!user) return;
+    let active = true;
+    Promise.all([
+      getPeriods(user.uid),
+      getDailyLogs(user.uid, gridDates[0], gridDates[gridDates.length - 1]),
+    ])
+      .then(([nextPeriods, nextLogs]) => {
+        if (!active) return;
+        setPeriods(nextPeriods);
+        setLoggedDates(nextLogs.map((log) => log.date));
+        setLoadError(null);
+      })
+      .catch((loadError: unknown) => {
+        if (!active) return;
+        setLoadError(loadError instanceof Error ? loadError.message : 'Unable to load your calendar.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [gridDates, user]);
 
   const cycleProfile = profile?.cycleProfile;
   const periodRecords = useMemo<PeriodRecord[]>(
