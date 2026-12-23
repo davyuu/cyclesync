@@ -184,7 +184,8 @@ service cloud.firestore {
     function validPrivacySettings(uid) {
       return request.resource.data.keys().hasAll([
           'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
-          'dailyReminderMinute', 'neutralNotificationContent', 'createdAt', 'updatedAt'
+          'dailyReminderMinute', 'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'neutralNotificationContent', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasOnly([
           'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
@@ -198,6 +199,8 @@ service cloud.firestore {
         && request.resource.data.dailyReminderMinute is int
         && request.resource.data.dailyReminderMinute >= 0
         && request.resource.data.dailyReminderMinute <= 59
+        && request.resource.data.periodReminderEnabled is bool
+        && request.resource.data.fertileWindowReminderEnabled is bool
         && request.resource.data.neutralNotificationContent is bool
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
@@ -214,6 +217,7 @@ service cloud.firestore {
         && validPrivacySettings(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute',
+          'periodReminderEnabled', 'fertileWindowReminderEnabled',
           'neutralNotificationContent', 'updatedAt'
         ]);
       allow delete: if isUser(uid) && resource.data.ownerId == uid;
