@@ -1,5 +1,5 @@
 import { Redirect, Tabs, useSegments } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { colors, spacing } from '@/theme/tokens';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useProfile } from '@/features/onboarding/ProfileProvider';
@@ -15,7 +15,7 @@ export const TAB_ITEMS = [
 export default function TabLayout() {
   const { user, loading: authLoading } = useAuth();
   const segments = useSegments();
-  const { profile, loading: profileLoading, error } = useProfile();
+  const { profile, loading: profileLoading, error, refreshProfile } = useProfile();
 
   if (authLoading || (user && profileLoading)) {
     return (
@@ -27,7 +27,7 @@ export default function TabLayout() {
           backgroundColor: colors.canvas,
         }}
       >
-        <ActivityIndicator color={colors.plum} />
+        <ActivityIndicator accessibilityLabel="Loading your CycleSync profile" color={colors.plum} />
       </View>
     );
   }
@@ -37,7 +37,24 @@ export default function TabLayout() {
   }
 
   if (error) {
-    return <Redirect href="/" />;
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.canvas, padding: spacing.lg, justifyContent: 'center', gap: spacing.md }}>
+        <Text accessibilityRole="header" style={{ color: colors.ink, fontSize: 22, fontWeight: '700' }}>
+          We couldn't load your profile.
+        </Text>
+        <Text accessibilityRole="alert" style={{ color: '#8F3047', fontSize: 14, lineHeight: 21 }}>
+          {error}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading profile"
+          onPress={() => void refreshProfile()}
+          style={{ minHeight: 48, backgroundColor: colors.plum, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md }}
+        >
+          <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>Try again</Text>
+        </Pressable>
+      </View>
+    );
   }
 
   const isPartnerRoute = segments.includes('partner');
@@ -67,6 +84,7 @@ export default function TabLayout() {
           name={item.name}
           options={{
             title: item.title,
+            tabBarAccessibilityLabel: `${item.title} tab`,
             tabBarIcon: ({ color }) => (
               <Text accessibilityElementsHidden style={{ color, fontSize: 21 }}>
                 {item.symbol}
