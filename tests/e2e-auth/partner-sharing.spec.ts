@@ -91,6 +91,7 @@ test('verified owner can invite a partner, share a profile and revoke access', a
     await expect(
       partnerSession.page.getByRole('heading', { name: 'Partner sharing' }),
     ).toBeVisible();
+    await expect(partnerSession.page.getByText('CycleSync Owner')).toBeVisible({ timeout: 15_000 });
     await expect(
       partnerSession.page.getByRole('button', { name: 'View shared profile' }),
     ).toBeVisible({ timeout: 15_000 });
