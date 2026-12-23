@@ -16,6 +16,14 @@ async function createVerifiedUser(request: APIRequestContext, label: string) {
     { data: { idToken, emailVerified: true, returnSecureToken: true } },
   );
   expect(verify.ok()).toBeTruthy();
+  const verifiedSession = (await verify.json()) as { idToken: string };
+  const lookup = await request.post(
+    `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`,
+    { data: { idToken: verifiedSession.idToken } },
+  );
+  expect(lookup.ok()).toBeTruthy();
+  const lookupData = (await lookup.json()) as { users: Array<{ emailVerified: boolean }> };
+  expect(lookupData.users[0]?.emailVerified).toBe(true);
   return { email, password };
 }
 
