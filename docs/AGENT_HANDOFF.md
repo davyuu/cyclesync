@@ -155,3 +155,26 @@ Next agent actions:
 5. Update README, PROGRESS, IMPLEMENTATION_PLAN and this handoff after each material checkpoint.
 
 Not performed: live Google OAuth, live/deployed Firebase, manual visual/browser UX review, native simulator/device launch, callable invitation/export/deletion end-to-end emulator integration, production deployment or store submission. Do not claim these were tested. Do not deploy or incur paid infrastructure without explicit authorization.
+
+
+## Latest handoff checkpoint — Milestone 8 (2026-12-23)
+
+M7 is merged into `main` at `9ba957d523aa6144b3cc59f094923af671933be9`. PR #10 and main CI passed.
+
+Current M8 branch: `milestone/08-integration-hardening`.
+
+Important code defect found and fixed:
+- Cycle profile documents contain `ownerId` but do not store a `profileId` field.
+- `refreshProjectionForCycleProfile` previously used a helper that required both fields, so changing cycle preferences never refreshed partner projections.
+- Added `resolveSourceOwnerAndProfile(data, fallbackProfileId)`, passed `event.params.profileId` from the trigger, and added unit coverage.
+
+Added `functions/src/integration.test.ts` for Auth/Functions/Firestore emulator lifecycle coverage. It exercises invite identity/token hashing, preview/accept, detailed projection privacy, cycle-profile refresh, permission downgrade, revoke, and deletion of the partner account without deleting the owner's source data. Added `test:integration:run` and root `test:functions:integration` scripts using pinned Firebase CLI 16.0.1. CI now runs this emulator integration suite after Firestore rules tests.
+
+No successful M8 CI run is recorded yet. Next steps:
+1. Run CI on the M8 branch and fix TypeScript, formatting, emulator startup, and integration failures.
+2. Check whether the Functions emulator's Node 22 runtime and transitive Firebase package engine warnings are acceptable; do not silently change the deployed runtime.
+3. Add production-only npm audit reports for root and Functions dependencies and assess remaining advisories.
+4. Continue Product Spec audit for accessibility, offline/error handling, export completeness, and account deletion recovery.
+5. Open PR only after the full M8 workflow is green.
+
+Latest M7 validation: [PR run #51407515755](https://github.com/davyuu/cyclesync/actions/runs/51407515755), [main run #51408191405](https://github.com/davyuu/cyclesync/actions/runs/51408191405).
