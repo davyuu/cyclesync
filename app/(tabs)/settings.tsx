@@ -110,14 +110,20 @@ export default function SettingsScreen() {
         asOfDate,
       });
       const reminder = await syncCycleReminders(privacySettings, insights);
-      if (reminder.supported && !reminder.scheduled && 'reason' in reminder && reminder.reason === 'permission-denied') {
+      if (
+        reminder.supported &&
+        !reminder.scheduled &&
+        'reason' in reminder &&
+        reminder.reason === 'permission-denied'
+      ) {
         setPrivacyMessage(
           'Preferences saved. Enable CycleSync notifications in device settings to schedule reminders.',
         );
       } else if (
         reminder.supported &&
         !reminder.scheduled &&
-        ('reason' in reminder && reminder.reason === 'no-upcoming-date')
+        'reason' in reminder &&
+        reminder.reason === 'no-upcoming-date'
       ) {
         setPrivacyMessage(
           'Settings saved. Cycle reminders will be scheduled when a reliable upcoming date is available.',
