@@ -18,8 +18,6 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
 }));
 
-const platform = Platform as unknown as { OS: string };
-
 describe('local reminder scheduling', () => {
   beforeEach(() => {
     jest.clearAllMocks();
