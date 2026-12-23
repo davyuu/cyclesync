@@ -52,7 +52,9 @@ export default function DashboardScreen() {
       })
       .catch((loadError: unknown) => {
         if (!active) return;
-        setError(loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.');
+        setError(
+          loadError instanceof Error ? loadError.message : 'Unable to load your cycle history.',
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
