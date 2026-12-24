@@ -6,14 +6,14 @@ This checklist separates automated evidence from production operations and manua
 
 ## Automated evidence
 
-| Area | Current evidence | Release status |
-|---|---|---|
-| Core app | Unit tests, TypeScript, ESLint, Prettier, Expo config and iOS/Android prebuild run in CI. | Automated checks have passed on recent mainline milestones; rerun on release candidate. |
-| Firestore authorization | Firestore Emulator rules suite covers owner isolation, partner projections, restricted fields, revocation and deletion locks. | Automated only; production rules deployment and live-project verification remain. |
-| Cloud Functions | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and runtime compatibility remain. |
-| Browser | Signed-out Playwright smoke tests pass. M11 adds authenticated owner and partner workflows. | M11 authenticated workflow still needs a green final CI run. |
-| Dependencies | Functions production audit has 0 vulnerabilities. Root production graph has 3 moderate advisories; no high/critical production findings. | Document residual advisories and decide whether they are acceptable before release. |
-| Runtime | Functions target Node 22. Four transitive Firebase packages declare Node >=24.12.0; emulator tests passed on Node 22. | Resolve engine mismatch or obtain explicit supported-runtime evidence before deployment. |
+| Area                    | Current evidence                                                                                                                                                           | Release status                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Core app                | Unit tests, TypeScript, ESLint, Prettier, Expo config and iOS/Android prebuild run in CI.                                                                                  | Automated checks have passed on recent mainline milestones; rerun on release candidate.  |
+| Firestore authorization | Firestore Emulator rules suite covers owner isolation, partner projections, restricted fields, revocation and deletion locks.                                              | Automated only; production rules deployment and live-project verification remain.        |
+| Cloud Functions         | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and runtime compatibility remain.         |
+| Browser                 | Signed-out Playwright smoke tests pass. M11 adds authenticated owner and partner workflows.                                                                                | M11 authenticated workflow still needs a green final CI run.                             |
+| Dependencies            | Functions production audit has 0 vulnerabilities. Root production graph has 3 moderate advisories; no high/critical production findings.                                   | Document residual advisories and decide whether they are acceptable before release.      |
+| Runtime                 | Functions target Node 22. Four transitive Firebase packages declare Node >=24.12.0; emulator tests passed on Node 22.                                                      | Resolve engine mismatch or obtain explicit supported-runtime evidence before deployment. |
 
 ## Privacy and account lifecycle
 
