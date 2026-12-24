@@ -200,6 +200,62 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
   };
 });
 
+export const listShares = onCall({ region: REGION }, async (request) => {
+  const actor = requireAuth(request);
+  if (!actor.emailVerified) {
+    throw new HttpsError(
+      'failed-precondition',
+      'Verify your account email to view partner sharing.',
+    );
+  }
+
+  const actorDeletion = await db.doc(`accountDeletionJobs/${actor.uid}`).get();
+  if (actorDeletion.exists) {
+    throw new HttpsError('failed-precondition', 'Account deletion is in progress.');
+  }
+
+  const [owned, joined] = await Promise.all([
+    db.collection('shares').where('ownerId', '==', actor.uid).get(),
+    db.collection('shares').where('partnerId', '==', actor.uid).get(),
+  ]);
+  const byId = new Map<string, QueryDocumentSnapshot<DocumentData>>();
+  for (const share of [...owned.docs, ...joined.docs]) byId.set(share.id, share);
+
+  const ownerIds = [
+    ...new Set(
+      [...byId.values()]
+        .map((share) => String(share.data().ownerId))
+        .filter((ownerId) => ownerId !== actor.uid),
+    ),
+  ];
+  const deletionJobs = await Promise.all(
+    ownerIds.map((ownerId) => db.doc(`accountDeletionJobs/${ownerId}`).get()),
+  );
+  const deletingOwners = new Set(deletionJobs.filter((job) => job.exists).map((job) => job.id));
+
+  return {
+    shares: [...byId.values()]
+      .filter((share) => !deletingOwners.has(String(share.data().ownerId)))
+      .map((share) => {
+        const data = share.data();
+        const createdAt = data.createdAt;
+        return {
+          id: share.id,
+          ownerId: String(data.ownerId),
+          profileId: String(data.profileId),
+          partnerId: String(data.partnerId),
+          partnerEmail: String(data.partnerEmail ?? ''),
+          partnerDisplayName:
+            data.partnerDisplayName == null ? null : String(data.partnerDisplayName),
+          ownerDisplayName: String(data.ownerDisplayName ?? 'CycleSync user'),
+          permissionLevel: requirePermission(data.permissionLevel),
+          status: String(data.status),
+          createdAt: createdAt instanceof Timestamp ? createdAt.toDate().toISOString() : null,
+        };
+      }),
+  };
+});
+
 export const listShareInvites = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {

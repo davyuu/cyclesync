@@ -1,16 +1,15 @@
-import { getFirebaseClient } from '@/firebase/client';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import { getDoc, setDoc } from 'firebase/firestore';
 import { getPrivacySettings, savePrivacySettings } from './privacyService';
 import { DEFAULT_PRIVACY_SETTINGS } from './types';
 
-jest.mock('@/firebase/client', () => ({
-  getFirebaseClient: jest.fn(),
+jest.mock('@/firebase/firestore', () => ({
+  getFirebaseFirestore: jest.fn(),
 }));
 
 jest.mock('firebase/firestore', () => ({
   doc: jest.fn(() => 'privacy-ref'),
   getDoc: jest.fn(),
-  getFirestore: jest.fn(() => 'firestore-db'),
   serverTimestamp: jest.fn(() => 'server-time'),
   setDoc: jest.fn(),
 }));
@@ -18,7 +17,7 @@ jest.mock('firebase/firestore', () => ({
 describe('privacy settings service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    (getFirebaseClient as jest.Mock).mockReturnValue({ name: 'app' });
+    (getFirebaseFirestore as jest.Mock).mockReturnValue('firestore-db');
   });
 
   it('returns safe defaults when no privacy document exists', async () => {
@@ -59,7 +58,9 @@ describe('privacy settings service', () => {
   });
 
   it('fails closed when Firebase is unavailable in mock mode', async () => {
-    (getFirebaseClient as jest.Mock).mockReturnValue(null);
+    (getFirebaseFirestore as jest.Mock).mockImplementation(() => {
+      throw new Error('Firestore is unavailable while development mock mode is enabled.');
+    });
     await expect(getPrivacySettings('owner')).rejects.toThrow('development mock mode');
   });
 

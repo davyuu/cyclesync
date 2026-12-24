@@ -1,6 +1,6 @@
-import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { getFirebaseClient } from '@/firebase/client';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import { getFirebaseFunctions } from '@/firebase/functions';
 import type { SharePermissionLevel } from './types';
 
@@ -29,9 +29,7 @@ export type ShareInvite = {
 };
 
 function getDatabase() {
-  const app = getFirebaseClient();
-  if (!app) throw new Error('Partner sharing is unavailable in mock mode.');
-  return getFirestore(app);
+  return getFirebaseFirestore();
 }
 
 function callable<TInput extends object, TOutput>(name: string, input: TInput) {
@@ -43,18 +41,12 @@ function callable<TInput extends object, TOutput>(name: string, input: TInput) {
 
 export async function getShares(uid: string): Promise<ShareRecord[]> {
   if (!uid.trim()) throw new Error('A signed-in account is required.');
-  const shares = collection(getDatabase(), 'shares');
-  const [owned, joined] = await Promise.all([
-    getDocs(query(shares, where('ownerId', '==', uid))),
-    getDocs(query(shares, where('partnerId', '==', uid))),
-  ]);
-  const byId = new Map<string, ShareRecord>();
-  for (const item of [...owned.docs, ...joined.docs]) {
-    byId.set(item.id, { id: item.id, ...item.data() } as ShareRecord);
-  }
-  return [...byId.values()].sort((a, b) => {
+  const result = await callable<Record<string, never>, { shares: ShareRecord[] }>('listShares', {});
+  return result.shares.sort((a, b) => {
     if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
-    return a.partnerDisplayName.localeCompare(b.partnerDisplayName);
+    const aName = a.partnerDisplayName ?? a.partnerEmail ?? a.ownerDisplayName ?? '';
+    const bName = b.partnerDisplayName ?? b.partnerEmail ?? b.ownerDisplayName ?? '';
+    return aName.localeCompare(bName);
   });
 }
 

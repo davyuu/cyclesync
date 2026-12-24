@@ -1,17 +1,16 @@
-import { doc, getDoc, getFirestore, runTransaction, serverTimestamp } from 'firebase/firestore';
-import { getFirebaseClient } from '@/firebase/client';
+import { doc, getDoc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { getFirebaseFirestore } from '@/firebase/firestore';
 import { getProfiles, saveProfile } from './profileService';
 
 jest.mock('firebase/firestore', () => ({
   doc: jest.fn(),
   getDoc: jest.fn(),
-  getFirestore: jest.fn(),
   runTransaction: jest.fn(),
   serverTimestamp: jest.fn(() => 'server-timestamp'),
 }));
 
-jest.mock('@/firebase/client', () => ({
-  getFirebaseClient: jest.fn(),
+jest.mock('@/firebase/firestore', () => ({
+  getFirebaseFirestore: jest.fn(),
 }));
 
 const input = {
@@ -24,8 +23,7 @@ const input = {
 describe('profile service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.mocked(getFirebaseClient).mockReturnValue({ name: '[DEFAULT]' } as never);
-    jest.mocked(getFirestore).mockReturnValue({} as never);
+    jest.mocked(getFirebaseFirestore).mockReturnValue({} as never);
     jest.mocked(doc).mockImplementation(((_db: unknown, collection: string, id: string) => ({
       path: `${collection}/${id}`,
     })) as never);
@@ -129,14 +127,16 @@ describe('profile service', () => {
         { ...input, cycleLengthPreference: 5, periodLengthPreference: 8 },
       ),
     ).rejects.toThrow('Please correct the profile details and try again.');
-    expect(getFirebaseClient).not.toHaveBeenCalled();
+    expect(getFirebaseFirestore).not.toHaveBeenCalled();
   });
 
   it('fails closed when development mock mode has no Firebase app', async () => {
-    jest.mocked(getFirebaseClient).mockReturnValue(null);
+    jest.mocked(getFirebaseFirestore).mockImplementation(() => {
+      throw new Error('Firestore is unavailable while development mock mode is enabled.');
+    });
 
     await expect(getProfiles('owner')).rejects.toThrow(
-      'Profile storage is unavailable while development mock mode is enabled.',
+      'Firestore is unavailable while development mock mode is enabled.',
     );
   });
 });

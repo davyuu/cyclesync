@@ -11,12 +11,12 @@ import {
   revokeShareInvite,
   updateSharePermission,
 } from './shareService';
-import { collection, doc, getDoc, getDocs, getFirestore, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { SHARE_PERMISSION_LEVELS } from './types';
 import { httpsCallable } from 'firebase/functions';
 
-jest.mock('@/firebase/client', () => ({
-  getFirebaseClient: jest.fn(() => ({ name: 'test-app' })),
+jest.mock('@/firebase/firestore', () => ({
+  getFirebaseFirestore: jest.fn(() => ({ name: 'test-db' })),
 }));
 
 jest.mock('@/firebase/functions', () => ({
@@ -28,7 +28,6 @@ jest.mock('firebase/firestore', () => ({
   doc: jest.fn((_db, collectionName, id) => ({ collectionName, id })),
   getDoc: jest.fn(),
   getDocs: jest.fn(),
-  getFirestore: jest.fn(() => ({ name: 'test-db' })),
   query: jest.fn((collectionRef, ...conditions) => ({
     collection: collectionRef.name,
     conditions,
@@ -40,7 +39,7 @@ jest.mock('firebase/functions', () => ({
   httpsCallable: jest.fn(),
 }));
 
-const mockFirestore = jest.mocked({ collection, doc, getDoc, getDocs, getFirestore, query, where });
+const mockFirestore = jest.mocked({ collection, doc, getDoc, getDocs, query, where });
 const mockHttpsCallable = jest.mocked(httpsCallable);
 
 const docs = (items: { id: string; data: Record<string, unknown> }[]) => ({
@@ -54,55 +53,42 @@ describe('partner sharing client service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockHttpsCallable.mockImplementation(((_functions: unknown, _name: string) =>
-      jest.fn(async () => ({ data: { ok: true } }))) as never);
+      jest.fn(async () => ({ data: { ok: true, shares: [] } }))) as never);
   });
 
-  it('combines owner and partner shares without duplicating records', async () => {
-    mockFirestore.getDocs
-      .mockResolvedValueOnce(
-        docs([
-          {
-            id: 'owned-share',
-            data: {
+  it('returns owner and partner shares from the deletion-aware callable', async () => {
+    mockHttpsCallable.mockImplementationOnce((() =>
+      jest.fn(async () => ({
+        data: {
+          shares: [
+            {
+              id: 'owned-share',
               ownerId: 'owner',
               partnerId: 'partner-a',
               partnerDisplayName: 'Alex',
+              partnerEmail: 'alex@example.com',
+              ownerDisplayName: 'Owner',
               status: 'active',
               permissionLevel: 'CALENDAR',
             },
-          },
-        ]) as never,
-      )
-      .mockResolvedValueOnce(
-        docs([
-          {
-            id: 'joined-share',
-            data: {
+            {
+              id: 'joined-share',
               ownerId: 'owner-b',
               partnerId: 'owner',
+              partnerDisplayName: null,
+              partnerEmail: 'owner@example.com',
               ownerDisplayName: 'Taylor',
-              partnerDisplayName: 'Owner',
               status: 'active',
               permissionLevel: 'BASIC',
             },
-          },
-          {
-            id: 'owned-share',
-            data: {
-              ownerId: 'owner',
-              partnerId: 'partner-a',
-              partnerDisplayName: 'Alex',
-              status: 'active',
-              permissionLevel: 'CALENDAR',
-            },
-          },
-        ]) as never,
-      );
+          ],
+        },
+      }))) as never);
 
     const result = await getShares('owner');
     expect(result.map((share) => share.id)).toEqual(['owned-share', 'joined-share']);
-    expect(mockFirestore.where).toHaveBeenCalledWith('ownerId', '==', 'owner');
-    expect(mockFirestore.where).toHaveBeenCalledWith('partnerId', '==', 'owner');
+    expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'listShares');
+    expect(mockFirestore.getDocs).not.toHaveBeenCalled();
   });
 
   it('loads a share projection with the active permission-level filter', async () => {

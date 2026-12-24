@@ -5,6 +5,7 @@ module.exports = {
     '/node_modules/',
     '/functions/',
     '/tests/e2e/',
+    '/tests/e2e-auth/',
     '/src/features/onboarding/firestore.rules.test.ts',
   ],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],

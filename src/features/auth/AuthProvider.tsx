@@ -1,4 +1,9 @@
-import { onAuthStateChanged, signOut as firebaseSignOut, type User } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  type User,
+} from 'firebase/auth';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import {
@@ -15,6 +20,12 @@ import { getFirebaseAuth } from '@/firebase/auth';
 import { completeGoogleSignIn } from '@/features/auth/googleSignIn';
 
 WebBrowser.maybeCompleteAuthSession();
+
+declare global {
+  interface Window {
+    __CYCLESYNC_E2E_SIGN_IN__?: (email: string, password: string) => Promise<void>;
+  }
+}
 
 type AuthContextValue = {
   user: User | null;
@@ -50,6 +61,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
     webClientId: webClientId || 'not-configured.apps.googleusercontent.com',
     selectAccount: true,
   });
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !__DEV__ || process.env.EXPO_PUBLIC_E2E_AUTH !== 'true') {
+      return;
+    }
+
+    window.__CYCLESYNC_E2E_SIGN_IN__ = async (email, password) => {
+      const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
+      await credential.user.reload();
+      await credential.user.getIdToken(true);
+    };
+
+    return () => {
+      delete window.__CYCLESYNC_E2E_SIGN_IN__;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;

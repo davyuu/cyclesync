@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Pressable,
+  Platform,
   ScrollView,
   Share,
   StyleSheet,
@@ -11,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Page } from '@/components/Page';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
@@ -72,6 +73,7 @@ export default function PartnerScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [shareToRevoke, setShareToRevoke] = useState<ShareRecord | null>(null);
 
   const refresh = useCallback(async () => {
     if (!user) return;
@@ -91,11 +93,11 @@ export default function PartnerScreen() {
     }
   }, [user]);
 
-  useEffect(() => {
-    // The refresh function starts asynchronous I/O before updating state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh();
-  }, [refresh]);
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
 
   const activeShares = useMemo(() => shares.filter((share) => share.status === 'active'), [shares]);
   const ownedShares = activeShares.filter((share) => share.ownerId === user?.uid);
@@ -110,7 +112,10 @@ export default function PartnerScreen() {
         recipientEmail,
         permissionLevel,
       });
-      const link = Linking.createURL('/invite', { queryParams: { token: result.token } });
+      const link =
+        Platform.OS === 'web'
+          ? `${window.location.origin}/invite?token=${encodeURIComponent(result.token)}`
+          : Linking.createURL('/invite', { queryParams: { token: result.token } });
       setCreatedInvitation({ token: result.token, link, expiresAt: result.expiresAt });
       setRecipientEmail('');
       setMessage('Invitation created. Share the private link with your partner.');
@@ -162,18 +167,7 @@ export default function PartnerScreen() {
   };
 
   const confirmRevokeShare = (share: ShareRecord) => {
-    Alert.alert(
-      'Revoke partner access?',
-      'They will no longer be able to open your shared calendar.',
-      [
-        { text: 'Keep access', style: 'cancel' },
-        {
-          text: 'Revoke access',
-          style: 'destructive',
-          onPress: () => void performAction(() => revokeShare(share.id)),
-        },
-      ],
-    );
+    setShareToRevoke(share);
   };
 
   const confirmLeaveShare = (share: ShareRecord) => {
@@ -390,15 +384,44 @@ export default function PartnerScreen() {
                     </Pressable>
                   ))}
                 </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Revoke partner access"
-                  disabled={saving}
-                  onPress={() => confirmRevokeShare(share)}
-                  style={styles.actionTextButton}
-                >
-                  <Text style={styles.dangerText}>Revoke access</Text>
-                </Pressable>
+                {shareToRevoke?.id === share.id ? (
+                  <View style={styles.inviteRow}>
+                    <Text style={styles.muted}>Revoke partner access?</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Confirm revoke partner access"
+                      disabled={saving}
+                      onPress={() =>
+                        void performAction(async () => {
+                          await revokeShare(share.id);
+                          setShareToRevoke(null);
+                        })
+                      }
+                      style={styles.actionTextButton}
+                    >
+                      <Text style={styles.dangerText}>Confirm revoke access</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Cancel revoke partner access"
+                      disabled={saving}
+                      onPress={() => setShareToRevoke(null)}
+                      style={styles.actionTextButton}
+                    >
+                      <Text style={styles.muted}>Cancel</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Revoke partner access"
+                    disabled={saving}
+                    onPress={() => confirmRevokeShare(share)}
+                    style={styles.actionTextButton}
+                  >
+                    <Text style={styles.dangerText}>Revoke access</Text>
+                  </Pressable>
+                )}
               </View>
             ))
           )}
