@@ -368,7 +368,7 @@ export default function CalendarScreen() {
                 </Text>
                 <Text style={styles.smallCopy}>
                   {insights.observedCycles.length > 0
-                    ? `Based on ${insights.observedCycles.length} recent recorded intervals`
+                    ? `Based on ${insights.observedCycles.length} recent recorded ${insights.observedCycles.length === 1 ? 'interval' : 'intervals'}`
                     : 'Record two period start dates to see cycle length.'}
                 </Text>
               </View>
@@ -381,7 +381,7 @@ export default function CalendarScreen() {
                 </Text>
                 <Text style={styles.smallCopy}>
                   {insights.observedPeriodDurations.length > 0
-                    ? `Based on ${insights.observedPeriodDurations.length} completed periods`
+                    ? `Based on ${insights.observedPeriodDurations.length} completed ${insights.observedPeriodDurations.length === 1 ? 'period' : 'periods'}`
                     : 'Add an end date to a recorded period to see its duration.'}
                 </Text>
               </View>
