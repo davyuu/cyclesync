@@ -906,12 +906,15 @@ export const deleteMyAccount = onCall({ region: REGION, timeoutSeconds: 540 }, a
     db.doc(`users/${actor.uid}`).delete(),
   ]);
 
-  await deletionJob.delete();
+  // Keep the fail-closed marker until the Auth identity is gone. If Auth deletion
+  // fails transiently, the caller can retry while partner projection reads remain blocked.
   try {
     await getAuth(app).deleteUser(actor.uid);
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code !== 'auth/user-not-found') throw error;
   }
+
+  await deletionJob.delete();
   return { deleted: true };
 });
