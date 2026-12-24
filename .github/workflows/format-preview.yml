@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prettier --write README.md docs/AGENT_HANDOFF.md docs/RELEASE_READINESS.md
+      - run: git diff -- README.md docs/AGENT_HANDOFF.md docs/RELEASE_READINESS.md > prettier.diff
       - uses: actions/upload-artifact@v4
         with:
           name: formatted-docs
@@ -26,4 +27,5 @@ jobs:
             README.md
             docs/AGENT_HANDOFF.md
             docs/RELEASE_READINESS.md
+            prettier.diff
           if-no-files-found: error
