@@ -198,6 +198,22 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal(shareSnapshot.data()?.partnerId, partner.uid);
     assert.equal(shareSnapshot.data()?.status, 'active');
 
+    const partnerShareList = await invoke<{
+      shares: { id: string; ownerId: string; partnerId: string; status: string }[];
+    }>('listShares', partner);
+    assert.equal(partnerShareList.shares.length, 1);
+    assert.equal(partnerShareList.shares[0]?.id, shareId);
+    assert.equal(partnerShareList.shares[0]?.ownerId, owner.uid);
+    assert.equal(partnerShareList.shares[0]?.partnerId, partner.uid);
+    assert.equal(partnerShareList.shares[0]?.status, 'active');
+
+    const ownerShareList = await invoke<{
+      shares: { id: string; ownerId: string; partnerId: string }[];
+    }>('listShares', owner);
+    assert.equal(ownerShareList.shares.length, 1);
+    assert.equal(ownerShareList.shares[0]?.id, shareId);
+    assert.equal(ownerShareList.shares[0]?.partnerId, partner.uid);
+
     await waitFor('DETAILED projection with shareable daily fields', async () => {
       const summary = await db.doc(`sharedProfiles/${shareId}`).get();
       const day = await db.doc(`sharedProfiles/${shareId}/days/${today}`).get();
