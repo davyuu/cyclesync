@@ -26,7 +26,11 @@ async function cancelCycleSyncReminders() {
   );
 }
 
-function localReminderDate(dateOnly: string | null | undefined, hour: number, minute: number): Date | null {
+function localReminderDate(
+  dateOnly: string | null | undefined,
+  hour: number,
+  minute: number,
+): Date | null {
   if (!dateOnly) return null;
   const [year, month, day] = dateOnly.split('-').map(Number);
   if (!year || !month || !day) return null;
@@ -64,10 +68,18 @@ export async function syncCycleReminders(
 
   await cancelCycleSyncReminders();
   const periodDate = settings.periodReminderEnabled
-    ? localReminderDate(insights?.nextPeriodDate ? addDays(insights.nextPeriodDate, -1) : null, settings.cycleReminderHour, settings.cycleReminderMinute)
+    ? localReminderDate(
+        insights?.nextPeriodDate ? addDays(insights.nextPeriodDate, -1) : null,
+        settings.cycleReminderHour,
+        settings.cycleReminderMinute,
+      )
     : null;
   const fertileDate = settings.fertileWindowReminderEnabled
-    ? localReminderDate(insights?.fertileWindow?.start, settings.cycleReminderHour, settings.cycleReminderMinute)
+    ? localReminderDate(
+        insights?.fertileWindow?.start,
+        settings.cycleReminderHour,
+        settings.cycleReminderMinute,
+      )
     : null;
   const shouldSchedule =
     settings.dailyReminderEnabled || periodDate !== null || fertileDate !== null;
