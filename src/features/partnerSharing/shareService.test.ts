@@ -57,35 +57,33 @@ describe('partner sharing client service', () => {
   });
 
   it('returns owner and partner shares from the deletion-aware callable', async () => {
-    mockHttpsCallable.mockImplementationOnce(
-      (() =>
-        jest.fn(async () => ({
-          data: {
-            shares: [
-              {
-                id: 'owned-share',
-                ownerId: 'owner',
-                partnerId: 'partner-a',
-                partnerDisplayName: 'Alex',
-                partnerEmail: 'alex@example.com',
-                ownerDisplayName: 'Owner',
-                status: 'active',
-                permissionLevel: 'CALENDAR',
-              },
-              {
-                id: 'joined-share',
-                ownerId: 'owner-b',
-                partnerId: 'owner',
-                partnerDisplayName: null,
-                partnerEmail: 'owner@example.com',
-                ownerDisplayName: 'Taylor',
-                status: 'active',
-                permissionLevel: 'BASIC',
-              },
-            ],
-          },
-        }))) as never,
-    );
+    mockHttpsCallable.mockImplementationOnce((() =>
+      jest.fn(async () => ({
+        data: {
+          shares: [
+            {
+              id: 'owned-share',
+              ownerId: 'owner',
+              partnerId: 'partner-a',
+              partnerDisplayName: 'Alex',
+              partnerEmail: 'alex@example.com',
+              ownerDisplayName: 'Owner',
+              status: 'active',
+              permissionLevel: 'CALENDAR',
+            },
+            {
+              id: 'joined-share',
+              ownerId: 'owner-b',
+              partnerId: 'owner',
+              partnerDisplayName: null,
+              partnerEmail: 'owner@example.com',
+              ownerDisplayName: 'Taylor',
+              status: 'active',
+              permissionLevel: 'BASIC',
+            },
+          ],
+        },
+      }))) as never);
 
     const result = await getShares('owner');
     expect(result.map((share) => share.id)).toEqual(['owned-share', 'joined-share']);
