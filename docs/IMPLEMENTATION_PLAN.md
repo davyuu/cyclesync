@@ -1,6 +1,6 @@
 # CycleSync — Implementation Plan
 
-Work in small, independently reviewable milestones. Each milestone is a separate branch/PR against the latest implementation checkpoint. Milestones are progress reporting units, **not owner approval gates**. Continue automatically through the sequence unless a real technical, security, product, or access blocker prevents safe progress.
+Work in small, independently reviewable milestones. Each milestone is a separate branch/PR against the latest implementation checkpoint. Milestones 0–11 are merged; Milestone 12 cycle reminder timing is in progress. Milestones are progress reporting units, **not owner approval gates**. Continue automatically through the sequence unless a real technical, security, product, or access blocker prevents safe progress.
 
 ## Workflow for every milestone
 
@@ -228,3 +228,20 @@ Acceptance:
 - CI invokes the authenticated browser suite inside `firebase emulators:exec --only auth,firestore` after the existing signed-out smoke tests.
 
 Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in hook in production, existing rules and Functions integration suites green. Next add partner invitation/acceptance/revocation browser coverage with the Functions Emulator.
+
+
+## Milestone 12 — Configurable cycle reminder timing
+
+**Branch:** `milestone/12-cycle-reminder-timing`  
+**Status:** Implementation complete on branch; awaiting full CI and PR review.
+
+The Product Spec requires user-configurable reminder enablement and timing. Daily check-in reminders already had an independent local time; period and fertile-window reminders were fixed at 09:00. This milestone adds a shared local time for both cycle-related reminders without changing daily check-in timing.
+
+- Add `cycleReminderHour` and `cycleReminderMinute` to owner-only privacy settings, defaulting to 09:00 local time.
+- Expose the time controls only while a period or fertile-window reminder is enabled.
+- Schedule both cycle reminders at the selected local device time.
+- Preserve compatibility with existing documents by falling back to defaults when the new fields are absent.
+- Validate time ranges in client logic and Firestore Security Rules; test valid owner updates and invalid values.
+- No server-side notification infrastructure, push tokens, or sensitive notification payloads are introduced.
+
+Acceptance: clean CI, unit/service/scheduling tests, Firestore rules tests, and full regression suite. Device delivery, time-zone/DST behavior on real iOS/Android devices, live OAuth, production Firebase and production deployment remain external verification.
