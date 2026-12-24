@@ -207,6 +207,18 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
     assert.equal(partnerShareList.shares[0]?.partnerId, partner.uid);
     assert.equal(partnerShareList.shares[0]?.status, 'active');
 
+    await db.doc(`accountDeletionJobs/${owner.uid}`).set({
+      ownerId: owner.uid,
+      status: 'deleting',
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    const sharesDuringOwnerDeletion = await invoke<{ shares: { id: string }[] }>(
+      'listShares',
+      partner,
+    );
+    assert.equal(sharesDuringOwnerDeletion.shares.length, 0);
+    await db.doc(`accountDeletionJobs/${owner.uid}`).delete();
+
     const ownerShareList = await invoke<{
       shares: { id: string; ownerId: string; partnerId: string }[];
     }>('listShares', owner);
