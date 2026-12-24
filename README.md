@@ -2,15 +2,16 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestone 10 is merged to `main` via PR #13 at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. Post-merge CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. The Functions production dependency graph now audits clean (0 vulnerabilities) with Firebase Admin 14.7.0 / Functions 7.4.1; root production dependencies retain 3 moderate advisories, with no high/critical production findings. CI gates high/critical production advisories. Four transitive Firebase packages still declare Node 24.12+ while Functions targets Node 22; emulator tests pass on Node 22, but no runtime change or deployment was made. Milestone 11 authenticated browser E2E is underway on `milestone/11-authenticated-e2e-v2`. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
+> **Project status:** M10 is merged via PR #13; M11 authenticated browser E2E is merged via [PR #14](https://github.com/davyuu/cyclesync/pull/14) at `da3360e778d9bdd8268258fece0d2a2800146a2a`. Clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed: 27 Jest suites / 149 tests, 20 Firestore rules tests, Functions emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated owner/partner workflows. M12 production-readiness hardening is underway on `milestone/12-production-readiness-final`; the account-deletion lock sequencing fix and release-readiness checklist are being revalidated on top of M11. The isolated M12 candidate passed CI [#51480050571](https://github.com/davyuu/cyclesync/actions/runs/51480050571), but the combined branch CI is still pending. Functions production audit is clean; root production retains 3 moderate advisories and four Firebase transitive packages declare Node 24.12+ while Functions targets Node 22. Live OAuth, native device launch, manual screen-reader/visual QA, backup-retention configuration and production deployment remain unverified.
 
 ## Start here
 
 1. Read [Agent handoff](docs/AGENT_HANDOFF.md).
 2. Read [Product specification](docs/PRODUCT_SPEC.md) and [Privacy and security](docs/PRIVACY_AND_SECURITY.md).
-3. Read [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [Implementation plan](docs/IMPLEMENTATION_PLAN.md).
-4. Check [Progress](docs/PROGRESS.md) and [Decision log](docs/DECISIONS.md).
-5. Follow [Local development setup](docs/DEVELOPMENT_SETUP.md).
+3. Review the [Release-readiness checklist](docs/RELEASE_READINESS.md).
+4. Read [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [Implementation plan](docs/IMPLEMENTATION_PLAN.md).
+5. Check [Progress](docs/PROGRESS.md) and [Decision log](docs/DECISIONS.md).
+6. Follow [Local development setup](docs/DEVELOPMENT_SETUP.md).
 
 ## Principles
 
@@ -40,6 +41,7 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 8 — Sharing lifecycle integration hardening (merged)
 - [x] Milestone 9 — UX resilience and accessibility (merged via PR #12)
 - [x] Milestone 10 — Dependency security remediation (merged via PR #13; residual root moderate advisories and Node engine warnings tracked)
-- [ ] Milestone 11 — Authenticated browser E2E (in progress)
+- [x] Milestone 11 — Authenticated browser E2E (merged via PR #14; owner and partner workflows pass)
+- [ ] Milestone 12 — Production-readiness hardening and release checklist (in progress)
 
-M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 is merged via PR #13. Functions production audit is clean; root moderate advisories and Node 22 transitive engine warnings remain tracked in D-016. M11 is adding authenticated emulator-backed browser coverage for onboarding, period CRUD and daily tracking. See [Progress](docs/PROGRESS.md) and [Agent handoff](docs/AGENT_HANDOFF.md). Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
+M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 is merged via PR #13. Functions production audit is clean; root moderate advisories and Node 22 transitive engine warnings remain tracked in D-016. M11 is merged via PR #14. Authenticated emulator-backed browser coverage passes for onboarding, period CRUD, daily tracking and partner invitation/acceptance/shared-profile/revocation. The share-listing callable enforces deletion markers server-side; revocation uses an accessible inline confirmation. M12 is hardening account-deletion failure behavior and assembling the production release checklist. See [Progress](docs/PROGRESS.md) and [Agent handoff](docs/AGENT_HANDOFF.md). Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
