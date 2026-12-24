@@ -319,21 +319,35 @@ export default function SettingsScreen() {
                 onValueChange={(value) => updatePrivacy('fertileWindowReminderEnabled', value)}
               />
             </View>
-            {(privacySettings.periodReminderEnabled || privacySettings.fertileWindowReminderEnabled) ? (
+            {privacySettings.periodReminderEnabled || privacySettings.fertileWindowReminderEnabled ? (
               <>
                 <Text style={styles.label}>Cycle reminder time (local device time)</Text>
                 <View style={styles.timeRow}>
                   <View style={styles.timeField}>
                     <Text style={styles.label}>Hour (0–23)</Text>
-                    <TextInput accessibilityLabel="Cycle reminder hour" keyboardType="number-pad" maxLength={2}
-                      onChangeText={(value) => updatePrivacy('cycleReminderHour', Number(value || 0))}
-                      style={styles.timeInput} value={String(privacySettings.cycleReminderHour).padStart(2, '0')} />
+                    <TextInput
+                      accessibilityLabel="Cycle reminder hour"
+                      keyboardType="number-pad"
+                      maxLength={2}
+                      onChangeText={(value) =>
+                        updatePrivacy('cycleReminderHour', Number(value || 0))
+                      }
+                      style={styles.timeInput}
+                      value={String(privacySettings.cycleReminderHour).padStart(2, '0')}
+                    />
                   </View>
                   <View style={styles.timeField}>
                     <Text style={styles.label}>Minute (0–59)</Text>
-                    <TextInput accessibilityLabel="Cycle reminder minute" keyboardType="number-pad" maxLength={2}
-                      onChangeText={(value) => updatePrivacy('cycleReminderMinute', Number(value || 0))}
-                      style={styles.timeInput} value={String(privacySettings.cycleReminderMinute).padStart(2, '0')} />
+                    <TextInput
+                      accessibilityLabel="Cycle reminder minute"
+                      keyboardType="number-pad"
+                      maxLength={2}
+                      onChangeText={(value) =>
+                        updatePrivacy('cycleReminderMinute', Number(value || 0))
+                      }
+                      style={styles.timeInput}
+                      value={String(privacySettings.cycleReminderMinute).padStart(2, '0')}
+                    />
                   </View>
                 </View>
               </>
