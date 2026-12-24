@@ -93,3 +93,16 @@ CI must fail when the root or Cloud Functions production dependency graph contai
 ## D-022 — Cycle reminder time is owner-controlled and local
 
 Daily check-in reminder timing remains independent from cycle-related reminders. Predicted-period and estimated fertile-window reminders share a user-configurable local device time, default 09:00. These settings are owner-only in Firestore; client validation and Firestore rules enforce hour 0–23 and minute 0–59. Existing privacy documents without the new fields normalize to the default and are upgraded when the user next saves settings. Scheduling remains local on iOS/Android; web does not claim local notification support. Notification content remains neutral by default.
+
+
+## D-022 — Keep account-deletion access lock until Auth deletion succeeds
+
+The server-only accountDeletionJobs/{uid} marker must remain present until the Firebase Auth identity has been deleted. Removing the marker before the Auth operation can reopen the app after a transient Auth deletion failure, even though the user's data has already been removed. Keep the marker fail-closed through the Auth deletion attempt; clear it only after success (or an already-missing Auth identity). If Auth deletion fails, retain the marker so the operation can be retried without restoring partner projection access. Emulator integration tests assert that successful owner and partner deletion removes the marker after the Auth identity is gone.
+
+## D-023 — List partner shares through a deletion-aware callable
+
+The client must not list share documents with direct Firestore collection queries when authorization depends on dynamic account-deletion markers. Firestore query authorization cannot safely express the per-owner deletion-state lookup for every result. Use the authenticated listShares callable instead: it checks the caller's deletion marker, filters shares belonging to owners with an active deletion marker, and returns a minimal share-metadata DTO. This preserves fail-closed partner access without broadening client Firestore read rules.
+
+## D-024 — Keep daily and cycle reminder timing independent
+
+Daily check-in reminders retain their own owner-only hour/minute settings. Predicted-period and estimated fertile-window reminders share a separate owner-only local device time, defaulting to 09:00. These reminders are scheduled locally on iOS/Android; web does not claim local notification support and no server-side push scheduling or notification payload is introduced. Older privacy-settings documents missing the new cycle-time fields normalize to the defaults and gain the fields on the next save.
