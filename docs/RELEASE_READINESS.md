@@ -2,7 +2,7 @@
 
 This checklist separates automated evidence from production operations and manual device validation. A green emulator suite is not evidence that live OAuth, production Firebase, backup retention, or native-device behavior is ready.
 
-**Current state (2026-12-24):** Milestones 0–11 are merged to `main` (M11 via PR #14, commit `da3360e`). Milestone 12 account-deletion hardening is under validation on `milestone/12-production-readiness-final`; the combined M11+M12 CI run is pending. No production Firebase deployment, paid infrastructure, app-store submission, or live OAuth verification has been performed.
+**Current state (2026-12-24):** M11 is merged via PR #14. M12 account-deletion recovery hardening is merged via PR #16 at `fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc`; full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed. M12 configurable cycle reminder timing is in PR #15; pre-sync push and PR CI passed, and fresh validation is required after syncing with PR #16. No production Firebase deployment, paid infrastructure, app-store submission, or live OAuth verification has been performed.
 
 ## Automated evidence
 
@@ -22,6 +22,9 @@ This checklist separates automated evidence from production operations and manua
 - [ ] Verify invite expiry, single-use behavior, replay/concurrent acceptance rejection, permission downgrade, revoke and leave flows against the production Firebase project.
 - [ ] Confirm account deletion removes owned records, private details, invitations, shares and projections, and does not delete another person's profile.
 - [ ] Confirm deletion remains fail-closed if cleanup or Firebase Auth deletion fails; test retry/recovery and have an operator procedure for stale deletion-job markers.
+
+Stale-marker recovery procedure (requires approved, audited Firebase Admin access): if the Auth identity still exists, do not clear the marker; have the user reauthenticate and retry account deletion. If the Auth identity is absent, verify the user's owned source records, shares, invitations and projections have been cleaned up before clearing the marker. If any cleanup remains incomplete, complete it idempotently before removing the marker. Never clear a marker solely to restore app access.
+
 - [ ] Confirm data export is owner-scoped, includes the user's own private data, excludes invite token hashes, and includes only shared projections the caller is allowed to see.
 - [ ] Define and publish data retention, deletion timelines, backup retention and backup restore/purge behavior. Firebase-managed backups are not yet configured/documented for this project.
 - [ ] Verify privacy policy, terms, data controller/contact details, account deletion instructions and applicable app-store disclosures.

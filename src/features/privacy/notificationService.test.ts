@@ -75,13 +75,15 @@ describe('local reminder scheduling', () => {
     );
   });
 
-  it('schedules opted-in period and fertile-window reminders without sensitive default copy', async () => {
+  it('schedules cycle reminders at the selected local time with neutral copy', async () => {
     await expect(
       syncDailyReminder(
         {
           ...DEFAULT_PRIVACY_SETTINGS,
           periodReminderEnabled: true,
           fertileWindowReminderEnabled: true,
+          cycleReminderHour: 7,
+          cycleReminderMinute: 45,
         },
         {
           nextPeriodDate: '2027-01-10',
@@ -91,13 +93,26 @@ describe('local reminder scheduling', () => {
     ).resolves.toEqual({ supported: true, scheduled: true });
 
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
+    const scheduled = jest.mocked(Notifications.scheduleNotificationAsync);
+    expect(scheduled.mock.calls[0]?.[0].trigger).toEqual(
+      expect.objectContaining({
+        type: 'date',
+        date: new Date(2027, 0, 9, 7, 45),
+      }),
+    );
+    expect(scheduled.mock.calls[1]?.[0].trigger).toEqual(
+      expect.objectContaining({
+        type: 'date',
+        date: new Date(2027, 0, 5, 7, 45),
+      }),
+    );
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         content: expect.objectContaining({
           data: { kind: 'period-reminder' },
           body: 'A reminder is ready when you are.',
         }),
-        trigger: expect.objectContaining({ type: 'date' }),
+        trigger: expect.objectContaining({ type: 'date', date: expect.any(Date) }),
       }),
     );
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(

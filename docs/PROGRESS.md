@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
-**Last updated:** 2026-12-23  
-**Current phase:** Milestones 0–10 are merged. Milestone 11 authenticated browser E2E is in progress on `milestone/11-authenticated-e2e-v2`. Milestones are progress reports, not approval gates.
+**Last updated:** 2026-12-24  
+**Current phase:** Milestones 0–11 are merged. M12a account-deletion hardening is merged via PR #16; M12b configurable cycle reminder timing is in PR #15 and being revalidated after syncing the branch with the merge. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -227,12 +227,22 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Share listing now uses a deletion-aware authenticated callable; partner revocation uses an accessible inline confirmation.
 - The browser-only E2E sign-in hook is guarded by `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`. No live OAuth or device QA is claimed.
 
-## Milestone 12 — Production readiness and lifecycle hardening (in progress)
+## Milestone 12a — Account-deletion recovery hardening (complete)
 
-- Rebased the M12 work onto M11-merged `main` in `milestone/12-production-readiness-final`.
-- Hardened `deleteMyAccount`: the server-only `accountDeletionJobs/{uid}` lock is retained until Firebase Auth deletion succeeds. A transient Auth deletion failure leaves the lock fail-closed for retry.
-- Extended Functions emulator integration assertions to verify that successful partner and owner deletion removes the marker only after the Auth identity is gone.
-- Added D-022 for deletion-lock sequencing, D-023 for deletion-aware server-side share listing, and `docs/RELEASE_READINESS.md`.
-- The isolated M12 candidate passed clean CI [#51480050571](https://github.com/davyuu/cyclesync/actions/runs/51480050571). The final combined M11+M12 branch is awaiting its own CI run.
-- No production deployment, paid infrastructure or runtime upgrade was created.
-- Remaining external release checks: live Google OAuth, production Firebase configuration/deployment, backup-retention policy, native iOS/Android launch, manual VoiceOver/TalkBack and visual QA, plus review of residual root moderate advisories and Node 22 transitive engine warnings.
+- Merged PR #16 to main at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc.
+- Kept the server-only accountDeletionJobs/{uid} marker until Firebase Auth deletion succeeds (or the Auth identity is already absent). A transient Auth deletion failure retains the fail-closed marker so the caller can retry.
+- Extended Functions Auth/Firestore/Functions Emulator lifecycle assertions for both partner and owner deletion, verifying the marker is removed only after the Auth identity is gone.
+- Full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed. No live production Firebase or device testing is claimed.
+
+## Milestone 12b — Configurable cycle reminder timing (PR #15)
+
+- Branch: milestone/12-cycle-reminder-timing; pre-sync head: 221c955bb323755dc65333278d99a6766507225d.
+- Added separate owner-only cycle reminder hour/minute preferences, default 09:00 local device time; daily check-in reminder time remains independent.
+- Period and estimated fertile-window reminders schedule at the configured local time. Existing privacy settings documents missing the new fields normalize to defaults.
+- Added client validation, Firestore rules validation, and unit/service/scheduling/rules tests.
+- Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and pre-sync PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on the pre-sync head. The branch is synced with PR #16 using merge commit 97f1e6e19e6b79164c017e977d214af5d74029eb; fresh push and PR CI are running on that final head.
+- No live iOS/Android notification delivery, daylight-saving, or timezone transition testing is claimed. Web does not claim local reminder support.
+
+## Next product milestone — Historical cycle insights
+
+The product spec calls for cycle-length and period-duration summaries plus simple recent trends. The cycle engine already calculates observed cycle and period lengths, but the calendar UI does not yet surface a concise historical summary. Implement this using the existing engine outputs, with clear distinction between observed records and predictions.

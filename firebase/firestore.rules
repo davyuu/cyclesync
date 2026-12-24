@@ -184,12 +184,14 @@ service cloud.firestore {
     function validPrivacySettings(uid) {
       return request.resource.data.keys().hasAll([
           'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
-          'dailyReminderMinute', 'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'dailyReminderMinute', 'cycleReminderHour', 'cycleReminderMinute',
+          'periodReminderEnabled', 'fertileWindowReminderEnabled',
           'neutralNotificationContent', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.keys().hasOnly([
           'ownerId', 'dailyReminderEnabled', 'dailyReminderHour',
-          'dailyReminderMinute', 'periodReminderEnabled', 'fertileWindowReminderEnabled',
+          'dailyReminderMinute', 'cycleReminderHour', 'cycleReminderMinute',
+          'periodReminderEnabled', 'fertileWindowReminderEnabled',
           'neutralNotificationContent', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.ownerId == uid
@@ -200,6 +202,12 @@ service cloud.firestore {
         && request.resource.data.dailyReminderMinute is int
         && request.resource.data.dailyReminderMinute >= 0
         && request.resource.data.dailyReminderMinute <= 59
+        && request.resource.data.cycleReminderHour is int
+        && request.resource.data.cycleReminderHour >= 0
+        && request.resource.data.cycleReminderHour <= 23
+        && request.resource.data.cycleReminderMinute is int
+        && request.resource.data.cycleReminderMinute >= 0
+        && request.resource.data.cycleReminderMinute <= 59
         && request.resource.data.periodReminderEnabled is bool
         && request.resource.data.fertileWindowReminderEnabled is bool
         && request.resource.data.neutralNotificationContent is bool
@@ -218,6 +226,7 @@ service cloud.firestore {
         && validPrivacySettings(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'dailyReminderEnabled', 'dailyReminderHour', 'dailyReminderMinute',
+          'cycleReminderHour', 'cycleReminderMinute',
           'periodReminderEnabled', 'fertileWindowReminderEnabled',
           'neutralNotificationContent', 'updatedAt'
         ]);

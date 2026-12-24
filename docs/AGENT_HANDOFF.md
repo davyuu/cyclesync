@@ -276,27 +276,39 @@ Current latest M11 CI run is being validated after one Prettier-only correction 
 
 Next: finish M11 CI, fix any failing authenticated browser assertions or emulator wiring, then add partner invitation/acceptance/revocation browser coverage with Functions Emulator. No live Google OAuth, deployed Firebase, native simulator/device QA, screen-reader visual QA, production deployment or app-store submission has been performed. No paid infrastructure was created.
 
-## Latest handoff checkpoint — M11 merged; M12 rebased and in CI (2026-12-24)
+## Latest handoff checkpoint — M11 merged; M12 cycle reminder timing in progress (2026-12-24)
 
-M11 is complete and merged via PR #14 at `da3360e778d9bdd8268258fece0d2a2800146a2a`. Clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed on head `20d9d60ab2da0e32d2ada33ab12cb5a1afabfd94`: 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated owner/partner workflows. The authenticated owner flow covers onboarding, period CRUD and daily check-in CRUD. The partner flow covers invitation creation, acceptance, shared-profile access and revocation. The browser E2E sign-in hook is guarded by `__DEV__` and `EXPO_PUBLIC_E2E_AUTH=true`.
+**Default branch:** `main`  
+**Latest merged commit:** `da3360e778d9bdd8268258fece0d2a2800146a2a`  
+**Latest green main CI:** [#51481430684](https://github.com/davyuu/cyclesync/actions/runs/51481430684).
 
-M11 fixes discovered during E2E validation:
+Milestone 11 is merged via PR #14. It adds authenticated emulator-backed Playwright coverage for owner onboarding/period/daily tracking and partner invitation/acceptance/shared-profile/revocation. The clean PR workflow passed 27 Jest suites / 149 unit tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out and 2 authenticated browser workflows, Functions build/audit, Expo config/prebuild, formatting, lint, typecheck and web export. No live OAuth, deployed Firebase, native-device launch or manual screen-reader QA is claimed.
 
-- Client share listing moved to authenticated Functions callable `listShares`. It checks the caller's account-deletion marker, omits shares for owners with an active deletion marker, and returns only safe share metadata. This avoids relying on client Firestore list queries that cannot express the dynamic owner deletion-state rule.
-- Partner revocation uses an accessible inline confirmation rather than browser-dependent `Alert.alert` callbacks.
-- Partner tab navigation in Playwright uses the visible tab control rather than a full-page route reload.
-- Integration tests cover owner/partner listing and deletion-marker filtering.
+**Current branch:** `milestone/12-cycle-reminder-timing`.
 
-M12 is now based on the M11-merged `main` in branch `milestone/12-production-readiness-final`. It changes `functions/src/index.ts` so the server-only `accountDeletionJobs/{uid}` marker remains until Firebase Auth deletion succeeds. If Auth deletion fails transiently, the marker remains fail-closed and the caller can retry. `functions/src/integration.test.ts` asserts successful owner and partner deletion removes the marker only after Auth deletion. D-022 records this invariant; D-023 records the server-side share-listing design. `docs/RELEASE_READINESS.md` now separates automated evidence from live production and device checks.
+M12 closes a Product Spec gap: cycle-related reminders were fixed at 09:00 while daily reminders had a user-selected time. The branch adds `cycleReminderHour` / `cycleReminderMinute` (default 09:00), settings controls, local scheduling at that time, client validation, Firestore validation, and tests. Existing preference documents missing the new fields normalize to defaults on read and gain the fields on the next save. Review the branch's latest CI before opening/merging the PR; do not report the milestone as merged until then.
 
-The isolated M12 candidate passed clean CI [#51480050571](https://github.com/davyuu/cyclesync/actions/runs/51480050571) before the M11 merge. The final M12 branch includes the M11 merge and must pass its own clean CI before PR #15 is opened. Do not merge based solely on the isolated candidate run.
+No production infrastructure or paid resources have been created. Remaining external checks include live Google OAuth, manual browser/screen-reader/responsive review, iOS/Android simulator or physical-device launch and notification delivery, Firebase retention configuration, and production deployment authorization.
+
+## Latest handoff checkpoint — M12 account deletion merged; cycle reminders in final validation (2026-12-24)
+
+**Default branch:** main  
+**Latest merged commit:** fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc (PR #16)  
+**Current feature branch:** milestone/12-cycle-reminder-timing  
+**Current feature head before sync:** 221c955bb323755dc65333278d99a6766507225d
+
+M12 account-deletion recovery hardening is merged via PR #16. The server-only accountDeletionJobs/{uid} marker remains until Firebase Auth deletion succeeds (or the Auth identity is already absent); transient Auth deletion failures leave the marker fail-closed so the caller can retry. The Functions emulator lifecycle suite verifies successful partner and owner deletion removes the marker only after Auth deletion. PR CI #51673443562 passed on the final PR head; merge commit is fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc.
+
+M12 configurable cycle reminder timing is open in PR #15. It adds owner-only cycleReminderHour / cycleReminderMinute preferences (default 09:00 local device time), keeps daily check-in timing independent, schedules predicted-period and fertile-window reminders at the selected time, normalizes older settings documents on read, and validates 0–23 hours / 0–59 minutes in client code and Firestore rules. Local notifications remain iOS/Android only; web does not claim support. Before syncing with PR #16, push CI #51673547047 and PR CI #51673557033 both passed on the previous PR head. The branch has been synced with the merged PR #16 commit. Fresh push and PR-triggered CI are running on the final merged head; inspect the latest workflow runs before merging.
+
+Decision records D-022 and D-023 cover deletion-lock sequencing and deletion-aware share listing. D-024 records separate daily and cycle reminder timing. docs/RELEASE_READINESS.md separates automated evidence from production operations and manual device validation.
 
 Next actions:
 
-1. Wait for the current combined M12 CI run and fix any regressions.
-2. Open PR #15 only after clean CI passes; merge only after required checks are green.
-3. Finish production-readiness review: backup retention/recovery policy, live Google OAuth, production Firebase config and deployment plan, native iOS/Android launch, manual VoiceOver/TalkBack and visual QA.
-4. Resolve or explicitly accept root production moderate advisories and the four transitive Firebase packages declaring Node >=24.12 while Functions targets Node 22. Do not change runtime or deploy without checking Firebase's supported runtime matrix.
-5. Do not deploy or create paid infrastructure without explicit user approval.
+1. Finish syncing PR #15 with the PR #16 merge while preserving both feature sets and the decision numbering.
+2. Wait for fresh full push and PR workflows on the synced PR #15 head; fix any failures and merge only when both pass.
+3. Continue the product-spec audit with historical cycle summaries: typical cycle length, period duration, and recent cycle-to-cycle comparisons, with recorded data clearly distinguished from estimates.
+4. Complete external release checks only when credentials/devices are available: live Google OAuth, production Firebase setup/deployment approval, backup retention, native iOS/Android launch, and manual VoiceOver/TalkBack and responsive QA.
+5. Do not deploy, upgrade the Functions runtime, or create paid infrastructure without explicit user authorization.
 
-No live OAuth, deployed production Firebase, app-store submission, native-device launch, manual screen-reader QA or production deployment has been performed.
+No live OAuth, production Firebase deployment, native-device launch, manual screen-reader QA or notification delivery test has been performed.

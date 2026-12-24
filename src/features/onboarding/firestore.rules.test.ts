@@ -569,6 +569,8 @@ describe('Firestore owner profile rules', () => {
       dailyReminderEnabled: true,
       dailyReminderHour: 20,
       dailyReminderMinute: 30,
+      cycleReminderHour: 9,
+      cycleReminderMinute: 0,
       periodReminderEnabled: true,
       fertileWindowReminderEnabled: false,
       neutralNotificationContent: true,
@@ -582,6 +584,8 @@ describe('Firestore owner profile rules', () => {
     await assertSucceeds(
       updateDoc(settingsRef, {
         dailyReminderHour: 19,
+        cycleReminderHour: 8,
+        cycleReminderMinute: 15,
         updatedAt: serverTimestamp(),
       }),
     );
@@ -603,6 +607,12 @@ describe('Firestore owner profile rules', () => {
       setDoc(doc(ownerDb, 'privacySettings/invalid'), {
         ...settings,
         dailyReminderHour: 24,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(ownerDb, 'privacySettings/invalid-cycle-time'), {
+        ...settings,
+        cycleReminderMinute: 60,
       }),
     );
     await assertFails(getDoc(doc(ownerDb, 'accountDeletionJobs/owner')));
