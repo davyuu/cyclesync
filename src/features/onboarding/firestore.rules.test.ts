@@ -609,6 +609,12 @@ describe('Firestore owner profile rules', () => {
         dailyReminderHour: 24,
       }),
     );
+    await assertFails(
+      setDoc(doc(ownerDb, 'privacySettings/invalid-cycle-time'), {
+        ...settings,
+        cycleReminderMinute: 60,
+      }),
+    );
     await assertFails(getDoc(doc(ownerDb, 'accountDeletionJobs/owner')));
     await assertFails(setDoc(doc(ownerDb, 'accountDeletionJobs/owner'), { status: 'pending' }));
   });
