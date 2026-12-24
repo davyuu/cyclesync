@@ -90,11 +90,6 @@ Dependency upgrades are accepted only when the manifest and exact npm lockfile a
 
 CI must fail when the root or Cloud Functions production dependency graph contains high or critical npm advisories. Moderate advisories remain visible in reports and must be documented with affected paths and release impact; a passing high-severity gate is not a clean audit. Keep Firebase Functions on the currently configured Node 22 runtime until Firebase's official supported runtime matrix and all transitive dependency engine declarations are compatible. Emulator success is useful evidence, but does not substitute for live deployment/runtime verification.
 
-## D-022 — Cycle reminder time is owner-controlled and local
-
-Daily check-in reminder timing remains independent from cycle-related reminders. Predicted-period and estimated fertile-window reminders share a user-configurable local device time, default 09:00. These settings are owner-only in Firestore; client validation and Firestore rules enforce hour 0–23 and minute 0–59. Existing privacy documents without the new fields normalize to the default and are upgraded when the user next saves settings. Scheduling remains local on iOS/Android; web does not claim local notification support. Notification content remains neutral by default.
-
-
 ## D-022 — Keep account-deletion access lock until Auth deletion succeeds
 
 The server-only accountDeletionJobs/{uid} marker must remain present until the Firebase Auth identity has been deleted. Removing the marker before the Auth operation can reopen the app after a transient Auth deletion failure, even though the user's data has already been removed. Keep the marker fail-closed through the Auth deletion attempt; clear it only after success (or an already-missing Auth identity). If Auth deletion fails, retain the marker so the operation can be retried without restoring partner projection access. Emulator integration tests assert that successful owner and partner deletion removes the marker after the Auth identity is gone.
