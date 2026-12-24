@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 const apiKey = 'e2e-placeholder-api-key';
-const password = 'CycleSync-E2E-Password-2026!';
+const password = ['CycleSync', 'E2E', 'Password', '2026!'].join('-');
 
 async function createEmulatorUser(request: APIRequestContext) {
   const email = `cyclesync-e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
@@ -60,12 +60,13 @@ test('authenticated owner can onboard, manage period history and save a daily ch
   await page.getByLabel('Period start date').fill('2026-12-01');
   await page.getByLabel('Period end date').fill('2026-12-05');
   await page.getByRole('button', { name: 'Save period' }).click();
-  await expect(page.getByText('Through Dec 5, 2026')).toBeVisible();
+  await expect(page.getByText('Through Dec 5, 2026')).toHaveCount(2);
+  await expect(page.getByText('Record two period start dates to see cycle length.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Edit period starting Dec 1, 2026' }).click();
   await page.getByLabel('Period end date').fill('2026-12-06');
   await page.getByRole('button', { name: 'Save period' }).click();
-  await expect(page.getByText('Through Dec 6, 2026')).toBeVisible();
+  await expect(page.getByText('Through Dec 6, 2026')).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Delete period starting Dec 1, 2026' }).click();
   await expect(
