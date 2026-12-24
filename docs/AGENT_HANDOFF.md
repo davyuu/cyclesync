@@ -276,7 +276,6 @@ Current latest M11 CI run is being validated after one Prettier-only correction 
 
 Next: finish M11 CI, fix any failing authenticated browser assertions or emulator wiring, then add partner invitation/acceptance/revocation browser coverage with Functions Emulator. No live Google OAuth, deployed Firebase, native simulator/device QA, screen-reader visual QA, production deployment or app-store submission has been performed. No paid infrastructure was created.
 
-
 ## Latest handoff checkpoint — M11 merged; M12 cycle reminder timing in progress (2026-12-24)
 
 **Default branch:** `main`  
