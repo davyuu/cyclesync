@@ -228,3 +228,12 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - CI for M12 has not yet been run; PR not opened yet.
 - M11 clean CI [#51476913876](https://github.com/davyuu/cyclesync/actions/runs/51476913876) has passed the Functions audit/build, Expo compatibility/config/prebuild, format, lint, typecheck, unit tests, Firestore rules, Functions emulator integration, web export and signed-out Playwright steps. Authenticated browser E2E is currently running; do not claim it has passed until the run completes.
 - Outstanding release checks remain live Google OAuth, deployed Firebase configuration, backup-retention policy, native iOS/Android launch and manual screen-reader/visual QA. No production deployment or paid infrastructure was created.
+
+
+## Milestone 12 — Production readiness and lifecycle hardening (clean CI passed; in progress)
+
+- Hardened `deleteMyAccount` so the server-only `accountDeletionJobs/{uid}` marker remains until Firebase Auth deletion succeeds. A transient Auth deletion failure retains the fail-closed marker for retry rather than reopening partner projection access.
+- Extended the Functions emulator integration lifecycle test to assert the marker is cleared after successful partner and owner Auth deletion.
+- Added D-022 and `docs/RELEASE_READINESS.md`; README links the release checklist.
+- Clean M12 CI [#51478834157](https://github.com/davyuu/cyclesync/actions/runs/51478834157) passed on `69f05ee64605a005c924333cc59bcb5cd502d940`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth + Functions + Firestore Emulator lifecycle suite, 8 signed-out Playwright Chromium tests, Functions build/audit, Expo compatibility/config/native prebuild, Prettier, ESLint, TypeScript and web export.
+- M12 PR is not open yet; keep it based on the final M11-merged mainline before creating PR #15. No production deployment or paid infrastructure was created.
