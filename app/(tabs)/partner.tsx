@@ -386,7 +386,7 @@ export default function PartnerScreen() {
                 </View>
                 {shareToRevoke?.id === share.id ? (
                   <View style={styles.inviteRow}>
-                    <Text style={styles.muted}>Revoke this partner's access?</Text>
+                    <Text style={styles.muted}>Revoke partner access?</Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel="Confirm revoke partner access"
