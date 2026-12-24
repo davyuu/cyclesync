@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestone 10 is merged to `main` via PR #13 at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. Post-merge CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. The Functions production dependency graph now audits clean (0 vulnerabilities) with Firebase Admin 14.7.0 / Functions 7.4.1; root production dependencies retain 3 moderate advisories, with no high/critical production findings. CI gates high/critical production advisories. Four transitive Firebase packages still declare Node 24.12+ while Functions targets Node 22; emulator tests pass on Node 22, but no runtime change or deployment was made. Milestone 11 authenticated browser E2E is underway on `milestone/11-authenticated-e2e-v2`. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
+> **Project status:** Milestones 7–11 are merged to `main`; Milestone 11 merged via PR #14 at `da3360e778d9bdd8268258fece0d2a2800146a2a`. Post-merge CI [#51481430684](https://github.com/davyuu/cyclesync/actions/runs/51481430684) passed with 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth/Functions/Firestore Emulator lifecycle integration, 8 signed-out and 2 authenticated Playwright workflows, Functions audit/build, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export. Functions production dependencies audit clean; root production retains 3 moderate advisories and four transitive Firebase packages declare Node 24.12+ while Functions targets Node 22. Milestone 12 adds configurable local timing for period/fertile-window reminders. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
 
 ## Start here
 
@@ -33,13 +33,14 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [ ] Milestone 1 live OAuth and iOS/Android device verification
 - [x] Milestone 2 — User profile and onboarding (merged; Firestore rules emulator tests pass)
 - [x] Milestone 3 — Cycle calculation engine (merged; deterministic unit tests pass)
-- [x] Milestone 4 — Calendar and daily tracking (automated validation green; PR/merge and manual UX checks pending)
+- [x] Milestone 4 — Calendar and daily tracking (merged; manual UX checks remain external)
 - [x] Milestone 5 — Partner sharing
 - [x] Milestone 6 — Notifications and privacy lifecycle
 - [x] Milestone 7 — Full QA and CI hardening (merged)
 - [x] Milestone 8 — Sharing lifecycle integration hardening (merged)
 - [x] Milestone 9 — UX resilience and accessibility (merged via PR #12)
 - [x] Milestone 10 — Dependency security remediation (merged via PR #13; residual root moderate advisories and Node engine warnings tracked)
-- [ ] Milestone 11 — Authenticated browser E2E (in progress)
+- [x] Milestone 11 — Authenticated browser E2E (merged via PR #14)
+- [ ] Milestone 12 — Cycle reminder timing (in progress)
 
-M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 is merged via PR #13. Functions production audit is clean; root moderate advisories and Node 22 transitive engine warnings remain tracked in D-016. M11 is adding authenticated emulator-backed browser coverage for onboarding, period CRUD and daily tracking. See [Progress](docs/PROGRESS.md) and [Agent handoff](docs/AGENT_HANDOFF.md). Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
+M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 is merged via PR #13. Functions production audit is clean; root moderate advisories and Node 22 transitive engine warnings remain tracked in D-016. M11 added authenticated emulator-backed owner onboarding/tracking and partner invitation/acceptance/revocation browser coverage. M12 is adding configurable local timing for cycle reminders. See [Progress](docs/PROGRESS.md) and [Agent handoff](docs/AGENT_HANDOFF.md). Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
