@@ -1,7 +1,7 @@
 # CycleSync — Progress and Checkpoint Status
 
 **Last updated:** 2026-12-24  
-**Current phase:** Milestones 0–11 are merged. Milestone 12 cycle reminder timing is in progress on `milestone/12-cycle-reminder-timing`. Milestones are progress reports, not approval gates.
+**Current phase:** Milestones 0–11 are merged. M12a account-deletion hardening is merged via PR #16; M12b configurable cycle reminder timing is in PR #15 and being revalidated after syncing the branch with the merge. Milestones are progress reports, not approval gates.
 
 ## Milestone status
 
@@ -16,7 +16,8 @@
 - **Milestone 8 — Sharing lifecycle integration hardening:** Merged via PR #11 at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`. Auth + Functions + Firestore Emulator integration covers invitation identity/token hashing, invite acceptance, detailed projection privacy, cycle-profile projection refresh, permission downgrade, revocation, export completeness and partner account deletion isolation.
 - **Milestone 9 — UX resilience and accessibility:** Merged via PR #12 at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. Clean final-head CI [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed on `ee1f043808f5b79086cc613617a065273a2db166`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth + Functions + Firestore Emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, Prettier, ESLint, TypeScript and web export.
 - **Milestone 10 — Dependency security remediation:** Merged via PR #13 at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. Clean PR CI [#51442486071](https://github.com/davyuu/cyclesync/actions/runs/51442486071) and post-merge main CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. Functions production dependencies now audit to 0 vulnerabilities after updating to Admin 14.7.0 / Functions 7.4.1 and committing the exact lockfile. Root production dependencies retain 3 moderate advisories, with no high/critical findings; full root audit reports 4 high / 20 moderate (dev/test and transitive packages). CI fails on high/critical production advisories. Node 22 engine warnings remain for four transitive `@firebase/*` packages requiring Node >=24.12.0; Functions emulator integration passed on Node 22, but no Firebase runtime upgrade is made.
-- **Milestone 11 — Authenticated browser E2E:** Merged via PR #14 at `da3360e778d9bdd8268258fece0d2a2800146a2a`. Clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed on head `20d9d60ab2da0e32d2ada33ab12cb5a1afabfd94`: 27 Jest suites / 149 unit tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated owner/partner workflows, Functions audit/build, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export.
+- **Milestone 11 — Authenticated browser E2E:** In progress on `milestone/11-authenticated-e2e-v2`, branched from the M10-merged `main`. Added an emulator-aware Firestore client wrapper and a development-only Auth emulator sign-in hook guarded by `__DEV__` and `EXPO_PUBLIC_E2E_AUTH=true`. Added a separate Playwright config and an authenticated browser scenario for onboarding, period create/edit/delete and daily check-in create/delete, running against Auth and Firestore emulators. CI is being validated; no successful authenticated E2E run is claimed yet.
+- **Milestone 10 — Dependency security remediation:** In progress on `milestone/10-dependency-security`. The current manifests and committed lockfiles retain the known advisory-bearing SDK versions. A prior ephemeral candidate (`firebase-admin@14.7.0`, `firebase-functions@7.4.0`) passed build and emulator tests and cleared the Functions advisories, but its generated lockfile was not committed. Do not claim remediation until the matching lockfile and clean reproducible CI are committed. Current blocker: the available GitHub editing interface cannot safely generate/commit npm lockfiles; CI must remain read-only and use `npm ci` per D-017.
 
 ## Milestone 1 automated validation
 
@@ -218,6 +219,14 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`: root and Functions clean installs; Functions audit/build/tests; production audit gates; Expo compatibility/config/native prebuild; Prettier, ESLint, TypeScript; 26 Jest suites / 146 tests; 20 Firestore rules tests; one Auth + Functions + Firestore Emulator integration suite; web export; 8 Playwright Chromium tests.
 - Next: open PR #13, wait for PR-triggered checks and merge only when green. Continue authenticated browser E2E in M11. Resolve or explicitly accept the root production moderate advisories and engine warnings before production release.
 
+## Milestone 11 — Authenticated browser E2E (complete)
+
+- Merged PR #14 to `main` at `da3360e778d9bdd8268258fece0d2a2800146a2a`.
+- Clean CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed: 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated owner/partner browser workflows.
+- Authenticated coverage includes onboarding, period create/edit/delete, daily check-in create/delete, partner invitation, acceptance, shared-profile access and revocation.
+- Share listing now uses a deletion-aware authenticated callable; partner revocation uses an accessible inline confirmation.
+- The browser-only E2E sign-in hook is guarded by `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`. No live OAuth or device QA is claimed.
+
 ## Milestone 12a — Account-deletion recovery hardening (complete)
 
 - Merged PR #16 to main at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc.
@@ -231,7 +240,7 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Added separate owner-only cycle reminder hour/minute preferences, default 09:00 local device time; daily check-in reminder time remains independent.
 - Period and estimated fertile-window reminders schedule at the configured local time. Existing privacy settings documents missing the new fields normalize to defaults.
 - Added client validation, Firestore rules validation, and unit/service/scheduling/rules tests.
-- Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and pre-sync PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on the pre-sync head. The branch is being synced with PR #16; fresh CI is required before merge.
+- Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and pre-sync PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on the pre-sync head. The branch is synced with PR #16 using merge commit 97f1e6e19e6b79164c017e977d214af5d74029eb; fresh push and PR CI are running on that final head.
 - No live iOS/Android notification delivery, daylight-saving, or timezone transition testing is claimed. Web does not claim local reminder support.
 
 ## Next product milestone — Historical cycle insights
