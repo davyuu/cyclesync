@@ -313,7 +313,6 @@ Next actions:
 
 No live OAuth, production Firebase deployment, native-device launch, manual screen-reader QA or notification delivery test has been performed.
 
-
 ## Latest handoff checkpoint — M12 merged; M13 historical cycle insights in progress (2026-12-24)
 
 **Default branch:** main  
@@ -327,6 +326,7 @@ M13 adds date-associated observed cycle intervals and completed-period durations
 The branch was created from the final M12 feature head and synced with the M12 squash merge using a merge commit. Engine tests cover empty history, normal intervals/durations, and invalid short gaps. The first CI run on the pre-sync head is not the final evidence; inspect fresh branch CI after the documentation updates in this checkpoint. The latest branch head can be read directly from GitHub.
 
 Next actions:
+
 1. Wait for the fresh full CI run on milestone/13-cycle-history-insights; fix formatting, type, unit, emulator, export or E2E failures rather than weakening checks.
 2. Expand tests for sparse and irregular history, outlier handling, and ongoing periods if coverage review finds gaps.
 3. Review the calendar history card for responsive layout, accessible labels, and clear recorded-versus-estimated language.
