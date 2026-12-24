@@ -89,3 +89,8 @@ Dependency upgrades are accepted only when the manifest and exact npm lockfile a
 ## D-021 — Production dependency gates and residual risk
 
 CI must fail when the root or Cloud Functions production dependency graph contains high or critical npm advisories. Moderate advisories remain visible in reports and must be documented with affected paths and release impact; a passing high-severity gate is not a clean audit. Keep Firebase Functions on the currently configured Node 22 runtime until Firebase's official supported runtime matrix and all transitive dependency engine declarations are compatible. Emulator success is useful evidence, but does not substitute for live deployment/runtime verification.
+
+
+## D-022 — Keep account-deletion access lock until Auth deletion succeeds
+
+The server-only `accountDeletionJobs/{uid}` marker must remain present until the Firebase Auth identity has been deleted. Removing the marker before the Auth operation can reopen the app after a transient Auth deletion failure, even though the user's data has already been removed. Keep the marker fail-closed through the Auth deletion attempt; clear it only after success (or an already-missing Auth identity). If Auth deletion fails, retain the marker so the operation can be retried without restoring partner projection access. Emulator integration tests assert that successful owner and partner deletion removes the marker after the Auth identity is gone.
