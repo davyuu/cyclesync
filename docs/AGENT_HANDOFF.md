@@ -275,3 +275,18 @@ Active M11 branch: `milestone/11-authenticated-e2e-v2`, branched from current ma
 Current latest M11 CI run is being validated after one Prettier-only correction to `src/firebase/firestore.ts`. The previous run failed formatting only; the new run has not yet reported a result. Inspect run #51444035954 and its job before proceeding. If formatting passes, check typecheck/unit tests and especially the new Auth/Firestore emulator browser scenario. Likely fragile points: Auth Emulator REST sign-up endpoint, Playwright Expo dev server environment injection, Firestore emulator connection, and accessible tab labels.
 
 Next: finish M11 CI, fix any failing authenticated browser assertions or emulator wiring, then add partner invitation/acceptance/revocation browser coverage with Functions Emulator. No live Google OAuth, deployed Firebase, native simulator/device QA, screen-reader visual QA, production deployment or app-store submission has been performed. No paid infrastructure was created.
+
+
+## Latest handoff checkpoint — M11 merged; M12 cycle reminder timing in progress (2026-12-24)
+
+**Default branch:** `main`  
+**Latest merged commit:** `da3360e778d9bdd8268258fece0d2a2800146a2a`  
+**Latest green main CI:** [#51481430684](https://github.com/davyuu/cyclesync/actions/runs/51481430684).
+
+Milestone 11 is merged via PR #14. It adds authenticated emulator-backed Playwright coverage for owner onboarding/period/daily tracking and partner invitation/acceptance/shared-profile/revocation. The clean PR workflow passed 27 Jest suites / 149 unit tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out and 2 authenticated browser workflows, Functions build/audit, Expo config/prebuild, formatting, lint, typecheck and web export. No live OAuth, deployed Firebase, native-device launch or manual screen-reader QA is claimed.
+
+**Current branch:** `milestone/12-cycle-reminder-timing`.
+
+M12 closes a Product Spec gap: cycle-related reminders were fixed at 09:00 while daily reminders had a user-selected time. The branch adds `cycleReminderHour` / `cycleReminderMinute` (default 09:00), settings controls, local scheduling at that time, client validation, Firestore validation, and tests. Existing preference documents missing the new fields normalize to defaults on read and gain the fields on the next save. Review the branch's latest CI before opening/merging the PR; do not report the milestone as merged until then.
+
+No production infrastructure or paid resources have been created. Remaining external checks include live Google OAuth, manual browser/screen-reader/responsive review, iOS/Android simulator or physical-device launch and notification delivery, Firebase retention configuration, and production deployment authorization.
