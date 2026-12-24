@@ -353,6 +353,104 @@ export default function CalendarScreen() {
           </Card>
         ) : null}
 
+        {insights ? (
+          <Card>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>
+              Recorded cycle history
+            </Text>
+            <View style={styles.estimateRow}>
+              <View style={styles.estimate}>
+                <Text style={styles.estimateLabel}>Typical cycle</Text>
+                <Text style={styles.estimateValue}>
+                  {insights.observedCycles.length > 0
+                    ? `${insights.typicalCycleLength} days`
+                    : 'Not enough history'}
+                </Text>
+                <Text style={styles.smallCopy}>
+                  {insights.observedCycles.length > 0
+                    ? `Based on ${insights.observedCycles.length} recent recorded intervals`
+                    : 'Record two period start dates to see cycle length.'}
+                </Text>
+              </View>
+              <View style={styles.estimate}>
+                <Text style={styles.estimateLabel}>Typical period</Text>
+                <Text style={styles.estimateValue}>
+                  {insights.observedPeriodDurations.length > 0
+                    ? `${insights.typicalPeriodLength} days`
+                    : 'Not enough history'}
+                </Text>
+                <Text style={styles.smallCopy}>
+                  {insights.observedPeriodDurations.length > 0
+                    ? `Based on ${insights.observedPeriodDurations.length} completed periods`
+                    : 'Add an end date to a recorded period to see its duration.'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.historySection}>
+              <Text style={styles.estimateLabel}>Recent recorded cycles</Text>
+              {insights.observedCycles.length === 0 ? (
+                <Text style={styles.copy}>
+                  No complete cycle intervals yet. A cycle interval is measured between two
+                  recorded period start dates.
+                </Text>
+              ) : (
+                [...insights.observedCycles]
+                  .reverse()
+                  .slice(0, 4)
+                  .map((cycle) => (
+                    <View
+                      key={`${cycle.startDate}-${cycle.nextStartDate}`}
+                      style={styles.historyRow}
+                    >
+                      <View style={styles.historyText}>
+                        <Text style={styles.periodDate}>{dateLabel(cycle.startDate)}</Text>
+                        <Text style={styles.smallCopy}>
+                          Next recorded start: {dateLabel(cycle.nextStartDate)}
+                        </Text>
+                      </View>
+                      <Text style={styles.historyValue}>{cycle.lengthDays} days</Text>
+                    </View>
+                  ))
+              )}
+              {insights.observedCycles.length > 1 ? (
+                <Text style={styles.smallCopy}>
+                  Recent recorded cycle lengths range from{' '}
+                  {Math.min(...insights.observedCycles.map((cycle) => cycle.lengthDays))} to{' '}
+                  {Math.max(...insights.observedCycles.map((cycle) => cycle.lengthDays))} days.
+                </Text>
+              ) : null}
+            </View>
+
+            <View style={styles.historySection}>
+              <Text style={styles.estimateLabel}>Recent completed periods</Text>
+              {insights.observedPeriodDurations.length === 0 ? (
+                <Text style={styles.copy}>
+                  No completed period durations yet. Add an end date to a recorded period to
+                  include its duration.
+                </Text>
+              ) : (
+                [...insights.observedPeriodDurations]
+                  .reverse()
+                  .slice(0, 3)
+                  .map((period) => (
+                    <View key={period.id} style={styles.historyRow}>
+                      <View style={styles.historyText}>
+                        <Text style={styles.periodDate}>{dateLabel(period.startDate)}</Text>
+                        <Text style={styles.smallCopy}>Through {dateLabel(period.endDate)}</Text>
+                      </View>
+                      <Text style={styles.historyValue}>{period.lengthDays} days</Text>
+                    </View>
+                  ))
+              )}
+            </View>
+            <Text style={styles.disclaimer}>
+              These summaries use recorded period dates only. Future dates shown above are
+              estimates and are not included in this history.
+            </Text>
+          </Card>
+        ) : null}
+
         <Card>
           <View style={styles.sectionHeader}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -530,6 +628,18 @@ const styles = StyleSheet.create({
   estimate: { flex: 1, gap: 4 },
   estimateLabel: { color: colors.muted, fontSize: 12, fontWeight: '700' },
   estimateValue: { color: colors.ink, fontSize: 15, fontWeight: '700' },
+  historySection: { gap: spacing.xs },
+  historyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+  },
+  historyText: { flex: 1, gap: 2 },
+  historyValue: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   smallCopy: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   copy: { color: colors.secondaryInk, fontSize: 13, lineHeight: 19 },
   disclaimer: { color: colors.muted, fontSize: 11, lineHeight: 16 },
