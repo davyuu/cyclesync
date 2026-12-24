@@ -53,55 +53,44 @@ describe('partner sharing client service', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockHttpsCallable.mockImplementation(((_functions: unknown, _name: string) =>
-      jest.fn(async () => ({ data: { ok: true } }))) as never);
+      jest.fn(async () => ({ data: { ok: true, shares: [] } }))) as never);
   });
 
-  it('combines owner and partner shares without duplicating records', async () => {
-    mockFirestore.getDocs
-      .mockResolvedValueOnce(
-        docs([
-          {
-            id: 'owned-share',
-            data: {
-              ownerId: 'owner',
-              partnerId: 'partner-a',
-              partnerDisplayName: 'Alex',
-              status: 'active',
-              permissionLevel: 'CALENDAR',
-            },
+  it('returns owner and partner shares from the deletion-aware callable', async () => {
+    mockHttpsCallable.mockImplementationOnce(
+      (() =>
+        jest.fn(async () => ({
+          data: {
+            shares: [
+              {
+                id: 'owned-share',
+                ownerId: 'owner',
+                partnerId: 'partner-a',
+                partnerDisplayName: 'Alex',
+                partnerEmail: 'alex@example.com',
+                ownerDisplayName: 'Owner',
+                status: 'active',
+                permissionLevel: 'CALENDAR',
+              },
+              {
+                id: 'joined-share',
+                ownerId: 'owner-b',
+                partnerId: 'owner',
+                partnerDisplayName: null,
+                partnerEmail: 'owner@example.com',
+                ownerDisplayName: 'Taylor',
+                status: 'active',
+                permissionLevel: 'BASIC',
+              },
+            ],
           },
-        ]) as never,
-      )
-      .mockResolvedValueOnce(
-        docs([
-          {
-            id: 'joined-share',
-            data: {
-              ownerId: 'owner-b',
-              partnerId: 'owner',
-              ownerDisplayName: 'Taylor',
-              partnerDisplayName: null,
-              status: 'active',
-              permissionLevel: 'BASIC',
-            },
-          },
-          {
-            id: 'owned-share',
-            data: {
-              ownerId: 'owner',
-              partnerId: 'partner-a',
-              partnerDisplayName: 'Alex',
-              status: 'active',
-              permissionLevel: 'CALENDAR',
-            },
-          },
-        ]) as never,
-      );
+        }))) as never,
+    );
 
     const result = await getShares('owner');
     expect(result.map((share) => share.id)).toEqual(['owned-share', 'joined-share']);
-    expect(mockFirestore.where).toHaveBeenCalledWith('ownerId', '==', 'owner');
-    expect(mockFirestore.where).toHaveBeenCalledWith('partnerId', '==', 'owner');
+    expect(mockHttpsCallable).toHaveBeenCalledWith({ name: 'test-functions' }, 'listShares');
+    expect(mockFirestore.getDocs).not.toHaveBeenCalled();
   });
 
   it('loads a share projection with the active permission-level filter', async () => {
