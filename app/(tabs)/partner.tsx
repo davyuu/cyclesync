@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Page } from '@/components/Page';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
@@ -92,11 +92,11 @@ export default function PartnerScreen() {
     }
   }, [user]);
 
-  useEffect(() => {
-    // The refresh function starts asynchronous I/O before updating state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh();
-  }, [refresh]);
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
 
   const activeShares = useMemo(() => shares.filter((share) => share.status === 'active'), [shares]);
   const ownedShares = activeShares.filter((share) => share.ownerId === user?.uid);
