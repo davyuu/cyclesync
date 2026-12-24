@@ -228,3 +228,16 @@ Acceptance:
 - CI invokes the authenticated browser suite inside `firebase emulators:exec --only auth,firestore` after the existing signed-out smoke tests.
 
 Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in hook in production, existing rules and Functions integration suites green. Next add partner invitation/acceptance/revocation browser coverage with the Functions Emulator.
+
+
+## Milestone 12 — Production readiness and lifecycle hardening
+
+**Branch:** `milestone/12-production-readiness` (based on M10-merged `main`, independent of M11)  
+**Status:** In progress; account-deletion lock sequencing hardened, CI pending.
+
+- Keep the server-only account-deletion marker until Firebase Auth deletion succeeds. If Auth deletion fails, leave the marker in place to fail closed and allow a retry.
+- Extend Functions emulator lifecycle assertions to verify the marker is cleared only after the Auth identity is absent for both owner and partner deletion.
+- Complete a release-readiness audit of data export/deletion, partner access, notification defaults, privacy boundaries, residual dependency advisories, backup retention, OAuth and native-device requirements.
+- Do not deploy, switch the Functions runtime, or configure paid infrastructure without explicit approval.
+
+Acceptance: CI passes on the M12 branch; privacy/security docs describe verified behavior and remaining operational requirements; release checklist clearly separates automated emulator evidence from live OAuth, deployed Firebase, backup-retention and native-device checks. M12 is not a production deployment milestone.
