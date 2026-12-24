@@ -290,7 +290,6 @@ M12 closes a Product Spec gap: cycle-related reminders were fixed at 09:00 while
 
 No production infrastructure or paid resources have been created. Remaining external checks include live Google OAuth, manual browser/screen-reader/responsive review, iOS/Android simulator or physical-device launch and notification delivery, Firebase retention configuration, and production deployment authorization.
 
-
 ## Latest handoff checkpoint — M12 account deletion merged; cycle reminders in final validation (2026-12-24)
 
 **Default branch:** main  
@@ -305,6 +304,7 @@ M12 configurable cycle reminder timing is open in PR #15. It adds owner-only cyc
 Decision records D-022 and D-023 cover deletion-lock sequencing and deletion-aware share listing. D-024 records separate daily and cycle reminder timing. docs/RELEASE_READINESS.md separates automated evidence from production operations and manual device validation.
 
 Next actions:
+
 1. Finish syncing PR #15 with the PR #16 merge while preserving both feature sets and the decision numbering.
 2. Wait for fresh full push and PR workflows on the synced PR #15 head; fix any failures and merge only when both pass.
 3. Continue the product-spec audit with historical cycle summaries: typical cycle length, period duration, and recent cycle-to-cycle comparisons, with recorded data clearly distinguished from estimates.
