@@ -391,8 +391,8 @@ export default function CalendarScreen() {
               <Text style={styles.estimateLabel}>Recent recorded cycles</Text>
               {insights.observedCycles.length === 0 ? (
                 <Text style={styles.copy}>
-                  No complete cycle intervals yet. A cycle interval is measured between two
-                  recorded period start dates.
+                  No complete cycle intervals yet. A cycle interval is measured between two recorded
+                  period start dates.
                 </Text>
               ) : (
                 [...insights.observedCycles]
@@ -426,8 +426,8 @@ export default function CalendarScreen() {
               <Text style={styles.estimateLabel}>Recent completed periods</Text>
               {insights.observedPeriodDurations.length === 0 ? (
                 <Text style={styles.copy}>
-                  No completed period durations yet. Add an end date to a recorded period to
-                  include its duration.
+                  No completed period durations yet. Add an end date to a recorded period to include
+                  its duration.
                 </Text>
               ) : (
                 [...insights.observedPeriodDurations]
@@ -445,8 +445,8 @@ export default function CalendarScreen() {
               )}
             </View>
             <Text style={styles.disclaimer}>
-              These summaries use recorded period dates only. Future dates shown above are
-              estimates and are not included in this history.
+              These summaries use recorded period dates only. Future dates shown above are estimates
+              and are not included in this history.
             </Text>
           </Card>
         ) : null}
