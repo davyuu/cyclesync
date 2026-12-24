@@ -1,0 +1,52 @@
+# CycleSync release-readiness checklist
+
+This checklist separates automated evidence from production operations and manual device validation. A green emulator suite is not evidence that live OAuth, production Firebase, backup retention, or native-device behavior is ready.
+
+**Current state (2026-12-24):** M11 is merged via PR #14. M12 account-deletion recovery hardening is merged via PR #16 at `fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc`; full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed. M12 configurable cycle reminder timing is in PR #15; pre-sync push and PR CI passed, and fresh validation is required after syncing with PR #16. No production Firebase deployment, paid infrastructure, app-store submission, or live OAuth verification has been performed.
+
+## Automated evidence
+
+| Area                    | Current evidence                                                                                                                                                           | Release status                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Core app                | Unit tests, TypeScript, ESLint, Prettier, Expo config and iOS/Android prebuild run in CI.                                                                                  | Automated checks have passed on recent mainline milestones; rerun on release candidate.  |
+| Firestore authorization | Firestore Emulator rules suite covers owner isolation, partner projections, restricted fields, revocation and deletion locks.                                              | Automated only; production rules deployment and live-project verification remain.        |
+| Cloud Functions         | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and runtime compatibility remain.         |
+| Browser                 | Signed-out Playwright smoke tests pass. M11 authenticated owner and partner workflows pass in CI (8 signed-out and 2 authenticated Playwright tests).                      | Emulator-backed browser coverage is green; live OAuth and native-device testing remain.  |
+| Dependencies            | Functions production audit has 0 vulnerabilities. Root production graph has 3 moderate advisories; no high/critical production findings.                                   | Document residual advisories and decide whether they are acceptable before release.      |
+| Runtime                 | Functions target Node 22. Four transitive Firebase packages declare Node >=24.12.0; emulator tests passed on Node 22.                                                      | Resolve engine mismatch or obtain explicit supported-runtime evidence before deployment. |
+
+## Privacy and account lifecycle
+
+- [ ] Review deployed Firestore rules and indexes against the exact release commit.
+- [ ] Verify that each share permission level exposes only its documented fields, including private notes and sexual-activity data never appearing in partner projections.
+- [ ] Verify invite expiry, single-use behavior, replay/concurrent acceptance rejection, permission downgrade, revoke and leave flows against the production Firebase project.
+- [ ] Confirm account deletion removes owned records, private details, invitations, shares and projections, and does not delete another person's profile.
+- [ ] Confirm deletion remains fail-closed if cleanup or Firebase Auth deletion fails; test retry/recovery and have an operator procedure for stale deletion-job markers.
+
+Stale-marker recovery procedure (requires approved, audited Firebase Admin access): if the Auth identity still exists, do not clear the marker; have the user reauthenticate and retry account deletion. If the Auth identity is absent, verify the user's owned source records, shares, invitations and projections have been cleaned up before clearing the marker. If any cleanup remains incomplete, complete it idempotently before removing the marker. Never clear a marker solely to restore app access.
+- [ ] Confirm data export is owner-scoped, includes the user's own private data, excludes invite token hashes, and includes only shared projections the caller is allowed to see.
+- [ ] Define and publish data retention, deletion timelines, backup retention and backup restore/purge behavior. Firebase-managed backups are not yet configured/documented for this project.
+- [ ] Verify privacy policy, terms, data controller/contact details, account deletion instructions and applicable app-store disclosures.
+
+## Authentication and Firebase production
+
+- [ ] Configure production Firebase project, Authentication providers, authorized domains, OAuth client IDs, redirect URIs and platform bundle/package identifiers.
+- [ ] Verify Google sign-in and session restoration on real iOS and Android devices, plus supported web browsers.
+- [ ] Deploy reviewed Firestore rules, indexes and Cloud Functions to the intended project only after a release approval.
+- [ ] Verify Functions runtime support for all transitive dependencies; current Node 22 engine warnings are unresolved.
+- [ ] Decide and configure production abuse controls (for example App Check, rate limits and invitation throttling) where appropriate.
+- [ ] Verify secrets/configuration are not committed, emulator-only auth hooks are absent from production bundles, and production environment variables point only to the intended project.
+- [ ] Verify monitoring, alerting, error reporting, quota/billing alerts and an incident/rollback procedure.
+
+## Native app and accessibility QA
+
+- [ ] Install and launch release builds on supported iOS and Android devices.
+- [ ] Test Google login, onboarding, calendar, period history, daily tracking, partner sharing, notification settings, export and account deletion on-device.
+- [ ] Test notification permission denied/granted, scheduling, cancellation, time-zone and daylight-saving transitions; verify web does not claim unsupported local reminders.
+- [ ] Test offline/poor-network behavior, app background/foreground transitions, session expiry and retry after interrupted writes.
+- [ ] Complete VoiceOver and TalkBack review, keyboard navigation on web, 320px/narrow layouts, contrast, touch targets and dynamic text sizing.
+- [ ] Verify date entry, calendar labels, time-zone boundaries and actual-versus-predicted event distinctions.
+
+## Release decision
+
+Do not mark CycleSync production-ready until all blocking items above have an owner and evidence. The remaining work is not authorized by a successful CI run: live OAuth, Firebase deployment, backup retention, native-device QA and production operations require separate verification. Do not deploy or create paid infrastructure without explicit user approval.
