@@ -203,7 +203,10 @@ export const createShareInvite = onCall({ region: REGION }, async (request) => {
 export const listShares = onCall({ region: REGION }, async (request) => {
   const actor = requireAuth(request);
   if (!actor.emailVerified) {
-    throw new HttpsError('failed-precondition', 'Verify your account email to view partner sharing.');
+    throw new HttpsError(
+      'failed-precondition',
+      'Verify your account email to view partner sharing.',
+    );
   }
 
   const actorDeletion = await db.doc(`accountDeletionJobs/${actor.uid}`).get();
@@ -228,9 +231,7 @@ export const listShares = onCall({ region: REGION }, async (request) => {
   const deletionJobs = await Promise.all(
     ownerIds.map((ownerId) => db.doc(`accountDeletionJobs/${ownerId}`).get()),
   );
-  const deletingOwners = new Set(
-    deletionJobs.filter((job) => job.exists).map((job) => job.id),
-  );
+  const deletingOwners = new Set(deletionJobs.filter((job) => job.exists).map((job) => job.id));
 
   return {
     shares: [...byId.values()]
@@ -244,7 +245,8 @@ export const listShares = onCall({ region: REGION }, async (request) => {
           profileId: String(data.profileId),
           partnerId: String(data.partnerId),
           partnerEmail: String(data.partnerEmail ?? ''),
-          partnerDisplayName: data.partnerDisplayName == null ? null : String(data.partnerDisplayName),
+          partnerDisplayName:
+            data.partnerDisplayName == null ? null : String(data.partnerDisplayName),
           ownerDisplayName: String(data.ownerDisplayName ?? 'CycleSync user'),
           permissionLevel: requirePermission(data.permissionLevel),
           status: String(data.status),
