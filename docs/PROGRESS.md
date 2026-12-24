@@ -243,6 +243,11 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and pre-sync PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on the pre-sync head. The branch is synced with PR #16 using merge commit 97f1e6e19e6b79164c017e977d214af5d74029eb; fresh push and PR CI are running on that final head.
 - No live iOS/Android notification delivery, daylight-saving, or timezone transition testing is claimed. Web does not claim local reminder support.
 
-## Next product milestone — Historical cycle insights
+## Milestone 13 — Historical cycle insights (in progress)
 
-The product spec calls for cycle-length and period-duration summaries plus simple recent trends. The cycle engine already calculates observed cycle and period lengths, but the calendar UI does not yet surface a concise historical summary. Implement this using the existing engine outputs, with clear distinction between observed records and predictions.
+- Branch: milestone/13-cycle-history-insights; synced with M12 main using merge commit e6c0c8bb4a1bb7967eeb8b86f4a0d77646b3cf36.
+- Extended the cycle engine with date-associated observed cycle intervals and completed-period durations while preserving the existing observed-length arrays and calculation behavior.
+- Added engine assertions for empty history, normal intervals/durations, and invalid short gaps.
+- Added a Recorded cycle history card to the calendar with median typical cycle and period durations, recent recorded intervals, recent completed periods, and a recent observed cycle-length range.
+- Empty states explicitly explain that two recorded period starts are needed for an interval and a recorded end date is needed for period duration. Future estimates are excluded from history.
+- Automated CI is being rerun on the synced branch. No manual visual, accessibility, device or live notification testing is claimed.
