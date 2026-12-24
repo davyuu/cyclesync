@@ -232,11 +232,14 @@ Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in 
 ## Milestone 12 — Production readiness and lifecycle hardening
 
 **Branch:** `milestone/12-production-readiness` (based on M10-merged `main`, independent of M11)  
-**Status:** In progress; account-deletion lock sequencing hardened, CI pending.
+**Status:** In progress; account-deletion lock sequencing hardened. Clean CI [#51478834157](https://github.com/davyuu/cyclesync/actions/runs/51478834157) passed.
 
 - Keep the server-only account-deletion marker until Firebase Auth deletion succeeds. If Auth deletion fails, leave the marker in place to fail closed and allow a retry.
+- Add `docs/RELEASE_READINESS.md` to separate automated emulator evidence from live OAuth, Firebase operations, backup retention and native-device release checks.
 - Extend Functions emulator lifecycle assertions to verify the marker is cleared only after the Auth identity is absent for both owner and partner deletion.
 - Complete a release-readiness audit of data export/deletion, partner access, notification defaults, privacy boundaries, residual dependency advisories, backup retention, OAuth and native-device requirements.
 - Do not deploy, switch the Functions runtime, or configure paid infrastructure without explicit approval.
 
 Acceptance: CI passes on the M12 branch; privacy/security docs describe verified behavior and remaining operational requirements; release checklist clearly separates automated emulator evidence from live OAuth, deployed Firebase, backup-retention and native-device checks. M12 is not a production deployment milestone.
+
+M12 clean CI [#51478834157](https://github.com/davyuu/cyclesync/actions/runs/51478834157) passed on `69f05ee64605a005c924333cc59bcb5cd502d940`: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth + Functions + Firestore Emulator lifecycle suite, 8 signed-out Playwright Chromium tests, Functions build/audit, Expo compatibility/config/native prebuild, Prettier, ESLint, TypeScript and web export. No authenticated E2E was run on this branch; that belongs to M11.
