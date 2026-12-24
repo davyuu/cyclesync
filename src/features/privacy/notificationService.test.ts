@@ -93,9 +93,9 @@ describe('local reminder scheduling', () => {
     ).resolves.toEqual({ supported: true, scheduled: true });
 
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
-    const cycleTriggers = jest.mocked(Notifications.scheduleNotificationAsync).mock.calls.map(
-      ([request]) => request.trigger as unknown as { date: Date },
-    );
+    const cycleTriggers = jest
+      .mocked(Notifications.scheduleNotificationAsync)
+      .mock.calls.map(([request]) => request.trigger as unknown as { date: Date });
     expect(cycleTriggers).toHaveLength(2);
     for (const trigger of cycleTriggers) {
       expect(trigger.date.getHours()).toBe(7);
