@@ -253,10 +253,13 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 
 ## Milestone 13 — Historical cycle insights
 
-**Status:** Planned; identified during the product-spec audit.
+**Branch:** milestone/13-cycle-history-insights  
+**Status:** In progress; initial implementation and engine tests are committed. Fresh CI is running on the branch after syncing with M12.
 
-- Surface typical cycle length and period duration from recorded history using the existing cycle engine's observed values.
-- Show a concise recent cycle-history comparison so users can understand variation over time.
-- Clearly distinguish recorded period dates and measured history from predictions and preference-based fallbacks.
-- Avoid overconfident trends when history is sparse or irregular; retain existing confidence language.
-- Add deterministic unit/component tests for no history, one interval, consistent history, irregular history, and outlier handling.
+- Expose date-associated observed cycle intervals from the existing validated period records, preserving the current observedCycleLengths output and prediction calculations.
+- Expose date-associated completed-period durations, preserving the current observedPeriodLengths output and excluding ongoing or invalid durations.
+- Add a calendar history card with typical observed cycle length and completed-period duration, recent recorded intervals and durations, and a transparent observed range for recent cycles.
+- Keep recorded history separate from future estimates and configured preference fallbacks. Do not show a typical measured value when there is no observed data.
+- Provide clear empty states for no intervals and no completed periods; avoid interpreting a single interval as a trend.
+- Test empty history, normal history, invalid short gaps, outlier behavior, and completed versus ongoing period records.
+- Complete responsive and accessibility review; do not claim device or screen-reader validation unless actually performed.
