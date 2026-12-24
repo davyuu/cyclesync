@@ -1,10 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import {
-  cancelDailyReminder,
-  syncCycleReminders,
-  syncDailyReminder,
-} from './notificationService';
+import { cancelDailyReminder, syncCycleReminders, syncDailyReminder } from './notificationService';
 import { DEFAULT_PRIVACY_SETTINGS } from './types';
 
 jest.mock('expo-notifications', () => ({
@@ -97,14 +93,19 @@ describe('local reminder scheduling', () => {
     ).resolves.toEqual({ supported: true, scheduled: true });
 
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(2);
-    const scheduledRequests = jest.mocked(Notifications.scheduleNotificationAsync).mock.calls;
-    expect(scheduledRequests).toHaveLength(2);
-    const periodDate = (scheduledRequests[0]?.[0].trigger as { date: Date }).date;
-    const fertileWindowDate = (scheduledRequests[1]?.[0].trigger as { date: Date }).date;
-    expect(periodDate.getHours()).toBe(7);
-    expect(periodDate.getMinutes()).toBe(45);
-    expect(fertileWindowDate.getHours()).toBe(7);
-    expect(fertileWindowDate.getMinutes()).toBe(45);
+    const scheduled = jest.mocked(Notifications.scheduleNotificationAsync);
+    expect(scheduled.mock.calls[0]?.[0].trigger).toEqual(
+      expect.objectContaining({
+        type: 'date',
+        date: new Date(2027, 0, 9, 7, 45),
+      }),
+    );
+    expect(scheduled.mock.calls[1]?.[0].trigger).toEqual(
+      expect.objectContaining({
+        type: 'date',
+        date: new Date(2027, 0, 5, 7, 45),
+      }),
+    );
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         content: expect.objectContaining({
