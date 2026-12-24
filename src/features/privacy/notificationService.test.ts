@@ -79,7 +79,7 @@ describe('local reminder scheduling', () => {
     );
   });
 
-  it('schedules opted-in period and fertile-window reminders without sensitive default copy', async () => {
+  it('schedules cycle reminders at the selected local time with neutral copy', async () => {
     await expect(
       syncDailyReminder(
         {
