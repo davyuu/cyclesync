@@ -275,3 +275,28 @@ Active M11 branch: `milestone/11-authenticated-e2e-v2`, branched from current ma
 Current latest M11 CI run is being validated after one Prettier-only correction to `src/firebase/firestore.ts`. The previous run failed formatting only; the new run has not yet reported a result. Inspect run #51444035954 and its job before proceeding. If formatting passes, check typecheck/unit tests and especially the new Auth/Firestore emulator browser scenario. Likely fragile points: Auth Emulator REST sign-up endpoint, Playwright Expo dev server environment injection, Firestore emulator connection, and accessible tab labels.
 
 Next: finish M11 CI, fix any failing authenticated browser assertions or emulator wiring, then add partner invitation/acceptance/revocation browser coverage with Functions Emulator. No live Google OAuth, deployed Firebase, native simulator/device QA, screen-reader visual QA, production deployment or app-store submission has been performed. No paid infrastructure was created.
+
+## Latest handoff checkpoint — M11 merged; M12 rebased and in CI (2026-12-24)
+
+M11 is complete and merged via PR #14 at `da3360e778d9bdd8268258fece0d2a2800146a2a`. Clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed on head `20d9d60ab2da0e32d2ada33ab12cb5a1afabfd94`: 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated owner/partner workflows. The authenticated owner flow covers onboarding, period CRUD and daily check-in CRUD. The partner flow covers invitation creation, acceptance, shared-profile access and revocation. The browser E2E sign-in hook is guarded by `__DEV__` and `EXPO_PUBLIC_E2E_AUTH=true`.
+
+M11 fixes discovered during E2E validation:
+
+- Client share listing moved to authenticated Functions callable `listShares`. It checks the caller's account-deletion marker, omits shares for owners with an active deletion marker, and returns only safe share metadata. This avoids relying on client Firestore list queries that cannot express the dynamic owner deletion-state rule.
+- Partner revocation uses an accessible inline confirmation rather than browser-dependent `Alert.alert` callbacks.
+- Partner tab navigation in Playwright uses the visible tab control rather than a full-page route reload.
+- Integration tests cover owner/partner listing and deletion-marker filtering.
+
+M12 is now based on the M11-merged `main` in branch `milestone/12-production-readiness-final`. It changes `functions/src/index.ts` so the server-only `accountDeletionJobs/{uid}` marker remains until Firebase Auth deletion succeeds. If Auth deletion fails transiently, the marker remains fail-closed and the caller can retry. `functions/src/integration.test.ts` asserts successful owner and partner deletion removes the marker only after Auth deletion. D-022 records this invariant; D-023 records the server-side share-listing design. `docs/RELEASE_READINESS.md` now separates automated evidence from live production and device checks.
+
+The isolated M12 candidate passed clean CI [#51480050571](https://github.com/davyuu/cyclesync/actions/runs/51480050571) before the M11 merge. The final M12 branch includes the M11 merge and must pass its own clean CI before PR #15 is opened. Do not merge based solely on the isolated candidate run.
+
+Next actions:
+
+1. Wait for the current combined M12 CI run and fix any regressions.
+2. Open PR #15 only after clean CI passes; merge only after required checks are green.
+3. Finish production-readiness review: backup retention/recovery policy, live Google OAuth, production Firebase config and deployment plan, native iOS/Android launch, manual VoiceOver/TalkBack and visual QA.
+4. Resolve or explicitly accept root production moderate advisories and the four transitive Firebase packages declaring Node >=24.12 while Functions targets Node 22. Do not change runtime or deploy without checking Firebase's supported runtime matrix.
+5. Do not deploy or create paid infrastructure without explicit user approval.
+
+No live OAuth, deployed production Firebase, app-store submission, native-device launch, manual screen-reader QA or production deployment has been performed.

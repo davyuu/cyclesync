@@ -315,6 +315,7 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
       if (typeof error !== 'object' || error === null || !('code' in error)) return false;
       return error.code === 'auth/user-not-found';
     });
+    assert.equal((await db.doc(`accountDeletionJobs/${partner.uid}`).get()).exists, false);
 
     await invoke('deleteMyAccount', owner);
     assert.equal((await db.doc(`users/${owner.uid}`).get()).exists, false);
@@ -326,5 +327,6 @@ describe('Firebase Auth, Functions and Firestore emulator lifecycle', () => {
       if (typeof error !== 'object' || error === null || !('code' in error)) return false;
       return error.code === 'auth/user-not-found';
     });
+    assert.equal((await db.doc(`accountDeletionJobs/${owner.uid}`).get()).exists, false);
   });
 });
