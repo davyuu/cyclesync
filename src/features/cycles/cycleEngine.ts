@@ -86,9 +86,7 @@ function observedCycles(periods: ReturnType<typeof validPeriodRecords>): Observe
       nextStartDate: period.startDate,
       lengthDays: differenceInDays(period.startDate, periods[index].startDate),
     }))
-    .filter(
-      (cycle) => cycle.lengthDays >= MIN_CYCLE_DAYS && cycle.lengthDays <= MAX_CYCLE_DAYS,
-    )
+    .filter((cycle) => cycle.lengthDays >= MIN_CYCLE_DAYS && cycle.lengthDays <= MAX_CYCLE_DAYS)
     .slice(-MAX_HISTORY);
 }
 
