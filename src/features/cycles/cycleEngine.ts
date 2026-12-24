@@ -17,6 +17,19 @@ export type CycleEngineInput = {
 export type Confidence = 'none' | 'low' | 'moderate' | 'high';
 export type CyclePhase = 'menstrual' | 'follicular' | 'ovulation' | 'luteal' | 'unknown';
 
+export type ObservedCycleInterval = {
+  startDate: DateOnly;
+  nextStartDate: DateOnly;
+  lengthDays: number;
+};
+
+export type ObservedPeriodDuration = {
+  id: string;
+  startDate: DateOnly;
+  endDate: DateOnly;
+  lengthDays: number;
+};
+
 export type CycleInsights = {
   asOfDate: DateOnly;
   anchorStartDate: DateOnly | null;
@@ -29,7 +42,9 @@ export type CycleInsights = {
   typicalCycleLength: number | null;
   typicalPeriodLength: number | null;
   observedCycleLengths: number[];
+  observedCycles: ObservedCycleInterval[];
   observedPeriodLengths: number[];
+  observedPeriodDurations: ObservedPeriodDuration[];
   confidence: Confidence;
   confidenceReasons: string[];
   isUsingPreferenceFallback: boolean;
@@ -63,11 +78,17 @@ function isValidPreference(value: number, minimum: number, maximum: number) {
   return Number.isInteger(value) && value >= minimum && value <= maximum;
 }
 
-function observedLengths(periods: ReturnType<typeof validPeriodRecords>) {
+function observedCycles(periods: ReturnType<typeof validPeriodRecords>): ObservedCycleInterval[] {
   return periods
     .slice(1)
-    .map((period, index) => differenceInDays(period.startDate, periods[index].startDate))
-    .filter((length) => length >= MIN_CYCLE_DAYS && length <= MAX_CYCLE_DAYS)
+    .map((period, index) => ({
+      startDate: periods[index].startDate,
+      nextStartDate: period.startDate,
+      lengthDays: differenceInDays(period.startDate, periods[index].startDate),
+    }))
+    .filter(
+      (cycle) => cycle.lengthDays >= MIN_CYCLE_DAYS && cycle.lengthDays <= MAX_CYCLE_DAYS,
+    )
     .slice(-MAX_HISTORY);
 }
 
@@ -104,15 +125,22 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
   }
 
   const periods = validPeriodRecords(input.periods);
-  const cycleLengths = observedLengths(periods);
+  const observedCycleIntervals = observedCycles(periods);
+  const cycleLengths = observedCycleIntervals.map((cycle) => cycle.lengthDays);
   const typicalCycleLength = Math.round(
     median(removeOutliers(cycleLengths)) ?? input.cycleLengthPreference,
   );
-  const periodLengths = periods
+  const observedPeriodDurations = periods
     .filter((period) => period.endDate !== null)
-    .map((period) => differenceInDays(period.endDate as string, period.startDate) + 1)
-    .filter((length) => length >= 1 && length <= 15)
+    .map((period) => ({
+      id: period.id,
+      startDate: period.startDate,
+      endDate: period.endDate as DateOnly,
+      lengthDays: differenceInDays(period.endDate as string, period.startDate) + 1,
+    }))
+    .filter((period) => period.lengthDays >= 1 && period.lengthDays <= 15)
     .slice(-MAX_HISTORY);
+  const periodLengths = observedPeriodDurations.map((period) => period.lengthDays);
   const typicalPeriodLength = Math.round(median(periodLengths) ?? input.periodLengthPreference);
 
   const latestPeriod = periods[periods.length - 1] ?? null;
@@ -215,7 +243,9 @@ export function calculateCycleInsights(input: CycleEngineInput): CycleInsights {
     typicalCycleLength,
     typicalPeriodLength,
     observedCycleLengths: cycleLengths,
+    observedCycles: observedCycleIntervals,
     observedPeriodLengths: periodLengths,
+    observedPeriodDurations,
     confidence: effectiveConfidence,
     confidenceReasons,
     isUsingPreferenceFallback: cycleLengths.length === 0,
