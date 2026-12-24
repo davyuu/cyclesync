@@ -289,3 +289,26 @@ Milestone 11 is merged via PR #14. It adds authenticated emulator-backed Playwri
 M12 closes a Product Spec gap: cycle-related reminders were fixed at 09:00 while daily reminders had a user-selected time. The branch adds `cycleReminderHour` / `cycleReminderMinute` (default 09:00), settings controls, local scheduling at that time, client validation, Firestore validation, and tests. Existing preference documents missing the new fields normalize to defaults on read and gain the fields on the next save. Review the branch's latest CI before opening/merging the PR; do not report the milestone as merged until then.
 
 No production infrastructure or paid resources have been created. Remaining external checks include live Google OAuth, manual browser/screen-reader/responsive review, iOS/Android simulator or physical-device launch and notification delivery, Firebase retention configuration, and production deployment authorization.
+
+
+## Latest handoff checkpoint — M12 account deletion merged; cycle reminders in final validation (2026-12-24)
+
+**Default branch:** main  
+**Latest merged commit:** fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc (PR #16)  
+**Current feature branch:** milestone/12-cycle-reminder-timing  
+**Current feature head before sync:** 221c955bb323755dc65333278d99a6766507225d
+
+M12 account-deletion recovery hardening is merged via PR #16. The server-only accountDeletionJobs/{uid} marker remains until Firebase Auth deletion succeeds (or the Auth identity is already absent); transient Auth deletion failures leave the marker fail-closed so the caller can retry. The Functions emulator lifecycle suite verifies successful partner and owner deletion removes the marker only after Auth deletion. PR CI #51673443562 passed on the final PR head; merge commit is fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc.
+
+M12 configurable cycle reminder timing is open in PR #15. It adds owner-only cycleReminderHour / cycleReminderMinute preferences (default 09:00 local device time), keeps daily check-in timing independent, schedules predicted-period and fertile-window reminders at the selected time, normalizes older settings documents on read, and validates 0–23 hours / 0–59 minutes in client code and Firestore rules. Local notifications remain iOS/Android only; web does not claim support. Before syncing with PR #16, push CI #51673547047 and PR CI #51673557033 both passed on the previous PR head. The branch is now being updated with the merged PR #16 commit and must pass fresh push and PR CI before merge.
+
+Decision records D-022 and D-023 cover deletion-lock sequencing and deletion-aware share listing. D-024 records separate daily and cycle reminder timing. docs/RELEASE_READINESS.md separates automated evidence from production operations and manual device validation.
+
+Next actions:
+1. Finish syncing PR #15 with the PR #16 merge while preserving both feature sets and the decision numbering.
+2. Wait for fresh full push and PR workflows on the synced PR #15 head; fix any failures and merge only when both pass.
+3. Continue the product-spec audit with historical cycle summaries: typical cycle length, period duration, and recent cycle-to-cycle comparisons, with recorded data clearly distinguished from estimates.
+4. Complete external release checks only when credentials/devices are available: live Google OAuth, production Firebase setup/deployment approval, backup retention, native iOS/Android launch, and manual VoiceOver/TalkBack and responsive QA.
+5. Do not deploy, upgrade the Functions runtime, or create paid infrastructure without explicit user authorization.
+
+No live OAuth, production Firebase deployment, native-device launch, manual screen-reader QA or notification delivery test has been performed.
