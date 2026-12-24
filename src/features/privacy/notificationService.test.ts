@@ -82,6 +82,8 @@ describe('local reminder scheduling', () => {
           ...DEFAULT_PRIVACY_SETTINGS,
           periodReminderEnabled: true,
           fertileWindowReminderEnabled: true,
+          cycleReminderHour: 7,
+          cycleReminderMinute: 45,
         },
         {
           nextPeriodDate: '2027-01-10',
@@ -97,7 +99,7 @@ describe('local reminder scheduling', () => {
           data: { kind: 'period-reminder' },
           body: 'A reminder is ready when you are.',
         }),
-        trigger: expect.objectContaining({ type: 'date' }),
+        trigger: expect.objectContaining({ type: 'date', date: expect.any(Date) }),
       }),
     );
     expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith(
