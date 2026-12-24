@@ -13,10 +13,16 @@ describe('privacy settings validation', () => {
       validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, dailyReminderMinute: 60 }),
     ).toMatch(/minute/);
     expect(
-      validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, cycleReminderHour: 24 }),
+      validatePrivacySettings({
+        ...DEFAULT_PRIVACY_SETTINGS,
+        cycleReminderHour: 24,
+      }),
     ).toMatch(/cycle reminder hour/);
     expect(
-      validatePrivacySettings({ ...DEFAULT_PRIVACY_SETTINGS, cycleReminderMinute: 60 }),
+      validatePrivacySettings({
+        ...DEFAULT_PRIVACY_SETTINGS,
+        cycleReminderMinute: 60,
+      }),
     ).toMatch(/cycle reminder minute/);
   });
 
