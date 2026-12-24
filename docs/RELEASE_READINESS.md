@@ -24,6 +24,7 @@ This checklist separates automated evidence from production operations and manua
 - [ ] Confirm deletion remains fail-closed if cleanup or Firebase Auth deletion fails; test retry/recovery and have an operator procedure for stale deletion-job markers.
 
 Stale-marker recovery procedure (requires approved, audited Firebase Admin access): if the Auth identity still exists, do not clear the marker; have the user reauthenticate and retry account deletion. If the Auth identity is absent, verify the user's owned source records, shares, invitations and projections have been cleaned up before clearing the marker. If any cleanup remains incomplete, complete it idempotently before removing the marker. Never clear a marker solely to restore app access.
+
 - [ ] Confirm data export is owner-scoped, includes the user's own private data, excludes invite token hashes, and includes only shared projections the caller is allowed to see.
 - [ ] Define and publish data retention, deletion timelines, backup retention and backup restore/purge behavior. Firebase-managed backups are not yet configured/documented for this project.
 - [ ] Verify privacy policy, terms, data controller/contact details, account deletion instructions and applicable app-store disclosures.
