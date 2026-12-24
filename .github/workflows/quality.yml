@@ -59,8 +59,8 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Temporary Prettier diagnostics
         run: |
-          npx prettier --write docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md
-          git diff -- docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md
+          npx prettier --write docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md docs/RELEASE_READINESS.md
+          git diff -- docs/AGENT_HANDOFF.md docs/DECISIONS.md docs/IMPLEMENTATION_PLAN.md docs/PROGRESS.md docs/RELEASE_READINESS.md
       - name: Check formatting
         run: npm run format:check
       - name: Lint
