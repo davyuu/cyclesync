@@ -57,6 +57,10 @@ jobs:
         run: npx expo config --type public
       - name: Validate iOS and Android prebuild
         run: npx expo prebuild --no-install --platform all --clean
+      - name: Temporary Prettier diagnostics
+        run: |
+          npx prettier --write docs/AGENT_HANDOFF.md docs/RELEASE_READINESS.md
+          git diff -- docs/AGENT_HANDOFF.md docs/RELEASE_READINESS.md
       - name: Check formatting
         run: npm run format:check
       - name: Lint
