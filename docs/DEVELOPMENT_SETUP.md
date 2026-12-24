@@ -68,7 +68,6 @@ GitHub Actions runs these checks plus Expo dependency compatibility and both-pla
 
 Never commit .env, service-account files, OAuth secrets, signing keys, or real cycle/health data. No analytics SDK is included. Production deployment, paid cloud resources, EAS submission and app-store release require explicit owner approval.
 
-
 ## Cycle reminder timing
 
 The daily check-in reminder has its own configurable hour and minute. Predicted-period and estimated fertile-window reminders share a separate time in local device time, defaulting to 09:00. The cycle time controls appear when either cycle reminder is enabled. Existing saved privacy settings without the cycle-time fields are read using the defaults; saving the settings persists the new fields. Web stores preferences but does not support local reminder scheduling.
