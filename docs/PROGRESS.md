@@ -218,3 +218,14 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Node 22 Functions install emits `EBADENGINE` warnings for `@firebase/component@0.7.6`, `@firebase/database@1.1.8`, `@firebase/database-compat@2.1.10` and `@firebase/util@1.15.4`, each declaring Node >=24.12.0. Firebase Admin 14.7 documents support for Node 22+, while Firebase Functions' runtime guide currently lists Node 22 and 20; emulator tests passed on Node 22. Keep the warning visible; do not change runtime or deploy without verifying Firebase's supported runtime matrix.
 - Clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`: root and Functions clean installs; Functions audit/build/tests; production audit gates; Expo compatibility/config/native prebuild; Prettier, ESLint, TypeScript; 26 Jest suites / 146 tests; 20 Firestore rules tests; one Auth + Functions + Firestore Emulator integration suite; web export; 8 Playwright Chromium tests.
 - Next: open PR #13, wait for PR-triggered checks and merge only when green. Continue authenticated browser E2E in M11. Resolve or explicitly accept the root production moderate advisories and engine warnings before production release.
+
+
+## Milestone 12 — Production readiness and lifecycle hardening (in progress)
+
+- Created `milestone/12-production-readiness` from M10-merged `main` so M12 can be reviewed independently while M11 authenticated browser E2E completes.
+- Hardened `deleteMyAccount`: the server-only `accountDeletionJobs/{uid}` lock is no longer deleted before Firebase Auth deletion. It now remains in place if Auth deletion fails and is cleared only after the Auth identity is deleted (or was already absent).
+- Extended Functions emulator integration assertions to verify the deletion lock is absent after successful partner and owner account deletion.
+- Added decision D-022 documenting the fail-closed sequencing and retry behavior.
+- CI for M12 has not yet been run; PR not opened yet.
+- M11 clean CI [#51476913876](https://github.com/davyuu/cyclesync/actions/runs/51476913876) has passed the Functions audit/build, Expo compatibility/config/prebuild, format, lint, typecheck, unit tests, Firestore rules, Functions emulator integration, web export and signed-out Playwright steps. Authenticated browser E2E is currently running; do not claim it has passed until the run completes.
+- Outstanding release checks remain live Google OAuth, deployed Firebase configuration, backup-retention policy, native iOS/Android launch and manual screen-reader/visual QA. No production deployment or paid infrastructure was created.
