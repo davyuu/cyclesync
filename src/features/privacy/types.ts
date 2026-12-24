@@ -36,11 +36,19 @@ export function validatePrivacySettings(input: PrivacySettings): string | null {
     return 'Choose a reminder minute between 0 and 59.';
   }
   if (
-    !Number.isInteger(input.cycleReminderHour) || input.cycleReminderHour < 0 || input.cycleReminderHour > 23
-  ) return 'Choose a cycle reminder hour between 0 and 23.';
+    !Number.isInteger(input.cycleReminderHour) ||
+    input.cycleReminderHour < 0 ||
+    input.cycleReminderHour > 23
+  ) {
+    return 'Choose a cycle reminder hour between 0 and 23.';
+  }
   if (
-    !Number.isInteger(input.cycleReminderMinute) || input.cycleReminderMinute < 0 || input.cycleReminderMinute > 59
-  ) return 'Choose a cycle reminder minute between 0 and 59.';
+    !Number.isInteger(input.cycleReminderMinute) ||
+    input.cycleReminderMinute < 0 ||
+    input.cycleReminderMinute > 59
+  ) {
+    return 'Choose a cycle reminder minute between 0 and 59.';
+  }
   if (
     typeof input.dailyReminderEnabled !== 'boolean' ||
     typeof input.periodReminderEnabled !== 'boolean' ||
