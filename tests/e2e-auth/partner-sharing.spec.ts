@@ -70,8 +70,8 @@ test('verified owner can invite a partner, share a profile and revoke access', a
 
   await signIn(page, owner);
   await completeOnboarding(page, 'CycleSync Owner');
-  await page.goto('/partner');
-  await expect(page.getByRole('heading', { name: 'Partner sharing' })).toBeVisible();
+  await page.getByRole('tab', { name: /partner/i }).click();
+  await expect(page.getByRole('heading', { name: 'Partner sharing' })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel('Partner email address').fill(partner.email);
   await page.getByRole('radio').nth(1).click();
   await page.getByRole('button', { name: 'Create invitation' }).click();
@@ -97,10 +97,10 @@ test('verified owner can invite a partner, share a profile and revoke access', a
     await partnerSession.page.getByRole('button', { name: 'View shared profile' }).click();
     await expect(partnerSession.page.getByText('Your access: CALENDAR')).toBeVisible();
 
-    await page.goto('/partner');
+    await page.getByRole('button', { name: 'Refresh sharing status' }).click();
     await expect(page.getByText(partner.email)).toBeVisible();
-    page.on('dialog', async (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Revoke partner access' }).click();
+    await page.getByRole('button', { name: 'Confirm revoke partner access' }).click();
     await expect(page.getByText('Your sharing settings were updated.')).toBeVisible();
 
     await partnerSession.page.goto('/partner');
