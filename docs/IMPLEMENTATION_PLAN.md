@@ -229,7 +229,6 @@ Acceptance:
 
 Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in hook in production, existing rules and Functions integration suites green. Next add partner invitation/acceptance/revocation browser coverage with the Functions Emulator.
 
-
 ## Milestone 12 — Production readiness and lifecycle hardening
 
 **Branch:** `milestone/12-production-readiness` (based on M10-merged `main`, independent of M11)  
