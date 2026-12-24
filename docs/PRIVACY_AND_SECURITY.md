@@ -94,6 +94,7 @@ Firestore cannot safely redact arbitrary fields from a document based on the rea
 - Remove the deleted account's partner memberships and access.
 - If a partner deletes their account, remove their shares/memberships but do not delete the profile or source data owned by another person.
 - Write a server-only account-deletion job marker before cleanup. Firestore rules must deny affected share/projection reads while the marker exists, even if asynchronous cleanup has not finished.
+- Retain the deletion marker until the Firebase Auth identity has been deleted (or is already absent). If Auth deletion fails transiently, keep the marker fail-closed so the caller can retry without reopening partner projection access.
 - Delete projections while the corresponding share records remain queryable, then delete the share records. This ordering lets retries rediscover projection IDs after partial failure and avoids orphaned projection documents.
 - Handle asynchronous cleanup safely and idempotently; prevent orphaned access during cleanup.
 - Data export must be authenticated and owner-scoped.
