@@ -218,3 +218,21 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Node 22 Functions install emits `EBADENGINE` warnings for `@firebase/component@0.7.6`, `@firebase/database@1.1.8`, `@firebase/database-compat@2.1.10` and `@firebase/util@1.15.4`, each declaring Node >=24.12.0. Firebase Admin 14.7 documents support for Node 22+, while Firebase Functions' runtime guide currently lists Node 22 and 20; emulator tests passed on Node 22. Keep the warning visible; do not change runtime or deploy without verifying Firebase's supported runtime matrix.
 - Clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`: root and Functions clean installs; Functions audit/build/tests; production audit gates; Expo compatibility/config/native prebuild; Prettier, ESLint, TypeScript; 26 Jest suites / 146 tests; 20 Firestore rules tests; one Auth + Functions + Firestore Emulator integration suite; web export; 8 Playwright Chromium tests.
 - Next: open PR #13, wait for PR-triggered checks and merge only when green. Continue authenticated browser E2E in M11. Resolve or explicitly accept the root production moderate advisories and engine warnings before production release.
+
+## Milestone 11 — Authenticated browser E2E (complete)
+
+- Merged PR #14 to `main` at `da3360e778d9bdd8268258fece0d2a2800146a2a`.
+- Clean CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed: 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated owner/partner browser workflows.
+- Authenticated coverage includes onboarding, period create/edit/delete, daily check-in create/delete, partner invitation, acceptance, shared-profile access and revocation.
+- Share listing now uses a deletion-aware authenticated callable; partner revocation uses an accessible inline confirmation.
+- The browser-only E2E sign-in hook is guarded by `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`. No live OAuth or device QA is claimed.
+
+## Milestone 12 — Production readiness and lifecycle hardening (in progress)
+
+- Rebased the M12 work onto M11-merged `main` in `milestone/12-production-readiness-final`.
+- Hardened `deleteMyAccount`: the server-only `accountDeletionJobs/{uid}` lock is retained until Firebase Auth deletion succeeds. A transient Auth deletion failure leaves the lock fail-closed for retry.
+- Extended Functions emulator integration assertions to verify that successful partner and owner deletion removes the marker only after the Auth identity is gone.
+- Added D-022 for deletion-lock sequencing, D-023 for deletion-aware server-side share listing, and `docs/RELEASE_READINESS.md`.
+- The isolated M12 candidate passed clean CI [#51480050571](https://github.com/davyuu/cyclesync/actions/runs/51480050571). The final combined M11+M12 branch is awaiting its own CI run.
+- No production deployment, paid infrastructure or runtime upgrade was created.
+- Remaining external release checks: live Google OAuth, production Firebase configuration/deployment, backup-retention policy, native iOS/Android launch, manual VoiceOver/TalkBack and visual QA, plus review of residual root moderate advisories and Node 22 transitive engine warnings.
