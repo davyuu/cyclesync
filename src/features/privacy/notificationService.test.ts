@@ -1,6 +1,10 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { cancelDailyReminder, syncCycleReminders, syncDailyReminder } from './notificationService';
+import {
+  cancelDailyReminder,
+  syncCycleReminders,
+  syncDailyReminder,
+} from './notificationService';
 import { DEFAULT_PRIVACY_SETTINGS } from './types';
 
 jest.mock('expo-notifications', () => ({
