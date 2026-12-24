@@ -229,18 +229,33 @@ Acceptance:
 
 Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in hook in production, existing rules and Functions integration suites green. Next add partner invitation/acceptance/revocation browser coverage with the Functions Emulator.
 
+## Milestone 12 — Production readiness and lifecycle hardening
+
+**Branch:** milestone/12-production-readiness-final  
+**Status:** Account-deletion recovery hardening merged via PR #16 at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc. Full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed.
+
+- Keep the server-only account-deletion marker until Firebase Auth deletion succeeds. If Auth deletion fails, leave the marker in place to fail closed and allow a retry.
+- Extend Functions emulator lifecycle assertions to verify the marker is cleared only after the Auth identity is absent for both owner and partner deletion.
+- Add docs/RELEASE_READINESS.md to separate automated emulator evidence from live OAuth, Firebase operations, backup retention and native-device release checks.
+- Do not deploy, switch the Functions runtime, or configure paid infrastructure without explicit approval.
+
 ## Milestone 12 — Configurable cycle reminder timing
 
-**Branch:** `milestone/12-cycle-reminder-timing`  
-**Status:** Implementation complete on branch; awaiting full CI and PR review.
+**Branch:** milestone/12-cycle-reminder-timing  
+**Status:** PR #15 is open. Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and the pre-sync PR workflow [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on head 221c955bb323755dc65333278d99a6766507225d. Sync the branch with PR #16, then rerun both workflows before merge.
 
-The Product Spec requires user-configurable reminder enablement and timing. Daily check-in reminders already had an independent local time; period and fertile-window reminders were fixed at 09:00. This milestone adds a shared local time for both cycle-related reminders without changing daily check-in timing.
+- Add owner-configurable cycleReminderHour and cycleReminderMinute, defaulting to 09:00 local device time. Daily check-in reminder timing remains independent.
+- Schedule predicted-period and estimated fertile-window reminders at the selected local time.
+- Normalize older privacy settings documents that do not yet contain the new fields; persist the defaults on the next save.
+- Validate hour (0–23) and minute (0–59) in client code and Firestore rules.
+- Keep notifications local to iOS/Android. Web does not claim local notification support; no push token or server-side notification scheduling is added.
 
-- Add `cycleReminderHour` and `cycleReminderMinute` to owner-only privacy settings, defaulting to 09:00 local time.
-- Expose the time controls only while a period or fertile-window reminder is enabled.
-- Schedule both cycle reminders at the selected local device time.
-- Preserve compatibility with existing documents by falling back to defaults when the new fields are absent.
-- Validate time ranges in client logic and Firestore Security Rules; test valid owner updates and invalid values.
-- No server-side notification infrastructure, push tokens, or sensitive notification payloads are introduced.
+## Milestone 13 — Historical cycle insights
 
-Acceptance: clean CI, unit/service/scheduling tests, Firestore rules tests, and full regression suite. Device delivery, time-zone/DST behavior on real iOS/Android devices, live OAuth, production Firebase and production deployment remain external verification.
+**Status:** Planned; identified during the product-spec audit.
+
+- Surface typical cycle length and period duration from recorded history using the existing cycle engine's observed values.
+- Show a concise recent cycle-history comparison so users can understand variation over time.
+- Clearly distinguish recorded period dates and measured history from predictions and preference-based fallbacks.
+- Avoid overconfident trends when history is sparse or irregular; retain existing confidence language.
+- Add deterministic unit/component tests for no history, one interval, consistent history, irregular history, and outlier handling.
