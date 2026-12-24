@@ -218,7 +218,6 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`: root and Functions clean installs; Functions audit/build/tests; production audit gates; Expo compatibility/config/native prebuild; Prettier, ESLint, TypeScript; 26 Jest suites / 146 tests; 20 Firestore rules tests; one Auth + Functions + Firestore Emulator integration suite; web export; 8 Playwright Chromium tests.
 - Next: open PR #13, wait for PR-triggered checks and merge only when green. Continue authenticated browser E2E in M11. Resolve or explicitly accept the root production moderate advisories and engine warnings before production release.
 
-
 ## Milestone 12 — Configurable cycle reminder timing (in progress)
 
 - Branch: `milestone/12-cycle-reminder-timing`, based on the latest M11 merge on `main`.
