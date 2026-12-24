@@ -2,7 +2,7 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** M11 authenticated browser E2E is merged via [PR #14](https://github.com/davyuu/cyclesync/pull/14) at `da3360e778d9bdd8268258fece0d2a2800146a2a`. M12 account-deletion recovery hardening is merged via [PR #16](https://github.com/davyuu/cyclesync/pull/16) at `fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc`; full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed. M12 configurable cycle reminder timing is in [PR #15](https://github.com/davyuu/cyclesync/pull/15) on `milestone/12-cycle-reminder-timing`; pre-sync push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed. The branch is synced with PR #16 and fresh push/PR CI is running before merge. Functions production audit is clean; root production retains 3 moderate advisories and four Firebase transitive packages declare Node 24.12+ while Functions targets Node 22. Live OAuth, native device launch, manual screen-reader/visual QA, backup-retention configuration and production deployment remain unverified.
+> **Project status:** M11 authenticated browser E2E is merged via [PR #14](https://github.com/davyuu/cyclesync/pull/14). M12 account-deletion recovery hardening and configurable cycle reminder timing are merged via [PR #16](https://github.com/davyuu/cyclesync/pull/16) and [PR #15](https://github.com/davyuu/cyclesync/pull/15), with M12 reminder merge commit `4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e`. M12 full push CI [#51675486753](https://github.com/davyuu/cyclesync/actions/runs/51675486753) and PR CI [#51675494147](https://github.com/davyuu/cyclesync/actions/runs/51675494147) passed. M13 historical cycle insights is in progress on `milestone/13-cycle-history-insights`. Functions production audit is clean; root production retains 3 moderate advisories and four Firebase transitive packages declare Node 24.12+ while Functions targets Node 22. Live OAuth, native device launch, manual screen-reader/visual QA, backup-retention configuration and production deployment remain unverified.
 
 ## Start here
 
@@ -42,7 +42,7 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 9 — UX resilience and accessibility (merged via PR #12)
 - [x] Milestone 10 — Dependency security remediation (merged via PR #13; residual root moderate advisories and Node engine warnings tracked)
 - [x] Milestone 11 — Authenticated browser E2E (merged via PR #14)
-- [x] Milestone 12a — Account-deletion recovery hardening (merged via PR #16)
-- [ ] Milestone 12b — Configurable cycle reminder timing (PR #15; final post-sync CI pending)
+- [x] Milestone 12 — Production readiness and configurable cycle reminders (merged via PR #15; includes PR #16 deletion hardening)
+- [ ] Milestone 13 — Historical cycle insights (in progress)
 
 M9 is merged via PR #12; M10 dependency security remediation is merged via PR #13; M11 authenticated browser E2E is merged via PR #14. M12a account-deletion recovery hardening is merged via PR #16, with clean PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562). M12b adds separate owner-configurable daily and cycle reminder times, with local cycle reminders defaulting to 09:00; PR #15 is undergoing final validation after syncing the branch with PR #16. Root production moderate advisories and Node 22 transitive Firebase engine warnings remain tracked. Live OAuth, manual visual QA, native-device launch, backup retention and production deployment remain outstanding.
