@@ -90,7 +90,6 @@ Dependency upgrades are accepted only when the manifest and exact npm lockfile a
 
 CI must fail when the root or Cloud Functions production dependency graph contains high or critical npm advisories. Moderate advisories remain visible in reports and must be documented with affected paths and release impact; a passing high-severity gate is not a clean audit. Keep Firebase Functions on the currently configured Node 22 runtime until Firebase's official supported runtime matrix and all transitive dependency engine declarations are compatible. Emulator success is useful evidence, but does not substitute for live deployment/runtime verification.
 
-
 ## D-022 — Cycle reminder time is owner-controlled and local
 
 Daily check-in reminder timing remains independent from cycle-related reminders. Predicted-period and estimated fertile-window reminders share a user-configurable local device time, default 09:00. These settings are owner-only in Firestore; client validation and Firestore rules enforce hour 0–23 and minute 0–59. Existing privacy documents without the new fields normalize to the default and are upgraded when the user next saves settings. Scheduling remains local on iOS/Android; web does not claim local notification support. Notification content remains neutral by default.
