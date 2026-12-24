@@ -1,6 +1,6 @@
 # CycleSync — Implementation Plan
 
-Work in small, independently reviewable milestones. Each milestone is a separate branch/PR against the latest implementation checkpoint. Milestones 0–11 are merged; Milestone 12 cycle reminder timing is in progress. Milestones are progress reporting units, **not owner approval gates**. Continue automatically through the sequence unless a real technical, security, product, or access blocker prevents safe progress.
+Work in small, independently reviewable milestones. Each milestone is a separate branch/PR against the latest implementation checkpoint. Milestones are progress reporting units, **not owner approval gates**. Continue automatically through the sequence unless a real technical, security, product, or access blocker prevents safe progress.
 
 ## Workflow for every milestone
 
@@ -219,15 +219,16 @@ Acceptance:
 
 ## Milestone 11 — Authenticated browser E2E
 
-**Branch:** `milestone/11-authenticated-e2e-v2` (branched from M10-merged main)  
-**Status:** In progress. Current CI validation is underway; no authenticated browser E2E pass is claimed yet.
+**Branch:** `milestone/11-authenticated-e2e-v2`  
+**Status:** Complete; merged via PR #14 to `main` at `da3360e778d9bdd8268258fece0d2a2800146a2a`.
 
-- Add a centralized Firestore client that connects to the Firestore Emulator in development when `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` is set; route profile, tracking, privacy and partner-sharing Firestore access through it.
-- Add a browser-only test sign-in hook guarded by both `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`. It uses Firebase Auth Emulator credentials and is not enabled in production.
-- Add a dedicated Playwright config and an Auth + Firestore Emulator E2E scenario for account creation/sign-in, onboarding, period create/edit/delete and daily check-in create/delete.
-- CI invokes the authenticated browser suite inside `firebase emulators:exec --only auth,firestore` after the existing signed-out smoke tests.
+- Centralize emulator-aware Firebase client access and add a browser-only sign-in hook guarded by both `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`.
+- Add authenticated browser coverage for onboarding, period create/edit/delete and daily check-in create/delete.
+- Add partner invitation, acceptance, shared-profile access and revocation coverage against Auth, Firestore and Functions emulators.
+- Move share listing to the authenticated `listShares` callable. It checks account-deletion markers and returns only the metadata required by the client.
+- Replace browser-dependent revoke alerts with an accessible inline confirmation.
 
-Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in hook in production, existing rules and Functions integration suites green. Next add partner invitation/acceptance/revocation browser coverage with the Functions Emulator.
+Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/actions/runs/51480260049) passed on `20d9d60ab2da0e32d2ada33ab12cb5a1afabfd94`: 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out Playwright tests and 2 authenticated browser workflows. Functions audit/build, Expo validation/prebuild, Prettier, ESLint, TypeScript and web export passed. No live OAuth, native-device or production Firebase verification is claimed.
 
 ## Milestone 12 — Production readiness and lifecycle hardening
 
@@ -242,7 +243,7 @@ Acceptance: clean CI, authenticated workflow tests passing, no E2E-only sign-in 
 ## Milestone 12 — Configurable cycle reminder timing
 
 **Branch:** milestone/12-cycle-reminder-timing  
-**Status:** PR #15 is open. Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and the pre-sync PR workflow [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on head 221c955bb323755dc65333278d99a6766507225d. Sync the branch with PR #16, then rerun both workflows before merge.
+**Status:** PR #15 is open. Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and the pre-sync PR workflow [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on head 221c955bb323755dc65333278d99a6766507225d. The branch is synced with PR #16 using merge commit 97f1e6e19e6b79164c017e977d214af5d74029eb; fresh CI is running before merge.
 
 - Add owner-configurable cycleReminderHour and cycleReminderMinute, defaulting to 09:00 local device time. Daily check-in reminder timing remains independent.
 - Schedule predicted-period and estimated fertile-window reminders at the selected local time.
