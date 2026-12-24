@@ -218,11 +218,22 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Clean full CI [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) passed on `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`: root and Functions clean installs; Functions audit/build/tests; production audit gates; Expo compatibility/config/native prebuild; Prettier, ESLint, TypeScript; 26 Jest suites / 146 tests; 20 Firestore rules tests; one Auth + Functions + Firestore Emulator integration suite; web export; 8 Playwright Chromium tests.
 - Next: open PR #13, wait for PR-triggered checks and merge only when green. Continue authenticated browser E2E in M11. Resolve or explicitly accept the root production moderate advisories and engine warnings before production release.
 
-## Milestone 12 — Configurable cycle reminder timing (in progress)
+## Milestone 12a — Account-deletion recovery hardening (complete)
 
-- Branch: `milestone/12-cycle-reminder-timing`, based on the latest M11 merge on `main`.
-- Adds owner preferences `cycleReminderHour` and `cycleReminderMinute`, defaulting to 09:00 local device time. Daily check-in time remains independent.
-- Period and fertile-window reminders use the configured local time rather than a hard-coded 09:00. The settings screen exposes the cycle time only when at least one cycle reminder is enabled.
-- Existing saved settings remain readable: missing new fields fall back to the defaults. Saving settings writes the new fields.
-- Validation covers 0–23 hours and 0–59 minutes in the client and Firestore rules. Rules tests cover owner-only access and invalid cycle reminder time rejection.
-- Automated validation is pending the latest branch CI run. No device notification delivery or manual iOS/Android testing is claimed.
+- Merged PR #16 to main at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc.
+- Kept the server-only accountDeletionJobs/{uid} marker until Firebase Auth deletion succeeds (or the Auth identity is already absent). A transient Auth deletion failure retains the fail-closed marker so the caller can retry.
+- Extended Functions Auth/Firestore/Functions Emulator lifecycle assertions for both partner and owner deletion, verifying the marker is removed only after the Auth identity is gone.
+- Full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed. No live production Firebase or device testing is claimed.
+
+## Milestone 12b — Configurable cycle reminder timing (PR #15)
+
+- Branch: milestone/12-cycle-reminder-timing; pre-sync head: 221c955bb323755dc65333278d99a6766507225d.
+- Added separate owner-only cycle reminder hour/minute preferences, default 09:00 local device time; daily check-in reminder time remains independent.
+- Period and estimated fertile-window reminders schedule at the configured local time. Existing privacy settings documents missing the new fields normalize to defaults.
+- Added client validation, Firestore rules validation, and unit/service/scheduling/rules tests.
+- Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and pre-sync PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on the pre-sync head. The branch is being synced with PR #16; fresh CI is required before merge.
+- No live iOS/Android notification delivery, daylight-saving, or timezone transition testing is claimed. Web does not claim local reminder support.
+
+## Next product milestone — Historical cycle insights
+
+The product spec calls for cycle-length and period-duration summaries plus simple recent trends. The cycle engine already calculates observed cycle and period lengths, but the calendar UI does not yet surface a concise historical summary. Implement this using the existing engine outputs, with clear distinction between observed records and predictions.
