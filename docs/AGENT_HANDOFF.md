@@ -276,7 +276,6 @@ Current latest M11 CI run is being validated after one Prettier-only correction 
 
 Next: finish M11 CI, fix any failing authenticated browser assertions or emulator wiring, then add partner invitation/acceptance/revocation browser coverage with Functions Emulator. No live Google OAuth, deployed Firebase, native simulator/device QA, screen-reader visual QA, production deployment or app-store submission has been performed. No paid infrastructure was created.
 
-
 ## Latest handoff checkpoint — M11 authenticated E2E in CI; M12 lifecycle hardening started (2026-12-24)
 
 M10 remains merged via PR #13. M11 PR #14 is open as a draft from `milestone/11-authenticated-e2e-v2` at `e909e7a219cf46873d5cd04405814ac0b2350657`. Current clean PR CI [#51476913876](https://github.com/davyuu/cyclesync/actions/runs/51476913876) has passed Functions production audit/build/tests, production advisory gates, Expo dependency/config/native prebuild, formatting, lint, typecheck, unit tests, Firestore rules, Functions Auth+Firestore emulator integration, web export and signed-out Playwright. The authenticated Playwright workflow is the current in-progress step. Earlier M11 run [#51475096983](https://github.com/davyuu/cyclesync/actions/runs/51475096983) failed; it must not be treated as the current result. Do not merge PR #14 until the latest clean run completes and authenticated tests pass. If it fails, retrieve the authenticated E2E logs and fix the underlying emulator/auth/navigation issue rather than relaxing meaningful assertions.
@@ -286,6 +285,7 @@ M11 code includes centralized emulator-aware Firestore access, development-only 
 M12 branch `milestone/12-production-readiness` is based on M10-merged main and is independent of M11. It changes `functions/src/index.ts` so the server-only account-deletion marker remains until Firebase Auth deletion succeeds. A transient Auth deletion failure therefore leaves the marker in place and partner projection reads fail closed; retry can continue cleanup. `functions/src/integration.test.ts` asserts that successful owner and partner deletion leaves no marker after the Auth identity is gone. Decision D-022 records the invariant. M12 CI has not yet run and no PR has been opened.
 
 Next actions:
+
 1. Finish current M11 CI [#51476913876](https://github.com/davyuu/cyclesync/actions/runs/51476913876). Inspect authenticated Playwright logs. If green, update docs and merge PR #14 only after checking PR status and all required checks.
 2. Run M12 CI after pushing the current branch changes. Fix any emulator integration regressions; open PR #15 only after local source review and green CI.
 3. Finish M12 release-readiness audit: verify export/deletion behavior, privacy defaults and partner lifecycle; document exact remaining root moderate advisories and Node engine mismatch; define Firebase backup retention and recovery requirements.
