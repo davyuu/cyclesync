@@ -19,6 +19,8 @@ export async function getPrivacySettings(uid: string): Promise<PrivacySettings> 
     dailyReminderMinute: Number.isInteger(data.dailyReminderMinute)
       ? data.dailyReminderMinute
       : DEFAULT_PRIVACY_SETTINGS.dailyReminderMinute,
+    cycleReminderHour: Number.isInteger(data.cycleReminderHour) ? data.cycleReminderHour : DEFAULT_PRIVACY_SETTINGS.cycleReminderHour,
+    cycleReminderMinute: Number.isInteger(data.cycleReminderMinute) ? data.cycleReminderMinute : DEFAULT_PRIVACY_SETTINGS.cycleReminderMinute,
     periodReminderEnabled: data.periodReminderEnabled === true,
     fertileWindowReminderEnabled: data.fertileWindowReminderEnabled === true,
     neutralNotificationContent: data.neutralNotificationContent !== false,
