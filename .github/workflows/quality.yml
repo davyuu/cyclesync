@@ -59,8 +59,8 @@ jobs:
         run: npx expo prebuild --no-install --platform all --clean
       - name: Temporary Prettier diagnostics
         run: |
-          npx prettier --write src/features/partnerSharing/shareService.test.ts
-          git diff -- src/features/partnerSharing/shareService.test.ts
+          npx prettier --write "app/(tabs)/partner.tsx" tests/e2e-auth/partner-sharing.spec.ts
+          git diff -- "app/(tabs)/partner.tsx" tests/e2e-auth/partner-sharing.spec.ts
       - name: Check formatting
         run: npm run format:check
       - name: Lint
