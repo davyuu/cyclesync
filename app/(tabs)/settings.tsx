@@ -319,7 +319,8 @@ export default function SettingsScreen() {
                 onValueChange={(value) => updatePrivacy('fertileWindowReminderEnabled', value)}
               />
             </View>
-            {privacySettings.periodReminderEnabled || privacySettings.fertileWindowReminderEnabled ? (
+            {privacySettings.periodReminderEnabled ||
+            privacySettings.fertileWindowReminderEnabled ? (
               <>
                 <Text style={styles.label}>Cycle reminder time (local device time)</Text>
                 <View style={styles.timeRow}>
