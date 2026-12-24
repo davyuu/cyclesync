@@ -8,9 +8,10 @@ A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Androi
 
 1. Read [Agent handoff](docs/AGENT_HANDOFF.md).
 2. Read [Product specification](docs/PRODUCT_SPEC.md) and [Privacy and security](docs/PRIVACY_AND_SECURITY.md).
-3. Read [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [Implementation plan](docs/IMPLEMENTATION_PLAN.md).
-4. Check [Progress](docs/PROGRESS.md) and [Decision log](docs/DECISIONS.md).
-5. Follow [Local development setup](docs/DEVELOPMENT_SETUP.md).
+3. Review the [Release-readiness checklist](docs/RELEASE_READINESS.md).
+4. Read [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [Implementation plan](docs/IMPLEMENTATION_PLAN.md).
+5. Check [Progress](docs/PROGRESS.md) and [Decision log](docs/DECISIONS.md).
+6. Follow [Local development setup](docs/DEVELOPMENT_SETUP.md).
 
 ## Principles
 
