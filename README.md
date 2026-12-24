@@ -2,15 +2,16 @@
 
 A privacy-first menstrual cycle tracking and partner-sharing app for iOS, Android, and web.
 
-> **Project status:** Milestones 7–11 are merged to `main`; Milestone 11 merged via PR #14 at `da3360e778d9bdd8268258fece0d2a2800146a2a`. Post-merge CI [#51481430684](https://github.com/davyuu/cyclesync/actions/runs/51481430684) passed with 27 Jest suites / 149 tests, 20 Firestore rules tests, Auth/Functions/Firestore Emulator lifecycle integration, 8 signed-out and 2 authenticated Playwright workflows, Functions audit/build, Expo compatibility/config/native prebuild, formatting, lint, typecheck and web export. Functions production dependencies audit clean; root production retains 3 moderate advisories and four transitive Firebase packages declare Node 24.12+ while Functions targets Node 22. Milestone 12 adds configurable local timing for period/fertile-window reminders. Live OAuth, native device launch, manual screen-reader/visual QA and production deployment remain unverified.
+> **Project status:** M11 authenticated browser E2E is merged via [PR #14](https://github.com/davyuu/cyclesync/pull/14) at `da3360e778d9bdd8268258fece0d2a2800146a2a`. M12 account-deletion recovery hardening is merged via [PR #16](https://github.com/davyuu/cyclesync/pull/16) at `fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc`; full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed. M12 configurable cycle reminder timing is in [PR #15](https://github.com/davyuu/cyclesync/pull/15) on `milestone/12-cycle-reminder-timing`; pre-sync push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed. The branch is being synced with PR #16 before final validation. Functions production audit is clean; root production retains 3 moderate advisories and four Firebase transitive packages declare Node 24.12+ while Functions targets Node 22. Live OAuth, native device launch, manual screen-reader/visual QA, backup-retention configuration and production deployment remain unverified.
 
 ## Start here
 
 1. Read [Agent handoff](docs/AGENT_HANDOFF.md).
 2. Read [Product specification](docs/PRODUCT_SPEC.md) and [Privacy and security](docs/PRIVACY_AND_SECURITY.md).
-3. Read [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [Implementation plan](docs/IMPLEMENTATION_PLAN.md).
-4. Check [Progress](docs/PROGRESS.md) and [Decision log](docs/DECISIONS.md).
-5. Follow [Local development setup](docs/DEVELOPMENT_SETUP.md).
+3. Review the [Release-readiness checklist](docs/RELEASE_READINESS.md).
+4. Read [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md) and [Implementation plan](docs/IMPLEMENTATION_PLAN.md).
+5. Check [Progress](docs/PROGRESS.md) and [Decision log](docs/DECISIONS.md).
+6. Follow [Local development setup](docs/DEVELOPMENT_SETUP.md).
 
 ## Principles
 
@@ -41,6 +42,7 @@ Expo SDK 58, React Native 0.88, React 19.3, React Native Web 0.21, TypeScript, E
 - [x] Milestone 9 — UX resilience and accessibility (merged via PR #12)
 - [x] Milestone 10 — Dependency security remediation (merged via PR #13; residual root moderate advisories and Node engine warnings tracked)
 - [x] Milestone 11 — Authenticated browser E2E (merged via PR #14)
-- [ ] Milestone 12 — Cycle reminder timing (in progress)
+- [x] Milestone 12a — Account-deletion recovery hardening (merged via PR #16)
+- [ ] Milestone 12b — Configurable cycle reminder timing (PR #15; final post-sync CI pending)
 
-M9 is merged via PR #12. Clean final-head CI passed with 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build, Expo prebuild, lint/typecheck/format and web export. M10 is merged via PR #13. Functions production audit is clean; root moderate advisories and Node 22 transitive engine warnings remain tracked in D-016. M11 added authenticated emulator-backed owner onboarding/tracking and partner invitation/acceptance/revocation browser coverage. M12 is adding configurable local timing for cycle reminders. See [Progress](docs/PROGRESS.md) and [Agent handoff](docs/AGENT_HANDOFF.md). Live OAuth, manual visual QA, native device launch and production deployment remain outstanding.
+M9 is merged via PR #12; M10 dependency security remediation is merged via PR #13; M11 authenticated browser E2E is merged via PR #14. M12a account-deletion recovery hardening is merged via PR #16, with clean PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562). M12b adds separate owner-configurable daily and cycle reminder times, with local cycle reminders defaulting to 09:00; PR #15 is undergoing final validation after syncing the branch with PR #16. Root production moderate advisories and Node 22 transitive Firebase engine warnings remain tracked. Live OAuth, manual visual QA, native-device launch, backup retention and production deployment remain outstanding.
