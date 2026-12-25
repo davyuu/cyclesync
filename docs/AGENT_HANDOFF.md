@@ -338,13 +338,25 @@ No manual browser visual QA, native device launch, screen-reader test, live OAut
 
 ## Latest checkpoint — 2026-12-25
 
-M13 historical cycle insights is merged to `main` via PR #17 at `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`. Push CI #51677370048 and PR validation CI #51710891691 passed. The calendar history card separates recorded intervals and completed-period durations from predictions.
+M13 historical cycle insights is merged to `main` via PR #17 at
+`8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`. Push CI #51677370048 and PR validation CI
+#51710891691 passed. The calendar history card separates recorded intervals and completed-period
+durations from predictions.
 
-M14 is underway on `milestone/14-daily-log-edit-flow`, based on that merge commit. The daily check-in form now has explicit edit mode, an Update action, and Cancel edit. The date is locked while editing because the Firestore document ID is derived from owner and date; changing it in place would otherwise create a second record and leave the original. Authenticated E2E now verifies editing the mood and private note, persistence after reload, cancel behavior, and deletion.
+M14 is underway on `milestone/14-daily-log-edit-flow`, based on that merge commit. The daily
+check-in form now has explicit edit mode, an Update action, and Cancel edit. The date is locked
+while editing because the Firestore document ID is derived from owner and date; changing it in
+place would otherwise create a second record and leave the original. Authenticated E2E now
+verifies editing the mood and private note, persistence after reload, cancel behavior, and deletion.
 
 Next actions:
+
 1. Inspect the branch diff and run full push CI; fix all failures.
 2. Open PR #18 after push CI passes; wait for PR validation and merge only when green.
-3. Continue with the next product-spec gap after M14, keeping release blockers and manual checks explicit.
+3. Continue with the next product-spec gap after M14, keeping release blockers and manual checks
+   explicit.
 
-Outstanding release checks remain live Google OAuth, production Firebase configuration/deployment, backup retention, native-device launch, manual responsive/accessibility QA, notification delivery/time-zone behavior, and the documented root moderate dependency advisories / Node engine mismatch. Do not deploy or incur paid infrastructure without explicit authorization.
+Outstanding release checks remain live Google OAuth, production Firebase configuration/deployment,
+backup retention, native-device launch, manual responsive/accessibility QA, notification
+delivery/time-zone behavior, and the documented root moderate dependency advisories / Node engine
+mismatch. Do not deploy or incur paid infrastructure without explicit authorization.
