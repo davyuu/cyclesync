@@ -270,9 +270,15 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 **Branch:** `milestone/14-daily-log-edit-flow`  
 **Status:** In progress.
 
-- Make the daily check-in form explicitly distinguish create from edit mode, with a clear update action and cancel-edit path.
-- Keep the date fixed while editing because daily log documents use deterministic owner/date IDs; this avoids silently creating a second record while leaving the original behind.
-- Verify that editing updates shared daily-log fields and separately stored private details, and that cancel exits edit mode without saving.
-- Extend authenticated browser E2E to cover update, private-note persistence, cancel, and delete after editing.
-- Preserve owner-only private detail storage and the existing transaction-based write path. Do not weaken Firestore rules.
-- Run the complete CI workflow and emulator-backed authenticated E2E before merge; no manual device validation is claimed.
+- Make the daily check-in form explicitly distinguish create from edit mode, with a clear update
+  action and cancel-edit path.
+- Keep the date fixed while editing because daily log documents use deterministic owner/date IDs;
+  this avoids silently creating a second record while leaving the original behind.
+- Verify that editing updates shared daily-log fields and separately stored private details, and that
+  cancel exits edit mode without saving.
+- Extend authenticated browser E2E to cover update, private-note persistence, cancel, and delete
+  after editing.
+- Preserve owner-only private detail storage and the existing transaction-based write path. Do not
+  weaken Firestore rules.
+- Run the complete CI workflow and emulator-backed authenticated E2E before merge; no manual
+  device validation is claimed.
