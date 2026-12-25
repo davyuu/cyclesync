@@ -256,8 +256,13 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 
 ## Milestone 14 — Daily check-in edit-flow hardening (in progress)
 
-- Branch: `milestone/14-daily-log-edit-flow`, based on M13 merge commit `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`.
+- Branch: `milestone/14-daily-log-edit-flow`, based on M13 merge commit
+  `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`.
 - Added explicit edit mode and an update action to the daily check-in form, with a cancel-edit path.
-- The date is locked while editing because daily logs use deterministic owner/date document IDs; this prevents a date change from accidentally creating a new document and leaving the original entry behind.
-- Authenticated browser E2E now covers updating mood and separately stored private notes, verifying the updated summary and persisted private note, cancelling edit mode, and deleting the entry.
-- Full branch CI and PR validation are pending. No native-device or manual accessibility validation is claimed.
+- The date is locked while editing because daily logs use deterministic owner/date document IDs;
+  this prevents a date change from accidentally creating a new document and leaving the original
+  entry behind.
+- Authenticated browser E2E now covers updating mood and separately stored private notes, verifying
+  the updated summary and persisted private note, cancelling edit mode, and deleting the entry.
+- Full branch CI and PR validation are pending. No native-device or manual accessibility
+  validation is claimed.
