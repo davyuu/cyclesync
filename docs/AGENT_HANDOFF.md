@@ -312,3 +312,25 @@ Next actions:
 5. Do not deploy, upgrade the Functions runtime, or create paid infrastructure without explicit user authorization.
 
 No live OAuth, production Firebase deployment, native-device launch, manual screen-reader QA or notification delivery test has been performed.
+
+## Latest handoff checkpoint — M12 merged; M13 historical cycle insights in progress (2026-12-24)
+
+**Default branch:** main  
+**Latest merged commit:** 4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e (PR #15)  
+**M13 branch:** milestone/13-cycle-history-insights
+
+M12 is complete on main. PR #16 merged account-deletion recovery hardening at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc. PR #15 merged configurable cycle reminder timing at 4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e. Final push CI [#51675486753](https://github.com/davyuu/cyclesync/actions/runs/51675486753) and final PR CI [#51675494147](https://github.com/davyuu/cyclesync/actions/runs/51675494147) both passed.
+
+M13 adds date-associated observed cycle intervals and completed-period durations to the cycle engine without changing the existing observed length arrays or prediction calculations. The calendar now has a Recorded cycle history card with typical observed cycle and period lengths, recent recorded cycle intervals, completed period durations, and a recent observed cycle-length range. It does not include future predictions in historical summaries. Empty states distinguish insufficient cycle history from missing completed-period end dates.
+
+The branch was created from the final M12 feature head and synced with the M12 squash merge using a merge commit. Engine tests cover empty history, normal intervals/durations, and invalid short gaps. The first CI run on the pre-sync head is not the final evidence; inspect fresh branch CI after the documentation updates in this checkpoint. The latest branch head can be read directly from GitHub.
+
+Next actions:
+
+1. Wait for the fresh full CI run on milestone/13-cycle-history-insights; fix formatting, type, unit, emulator, export or E2E failures rather than weakening checks.
+2. Expand tests for sparse and irregular history, outlier handling, and ongoing periods if coverage review finds gaps.
+3. Review the calendar history card for responsive layout, accessible labels, and clear recorded-versus-estimated language.
+4. Open the M13 pull request only after push CI is green; wait for PR CI and merge when it passes.
+5. Continue the product-spec audit for remaining usability, localization, native configuration and release-readiness gaps.
+
+No manual browser visual QA, native device launch, screen-reader test, live OAuth or notification delivery test has been performed.

@@ -21,6 +21,8 @@ describe('calculateCycleInsights', () => {
     expect(result.nextPeriodDate).toBeNull();
     expect(result.confidence).toBe('none');
     expect(result.isUsingPreferenceFallback).toBe(true);
+    expect(result.observedCycles).toEqual([]);
+    expect(result.observedPeriodDurations).toEqual([]);
   });
 
   it('uses the onboarding last-period date and configured cycle length as a low-confidence fallback', () => {
@@ -50,6 +52,17 @@ describe('calculateCycleInsights', () => {
     expect(result.observedCycleLengths).toEqual([28, 28, 28]);
     expect(result.typicalCycleLength).toBe(28);
     expect(result.typicalPeriodLength).toBe(5);
+    expect(result.observedCycles).toEqual([
+      { startDate: '2025-12-01', nextStartDate: '2025-12-29', lengthDays: 28 },
+      { startDate: '2025-12-29', nextStartDate: '2026-01-26', lengthDays: 28 },
+      { startDate: '2026-01-26', nextStartDate: '2026-02-23', lengthDays: 28 },
+    ]);
+    expect(result.observedPeriodDurations).toEqual([
+      { id: 'p1', startDate: '2025-12-01', endDate: '2025-12-05', lengthDays: 5 },
+      { id: 'p2', startDate: '2025-12-29', endDate: '2026-01-02', lengthDays: 5 },
+      { id: 'p3', startDate: '2026-01-26', endDate: '2026-01-30', lengthDays: 5 },
+      { id: 'p4', startDate: '2026-02-23', endDate: '2026-02-27', lengthDays: 5 },
+    ]);
     expect(result.nextPeriodDate).toBe('2026-03-23');
     expect(result.estimatedOvulationDate).toBe('2026-03-09');
     expect(result.fertileWindow).toEqual({ start: '2026-03-04', end: '2026-03-10' });
@@ -90,6 +103,9 @@ describe('calculateCycleInsights', () => {
     });
     expect(result.actualPeriods.map((item) => item.id)).toEqual(['a', 'too-close', 'b']);
     expect(result.observedCycleLengths).toEqual([19]);
+    expect(result.observedCycles).toEqual([
+      { startDate: '2026-01-10', nextStartDate: '2026-01-29', lengthDays: 19 },
+    ]);
   });
 
   it('filters a single extreme outlier when enough history exists', () => {
