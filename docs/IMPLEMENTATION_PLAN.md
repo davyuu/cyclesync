@@ -243,7 +243,7 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 ## Milestone 12 — Configurable cycle reminder timing
 
 **Branch:** milestone/12-cycle-reminder-timing  
-**Status:** PR #15 is open. Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and the pre-sync PR workflow [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on head 221c955bb323755dc65333278d99a6766507225d. The branch is synced with PR #16 using merge commit 97f1e6e19e6b79164c017e977d214af5d74029eb; fresh CI is running before merge.
+**Status:** Merged via PR #15 at `4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e`. Final push CI [#51675486753](https://github.com/davyuu/cyclesync/actions/runs/51675486753) and PR CI [#51675494147](https://github.com/davyuu/cyclesync/actions/runs/51675494147) passed.
 
 - Add owner-configurable cycleReminderHour and cycleReminderMinute, defaulting to 09:00 local device time. Daily check-in reminder timing remains independent.
 - Schedule predicted-period and estimated fertile-window reminders at the selected local time.
@@ -254,7 +254,7 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 ## Milestone 13 — Historical cycle insights
 
 **Branch:** milestone/13-cycle-history-insights  
-**Status:** In progress; initial implementation and engine tests are committed. Fresh CI is running on the branch after syncing with M12.
+**Status:** Merged via PR #17 at `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`. Push CI [#51677370048](https://github.com/davyuu/cyclesync/actions/runs/51677370048) and PR validation CI [#51710891691](https://github.com/davyuu/cyclesync/actions/runs/51710891691) passed.
 
 - Expose date-associated observed cycle intervals from the existing validated period records, preserving the current observedCycleLengths output and prediction calculations.
 - Expose date-associated completed-period durations, preserving the current observedPeriodLengths output and excluding ongoing or invalid durations.
@@ -263,3 +263,16 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 - Provide clear empty states for no intervals and no completed periods; avoid interpreting a single interval as a trend.
 - Test empty history, normal history, invalid short gaps, outlier behavior, and completed versus ongoing period records.
 - Complete responsive and accessibility review; do not claim device or screen-reader validation unless actually performed.
+
+
+## Milestone 14 — Daily check-in edit-flow hardening
+
+**Branch:** `milestone/14-daily-log-edit-flow`  
+**Status:** In progress.
+
+- Make the daily check-in form explicitly distinguish create from edit mode, with a clear update action and cancel-edit path.
+- Keep the date fixed while editing because daily log documents use deterministic owner/date IDs; this avoids silently creating a second record while leaving the original behind.
+- Verify that editing updates shared daily-log fields and separately stored private details, and that cancel exits edit mode without saving.
+- Extend authenticated browser E2E to cover update, private-note persistence, cancel, and delete after editing.
+- Preserve owner-only private detail storage and the existing transaction-based write path. Do not weaken Firestore rules.
+- Run the complete CI workflow and emulator-backed authenticated E2E before merge; no manual device validation is claimed.
