@@ -42,6 +42,7 @@ export default function TrackingScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
+  const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const gridDates = useMemo(() => getMonthGridDates(monthDate), [monthDate]);
 
   const reload = useCallback(async () => {
@@ -105,7 +106,8 @@ export default function TrackingScreen() {
     try {
       await saveDailyLog(user.uid, form);
       await reload();
-      setSavedMessage('Your daily check-in was saved.');
+      setSavedMessage(editingLogId ? 'Your daily check-in was updated.' : 'Your daily check-in was saved.');
+      setEditingLogId(null);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Unable to save this check-in.');
     } finally {
@@ -120,6 +122,7 @@ export default function TrackingScreen() {
     try {
       await deleteDailyLog(user.uid, log.id);
       if (form.date === log.date) setForm(emptyDailyLog(log.date));
+      if (editingLogId === log.id) setEditingLogId(null);
       await reload();
     } catch (deleteError) {
       setError(
@@ -143,6 +146,14 @@ export default function TrackingScreen() {
       privateNotes: log.privateNotes,
       sexualActivity: log.sexualActivity,
     });
+    setEditingLogId(log.id);
+    setSavedMessage(null);
+    setError(null);
+  };
+
+  const cancelEdit = () => {
+    setForm(emptyDailyLog(today));
+    setEditingLogId(null);
     setSavedMessage(null);
     setError(null);
   };
@@ -169,17 +180,21 @@ export default function TrackingScreen() {
 
         <Card>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
-            Your entry
+            {editingLogId ? 'Edit your entry' : 'Your entry'}
           </Text>
           <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
           <TextInput
             accessibilityLabel="Daily log date"
             autoCapitalize="none"
+            editable={!editingLogId}
             onChangeText={updateDate}
             placeholder="YYYY-MM-DD"
             style={styles.input}
             value={form.date}
           />
+          {editingLogId ? (
+            <Text style={styles.helper}>The date stays fixed while editing so this entry keeps its saved date.</Text>
+          ) : null}
 
           <Text style={styles.label}>Flow</Text>
           <View style={styles.chips}>
@@ -320,8 +335,20 @@ export default function TrackingScreen() {
             onPress={() => void submit()}
             style={styles.primaryButton}
           >
-            <Text style={styles.primaryButtonText}>{saving ? 'Saving…' : 'Save check-in'}</Text>
+            <Text style={styles.primaryButtonText}>
+              {saving ? 'Saving…' : editingLogId ? 'Update check-in' : 'Save check-in'}
+            </Text>
           </Pressable>
+          {editingLogId ? (
+            <Pressable
+              accessibilityRole="button"
+              disabled={saving}
+              onPress={cancelEdit}
+              style={styles.retryButton}
+            >
+              <Text style={styles.retryText}>Cancel edit</Text>
+            </Pressable>
+          ) : null}
           {savedMessage ? <Text style={styles.success}>{savedMessage}</Text> : null}
           {error ? (
             <Text accessibilityRole="alert" style={styles.error}>
