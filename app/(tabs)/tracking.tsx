@@ -106,7 +106,9 @@ export default function TrackingScreen() {
     try {
       await saveDailyLog(user.uid, form);
       await reload();
-      setSavedMessage(editingLogId ? 'Your daily check-in was updated.' : 'Your daily check-in was saved.');
+      setSavedMessage(
+        editingLogId ? 'Your daily check-in was updated.' : 'Your daily check-in was saved.',
+      );
       setEditingLogId(null);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Unable to save this check-in.');
@@ -193,7 +195,9 @@ export default function TrackingScreen() {
             value={form.date}
           />
           {editingLogId ? (
-            <Text style={styles.helper}>The date stays fixed while editing so this entry keeps its saved date.</Text>
+            <Text style={styles.helper}>
+              The date stays fixed while editing so this entry keeps its saved date.
+            </Text>
           ) : null}
 
           <Text style={styles.label}>Flow</Text>
