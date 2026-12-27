@@ -2,7 +2,7 @@
 
 This checklist separates automated evidence from production operations and manual device validation. A green emulator suite is not evidence that live OAuth, production Firebase, backup retention, or native-device behavior is ready.
 
-**Current state (2026-12-24):** M11 is merged via PR #14. M12 account-deletion recovery hardening is merged via PR #16 at `fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc`; configurable cycle reminder timing is merged via PR #15 at `4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e`. Final push CI [#51675486753](https://github.com/davyuu/cyclesync/actions/runs/51675486753) and PR CI [#51675494147](https://github.com/davyuu/cyclesync/actions/runs/51675494147) passed. M13 historical cycle insights is under implementation and is not yet merged. No production Firebase deployment, paid infrastructure, app-store submission, or live OAuth verification has been performed.
+**Current state (2026-12-25):** M11 and M12 are merged. M13 historical cycle insights is merged via PR #17 at `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`; push CI [#51677370048](https://github.com/davyuu/cyclesync/actions/runs/51677370048) and PR validation CI [#51710891691](https://github.com/davyuu/cyclesync/actions/runs/51710891691) passed. M14 daily check-in edit-flow hardening is in progress. No production Firebase deployment, paid infrastructure, app-store submission, or live OAuth verification has been performed.
 
 ## Automated evidence
 

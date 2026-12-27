@@ -114,8 +114,8 @@ Do not deploy Firebase, configure paid services, or submit apps to stores withou
 
 ## Latest handoff checkpoint — 2026-12-23
 
-Current working branch: `milestone/07-final-qa`  
-Latest validated commit: `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`  
+Current working branch: `milestone/07-final-qa`
+Latest validated commit: `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`
 Latest green full CI before the final Node-version split: [Quality checks run #51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223). Current branch includes a further CI refinement to run app checks on Node 24.12.0 and Functions checks on Node 22; that new head must pass before merge.
 
 The earlier CI failure was not a formatting failure after all: after the temporary formatting step, Prettier, lint and typecheck passed, but Jest discovered `tests/e2e/routing.spec.ts` and failed because Playwright's runner was invoked inside Jest. Fixed by excluding `/tests/e2e/` in `jest.config.js`.
@@ -188,7 +188,7 @@ Latest M7 validation: [PR run #51407515755](https://github.com/davyuu/cyclesync/
 
 ## Latest handoff checkpoint — Milestone 9 UX resilience (2026-12-23)
 
-Current branch: `milestone/09-ux-resilience`  
+Current branch: `milestone/09-ux-resilience`
 Base/main checkpoint: `92a1b23fc2a54a1268f910bdc1457086db8eeb8f` (M8 merge from PR #11). M9 is an accessibility and UX resilience pass.
 
 M9 implementation includes WCAG AA theme text contrast tests and adjusted colors; keyboard-focus and 320px responsive sign-in E2E checks; accessible headings, labels, tabs and improved touch targets; retryable profile/calendar/tracking load errors; asynchronous data loading effects with cleanup; scrollable Settings; and improved calendar day labels/selection semantics.
@@ -240,8 +240,8 @@ Not performed: live Google OAuth, deployed Firebase, manual screen-reader/visual
 
 ## Latest handoff checkpoint — M10 dependency remediation validated (2026-12-23)
 
-Branch: `milestone/10-dependency-security`  
-Latest validated head: `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`  
+Branch: `milestone/10-dependency-security`
+Latest validated head: `eb3f1b099cecc3c7db428c3059e4e202a250a1d5`
 Clean full CI: [#51441386079](https://github.com/davyuu/cyclesync/actions/runs/51441386079) — passed.
 
 M10 implementation:
@@ -278,8 +278,8 @@ Next: finish M11 CI, fix any failing authenticated browser assertions or emulato
 
 ## Latest handoff checkpoint — M11 merged; M12 cycle reminder timing in progress (2026-12-24)
 
-**Default branch:** `main`  
-**Latest merged commit:** `da3360e778d9bdd8268258fece0d2a2800146a2a`  
+**Default branch:** `main`
+**Latest merged commit:** `da3360e778d9bdd8268258fece0d2a2800146a2a`
 **Latest green main CI:** [#51481430684](https://github.com/davyuu/cyclesync/actions/runs/51481430684).
 
 Milestone 11 is merged via PR #14. It adds authenticated emulator-backed Playwright coverage for owner onboarding/period/daily tracking and partner invitation/acceptance/shared-profile/revocation. The clean PR workflow passed 27 Jest suites / 149 unit tests, 20 Firestore rules tests, Auth + Functions + Firestore Emulator lifecycle integration, 8 signed-out and 2 authenticated browser workflows, Functions build/audit, Expo config/prebuild, formatting, lint, typecheck and web export. No live OAuth, deployed Firebase, native-device launch or manual screen-reader QA is claimed.
@@ -292,9 +292,9 @@ No production infrastructure or paid resources have been created. Remaining exte
 
 ## Latest handoff checkpoint — M12 account deletion merged; cycle reminders in final validation (2026-12-24)
 
-**Default branch:** main  
-**Latest merged commit:** fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc (PR #16)  
-**Current feature branch:** milestone/12-cycle-reminder-timing  
+**Default branch:** main
+**Latest merged commit:** fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc (PR #16)
+**Current feature branch:** milestone/12-cycle-reminder-timing
 **Current feature head before sync:** 221c955bb323755dc65333278d99a6766507225d
 
 M12 account-deletion recovery hardening is merged via PR #16. The server-only accountDeletionJobs/{uid} marker remains until Firebase Auth deletion succeeds (or the Auth identity is already absent); transient Auth deletion failures leave the marker fail-closed so the caller can retry. The Functions emulator lifecycle suite verifies successful partner and owner deletion removes the marker only after Auth deletion. PR CI #51673443562 passed on the final PR head; merge commit is fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc.
@@ -315,8 +315,8 @@ No live OAuth, production Firebase deployment, native-device launch, manual scre
 
 ## Latest handoff checkpoint — M12 merged; M13 historical cycle insights in progress (2026-12-24)
 
-**Default branch:** main  
-**Latest merged commit:** 4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e (PR #15)  
+**Default branch:** main
+**Latest merged commit:** 4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e (PR #15)
 **M13 branch:** milestone/13-cycle-history-insights
 
 M12 is complete on main. PR #16 merged account-deletion recovery hardening at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc. PR #15 merged configurable cycle reminder timing at 4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e. Final push CI [#51675486753](https://github.com/davyuu/cyclesync/actions/runs/51675486753) and final PR CI [#51675494147](https://github.com/davyuu/cyclesync/actions/runs/51675494147) both passed.
@@ -334,3 +334,28 @@ Next actions:
 5. Continue the product-spec audit for remaining usability, localization, native configuration and release-readiness gaps.
 
 No manual browser visual QA, native device launch, screen-reader test, live OAuth or notification delivery test has been performed.
+
+## Latest checkpoint — 2026-12-25
+
+M13 historical cycle insights is merged to `main` via PR #17 at
+`8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`. Push CI #51677370048 and PR validation CI
+#51710891691 passed. The calendar history card separates recorded intervals and completed-period
+durations from predictions.
+
+M14 is underway on `milestone/14-daily-log-edit-flow`, based on that merge commit. The daily
+check-in form now has explicit edit mode, an Update action, and Cancel edit. The date is locked
+while editing because the Firestore document ID is derived from owner and date; changing it in
+place would otherwise create a second record and leave the original. Authenticated E2E now
+verifies editing the mood and private note, persistence after reload, cancel behavior, and deletion.
+
+Next actions:
+
+1. Inspect the branch diff and run full push CI; fix all failures.
+2. Open PR #18 after push CI passes; wait for PR validation and merge only when green.
+3. Continue with the next product-spec gap after M14, keeping release blockers and manual checks
+   explicit.
+
+Outstanding release checks remain live Google OAuth, production Firebase configuration/deployment,
+backup retention, native-device launch, manual responsive/accessibility QA, notification
+delivery/time-zone behavior, and the documented root moderate dependency advisories / Node engine
+mismatch. Do not deploy or incur paid infrastructure without explicit authorization.

@@ -1,6 +1,6 @@
 # CycleSync — Progress and Checkpoint Status
 
-**Last updated:** 2026-12-24  
+**Last updated:** 2026-12-24
 **Current phase:** Milestones 0–11 are merged. M12a account-deletion hardening is merged via PR #16; M12b configurable cycle reminder timing is in PR #15 and being revalidated after syncing the branch with the merge. Milestones are progress reports, not approval gates.
 
 ## Milestone status
@@ -118,8 +118,8 @@ Final authentication validation passed on commit `a58a71b3fb02b35bc1ed20450f8ef0
 
 ## Milestone 7 — Full QA and hardening (active branch; CI green)
 
-**Branch:** `milestone/07-final-qa`  
-**Latest validated commit:** `7d76b301d29c078d9d0b1bbd7a62be93fcbf3e80`  
+**Branch:** `milestone/07-final-qa`
+**Latest validated commit:** `7d76b301d29c078d9d0b1bbd7a62be93fcbf3e80`
 **CI:** [Quality checks run #51406817223](https://github.com/davyuu/cyclesync/actions/runs/51406817223) — completed successfully on 2026-12-23.
 
 Implemented during this QA pass:
@@ -155,9 +155,9 @@ Remaining M7 work: open PR, validate its PR-triggered checks and merge only when
 
 ## Milestone 7 — Full QA and hardening (merged)
 
-**PR:** [#10](https://github.com/davyuu/cyclesync/pull/10)  
-**Merge commit:** `9ba957d523aa6144b3cc59f094923af671933be9`  
-**PR CI:** [run #51407515755](https://github.com/davyuu/cyclesync/actions/runs/51407515755) — passed.  
+**PR:** [#10](https://github.com/davyuu/cyclesync/pull/10)
+**Merge commit:** `9ba957d523aa6144b3cc59f094923af671933be9`
+**PR CI:** [run #51407515755](https://github.com/davyuu/cyclesync/actions/runs/51407515755) — passed.
 **Main CI:** [run #51408191405](https://github.com/davyuu/cyclesync/actions/runs/51408191405) — passed.
 
 M7 includes the Jest/Playwright isolation fix, committed Playwright lockfile, read-only CI permissions, removal of workflow self-mutation, explicit auth route registration, static web deep-link fallback, Firebase Hosting rewrite, and six signed-out Playwright browser tests. The exact automated test counts are 136 Jest tests, 20 Firestore rules tests and 6 Playwright Chromium tests. No live OAuth, deployed Firebase, manual device, or native simulator testing is claimed.
@@ -183,7 +183,7 @@ The integration suite and CI wiring are complete and passed in [run #51415393969
 
 ## Milestone 9 — UX resilience and accessibility (active branch)
 
-**Branch:** `milestone/09-ux-resilience`  
+**Branch:** `milestone/09-ux-resilience`
 **Base:** `main` at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`. The branch is 35 commits ahead of main before final formatting and documentation updates.
 
 Implemented:
@@ -243,11 +243,25 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Push CI [#51673547047](https://github.com/davyuu/cyclesync/actions/runs/51673547047) and pre-sync PR CI [#51673557033](https://github.com/davyuu/cyclesync/actions/runs/51673557033) passed on the pre-sync head. The branch is synced with PR #16 using merge commit 97f1e6e19e6b79164c017e977d214af5d74029eb; fresh push and PR CI are running on that final head.
 - No live iOS/Android notification delivery, daylight-saving, or timezone transition testing is claimed. Web does not claim local reminder support.
 
-## Milestone 13 — Historical cycle insights (in progress)
+## Milestone 13 — Historical cycle insights (merged via PR #17)
 
 - Branch: milestone/13-cycle-history-insights; synced with M12 main using merge commit e6c0c8bb4a1bb7967eeb8b86f4a0d77646b3cf36.
 - Extended the cycle engine with date-associated observed cycle intervals and completed-period durations while preserving the existing observed-length arrays and calculation behavior.
 - Added engine assertions for empty history, normal intervals/durations, and invalid short gaps.
 - Added a Recorded cycle history card to the calendar with median typical cycle and period durations, recent recorded intervals, recent completed periods, and a recent observed cycle-length range.
 - Empty states explicitly explain that two recorded period starts are needed for an interval and a recorded end date is needed for period duration. Future estimates are excluded from history.
-- Automated CI is being rerun on the synced branch. No manual visual, accessibility, device or live notification testing is claimed.
+- Push CI [#51677370048](https://github.com/davyuu/cyclesync/actions/runs/51677370048) and PR validation CI [#51710891691](https://github.com/davyuu/cyclesync/actions/runs/51710891691) passed. PR #17 was squash-merged to main at `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`.
+- No manual visual, accessibility, device or live notification testing is claimed.
+
+## Milestone 14 — Daily check-in edit-flow hardening (in progress)
+
+- Branch: `milestone/14-daily-log-edit-flow`, based on M13 merge commit
+  `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`.
+- Added explicit edit mode and an update action to the daily check-in form, with a cancel-edit path.
+- The date is locked while editing because daily logs use deterministic owner/date document IDs;
+  this prevents a date change from accidentally creating a new document and leaving the original
+  entry behind.
+- Authenticated browser E2E now covers updating mood and separately stored private notes, verifying
+  the updated summary and persisted private note, cancelling edit mode, and deleting the entry.
+- Full branch CI and PR validation are pending. No native-device or manual accessibility
+  validation is claimed.
