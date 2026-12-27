@@ -16,7 +16,7 @@ Work in small, independently reviewable milestones. Each milestone is a separate
 
 ## Milestone 0 — Foundation and project skeleton
 
-**Branch:** `milestone/00-foundation`  
+**Branch:** `milestone/00-foundation`
 **Status:** Merged to `main` via PR #1 (squash merge `159698404f9713073ad2a3ff5911edbb9cf71e3d`). Manual device/browser checks remain separately documented.
 
 Deliver Expo + React Native + React Native Web + TypeScript + Expo Router skeleton; responsive navigation; design tokens; test/lint/format/typecheck infrastructure; Firebase client scaffolding; explicit development-only mock mode; deny-all Firestore rules; .env example; committed lockfile; working web export and valid iOS/Android prebuild.
@@ -25,7 +25,7 @@ Automated evidence: clean `npm ci`, Expo compatibility/config/prebuild, Prettier
 
 ## Milestone 1 — Authentication
 
-**Branch:** `milestone/01-authentication`  
+**Branch:** `milestone/01-authentication`
 **Status:** Merged to `main` via PR #4 (merge commit `5fe5c02cc4b8fb376026738d9a63a83261959414`). Source implementation and automated CI are complete; live OAuth, Auth Emulator smoke test and native device verification remain external manual checks.
 
 Deliver Google sign-in with Firebase Auth on web and native, persistent session, logout, authenticated route protection, and useful failure states. New-vs-returning routing depends on the user profile created in Milestone 2 and is completed there.
@@ -34,7 +34,7 @@ Automated evidence: 10 Jest suites / 29 tests; 96.92% statements, 93.05% branche
 
 ## Milestone 2 — User profile and onboarding
 
-**Branch:** `milestone/02-onboarding-mainline`  
+**Branch:** `milestone/02-onboarding-mainline`
 **Status:** Merged to `main` via PR #5 at merge commit `947f52578135f1be64679c13157efad48899e65d`. Final push and PR workflows passed including 14 Jest suites / 61 tests, 9 Firestore Emulator security tests, Expo prebuild, lint, format, typecheck and web export. Live OAuth and native device checks remain external.
 
 Deliver identity/profile separation, onboarding, cycle preferences, optional last period start and optional history, profile edit/read persistence, and new-vs-returning/incomplete-onboarding routing.
@@ -64,7 +64,7 @@ Acceptance:
 
 ## Milestone 4 — Calendar and daily tracking
 
-**Branch:** `milestone/04-calendar`  
+**Branch:** `milestone/04-calendar`
 **Status:** Merged to `main` via PR #7 (merge commit `2aba3c4fac8764cdb1df5a799cea97cf61df197f`). Manual browser/device checks remain external.
 
 Deliver monthly calendar, actual/predicted period visualization, fertile window and estimated ovulation, daily log markers, month navigation, period CRUD, daily log CRUD, dashboard summaries and quick logging.
@@ -81,7 +81,7 @@ Acceptance:
 
 ## Milestone 5 — Partner sharing (security gate)
 
-**Branch:** `milestone/05-partner-sharing`  
+**Branch:** `milestone/05-partner-sharing`
 **Status:** Merged to `main` via PR #8 (merge commit `389d8a8459e24453c7d0622cbfd8d9d0ed4c7ba1`). Automated CI passed 114 Jest tests and 18 Firestore Emulator rules tests, plus Functions build, Expo prebuild, lint, format, typecheck and web export. Callable lifecycle end-to-end emulator tests and manual device checks remain external.
 
 Deliver invitations, acceptance, read-only partner view, per-share projections, BASIC/CALENDAR/DETAILED permission levels, permission changes, revocation, pending invite management, and multiple profile/share schema support.
@@ -98,7 +98,7 @@ Acceptance:
 
 ## Milestone 6 — Notifications and privacy lifecycle
 
-**Branch:** `milestone/06-notifications`  
+**Branch:** `milestone/06-notifications`
 **Status:** Merged to `main` via PR #9 (squash merge `31396d05b547832c27afe4a9d8efca5f265df2ba`). Push and PR CI passed Cloud Functions build/tests, Expo compatibility/config/prebuild, Prettier, ESLint, TypeScript, 25 Jest suites / 136 tests (96.91% statements, 91.65% branches, 98.43% functions, 98.67% lines), 20 Firestore Emulator rules tests and web export. Final workflow is read-only (`contents: read`) and has no self-mutating formatter steps. Manual browser/device, live OAuth and callable Functions emulator lifecycle checks remain external.
 
 Deliver opt-in reminders, privacy settings, data export, account deletion and relationship cleanup.
@@ -114,7 +114,7 @@ Acceptance:
 
 ## Milestone 7 — Full QA, hardening and deployment readiness
 
-**Branch:** `milestone/07-final-qa`  
+**Branch:** `milestone/07-final-qa`
 **Status:** Merged to main via PR #10. CI hardening and signed-out Playwright smoke tests are complete; remaining manual/device QA is tracked separately.
 
 Audit the complete product spec; do not assume previous work is correct.
@@ -141,7 +141,7 @@ Acceptance:
 
 ## Milestone 7 — Full QA and hardening
 
-**Branch:** `milestone/07-final-qa`  
+**Branch:** `milestone/07-final-qa`
 **Status:** QA fixes implemented; full CI is green on commit `982b84ccbfa8e223c8a7296c487b55bcdfc49c13`. PR and merge are pending.
 
 Completed in the current QA pass:
@@ -165,7 +165,7 @@ No production deployment, live OAuth, live Firebase integration, native device l
 
 ## Milestone 8 — Integration hardening and production readiness
 
-**Branch:** `milestone/08-integration-hardening`  
+**Branch:** `milestone/08-integration-hardening`
 **Status:** In progress.
 
 - Fix shared-projection refresh when a cycle profile changes. The profile's ID is its Firestore document path, not a `profileId` field; the trigger now uses the event path as fallback.
@@ -177,14 +177,14 @@ No production deployment, live OAuth, live Firebase integration, native device l
 
 ## Milestone 8 — Sharing lifecycle integration hardening
 
-**Branch:** `milestone/08-integration-hardening`  
+**Branch:** `milestone/08-integration-hardening`
 **Status:** Merged via PR #11 at `92a1b23fc2a54a1268f910bdc1457086db8eeb8f`.
 
 Acceptance evidence includes the Auth + Functions + Firestore Emulator lifecycle suite for invite identity/token hashing, acceptance, projection privacy/refresh, permission downgrade, revocation, export completeness and account deletion isolation. CI also reports production-only dependency advisories. No live OAuth or deployed Firebase test is claimed.
 
 ## Milestone 9 — UX resilience and accessibility
 
-**Branch:** `milestone/09-ux-resilience`  
+**Branch:** `milestone/09-ux-resilience`
 **Status:** Merged via PR #12 at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`.
 
 Scope: improve screen-reader semantics, keyboard operation, minimum touch targets and text contrast; make dashboard/calendar/tracking loading failures recoverable; avoid synchronous state updates inside effects; verify sign-in usability at narrow mobile widths; improve accessible calendar day labels and actual/predicted distinctions.
@@ -195,14 +195,14 @@ Further acceptance work: add signed-in E2E for onboarding, period CRUD, daily tr
 
 ## Milestone 9 — UX resilience and accessibility
 
-**Branch:** `milestone/09-ux-resilience`  
+**Branch:** `milestone/09-ux-resilience`
 **Status:** Merged via PR #12 at `41c3d9e5cd46c6b0fe0d31231191117d01aac7c8`. Clean final-head CI [#51428101296](https://github.com/davyuu/cyclesync/actions/runs/51428101296) passed: 26 Jest suites / 146 tests, 20 Firestore rules tests, one Auth/Functions/Firestore emulator lifecycle suite, 8 Playwright Chromium tests, Functions build/tests, Expo compatibility/config/native prebuild, format, lint, typecheck and web export.
 
 Deliver accessible semantics, keyboard navigation, WCAG AA text contrast, minimum touch targets, recoverable loading errors, cleanup-safe async effects, narrow viewport support and distinguishable actual/predicted calendar events. Live screen-reader and device QA remain external.
 
 ## Milestone 10 — Dependency security remediation
 
-**Branch:** `milestone/10-dependency-security`  
+**Branch:** `milestone/10-dependency-security`
 **Status:** Merged via PR #13 at `04d56e3c06d160777ef61b111b53bfc5d212ecaf`. PR CI [#51442486071](https://github.com/davyuu/cyclesync/actions/runs/51442486071) and post-merge main CI [#51443445577](https://github.com/davyuu/cyclesync/actions/runs/51443445577) passed. Functions production audit is clean (0 vulnerabilities); root production retains 3 moderate advisories, with no high/critical findings. Four transitive Firebase packages still declare Node >=24.12.0 while the Functions runtime is Node 22. See D-016.
 
 Acceptance:
@@ -219,7 +219,7 @@ Acceptance:
 
 ## Milestone 11 — Authenticated browser E2E
 
-**Branch:** `milestone/11-authenticated-e2e-v2`  
+**Branch:** `milestone/11-authenticated-e2e-v2`
 **Status:** Complete; merged via PR #14 to `main` at `da3360e778d9bdd8268258fece0d2a2800146a2a`.
 
 - Centralize emulator-aware Firebase client access and add a browser-only sign-in hook guarded by both `__DEV__` and explicit `EXPO_PUBLIC_E2E_AUTH=true`.
@@ -232,7 +232,7 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 
 ## Milestone 12 — Production readiness and lifecycle hardening
 
-**Branch:** milestone/12-production-readiness-final  
+**Branch:** milestone/12-production-readiness-final
 **Status:** Account-deletion recovery hardening merged via PR #16 at fd60d253bcb0448c2d0ec6eb405f42ec1b03a8bc. Full PR CI [#51673443562](https://github.com/davyuu/cyclesync/actions/runs/51673443562) passed.
 
 - Keep the server-only account-deletion marker until Firebase Auth deletion succeeds. If Auth deletion fails, leave the marker in place to fail closed and allow a retry.
@@ -242,7 +242,7 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 
 ## Milestone 12 — Configurable cycle reminder timing
 
-**Branch:** milestone/12-cycle-reminder-timing  
+**Branch:** milestone/12-cycle-reminder-timing
 **Status:** Merged via PR #15 at `4dc5df404ca6c0d8c264e5a6a6fee1bad5badc1e`. Final push CI [#51675486753](https://github.com/davyuu/cyclesync/actions/runs/51675486753) and PR CI [#51675494147](https://github.com/davyuu/cyclesync/actions/runs/51675494147) passed.
 
 - Add owner-configurable cycleReminderHour and cycleReminderMinute, defaulting to 09:00 local device time. Daily check-in reminder timing remains independent.
@@ -253,7 +253,7 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 
 ## Milestone 13 — Historical cycle insights
 
-**Branch:** milestone/13-cycle-history-insights  
+**Branch:** milestone/13-cycle-history-insights
 **Status:** Merged via PR #17 at `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`. Push CI [#51677370048](https://github.com/davyuu/cyclesync/actions/runs/51677370048) and PR validation CI [#51710891691](https://github.com/davyuu/cyclesync/actions/runs/51710891691) passed.
 
 - Expose date-associated observed cycle intervals from the existing validated period records, preserving the current observedCycleLengths output and prediction calculations.
@@ -264,10 +264,9 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 - Test empty history, normal history, invalid short gaps, outlier behavior, and completed versus ongoing period records.
 - Complete responsive and accessibility review; do not claim device or screen-reader validation unless actually performed.
 
-
 ## Milestone 14 — Daily check-in edit-flow hardening
 
-**Branch:** `milestone/14-daily-log-edit-flow`  
+**Branch:** `milestone/14-daily-log-edit-flow`
 **Status:** In progress.
 
 - Make the daily check-in form explicitly distinguish create from edit mode, with a clear update
