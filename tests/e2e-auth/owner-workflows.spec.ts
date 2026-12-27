@@ -85,17 +85,22 @@ test('authenticated owner can onboard, manage period history and save a daily ch
 
   await page.getByRole('button', { name: 'Edit check-in for 2026-12-15' }).click();
   await expect(page.getByRole('button', { name: 'Update check-in' })).toBeVisible();
-  await expect(page.getByLabel('Daily log date')).toBeDisabled();
+  await expect(page.getByLabel('Daily log date')).not.toBeEditable();
   await page.getByRole('button', { name: 'Calm' }).click();
   await page.getByLabel('Private notes').fill('Updated private note');
   await page.getByRole('button', { name: 'Update check-in' }).click();
   await expect(page.getByText('Your daily check-in was updated.')).toBeVisible();
   await expect(page.getByText('light · calm')).toBeVisible();
 
+  await page.reload();
+  await page.getByRole('button', { name: 'Edit check-in for 2026-12-15' }).click();
+  await expect(page.getByLabel('Private notes')).toHaveValue('Updated private note');
+  await page.getByLabel('Private notes').fill('Unsaved private note');
+  await page.getByRole('button', { name: 'Cancel edit' }).click();
+  await expect(page.getByRole('button', { name: 'Save check-in' })).toBeVisible();
   await page.getByRole('button', { name: 'Edit check-in for 2026-12-15' }).click();
   await expect(page.getByLabel('Private notes')).toHaveValue('Updated private note');
   await page.getByRole('button', { name: 'Cancel edit' }).click();
-  await expect(page.getByRole('button', { name: 'Save check-in' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete check-in for 2026-12-15' }).click();
   await expect(page.getByText('No check-ins for this month yet.')).toBeVisible();
