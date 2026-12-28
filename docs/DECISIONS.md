@@ -101,3 +101,7 @@ The client must not list share documents with direct Firestore collection querie
 ## D-024 — Keep daily and cycle reminder timing independent
 
 Daily check-in reminders retain their own owner-only hour/minute settings. Predicted-period and estimated fertile-window reminders share a separate owner-only local device time, defaulting to 09:00. These reminders are scheduled locally on iOS/Android; web does not claim local notification support and no server-side push scheduling or notification payload is introduced. Older privacy-settings documents missing the new cycle-time fields normalize to the defaults and gain the fields on the next save.
+
+## D-025 — Keep daily check-in identity fixed during editing
+
+Daily check-in editing keeps the owner/date document identity fixed. The explicit update and cancel actions preserve the existing transactional write path and separate private details. Browser tests verify read-only date behavior, persisted notes after reload, cancellation without saving, and deletion. PR #18 merged after push and PR CI passed; native-device behavior remains unverified.
