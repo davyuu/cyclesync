@@ -253,7 +253,7 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
 - Push CI [#51677370048](https://github.com/davyuu/cyclesync/actions/runs/51677370048) and PR validation CI [#51710891691](https://github.com/davyuu/cyclesync/actions/runs/51710891691) passed. PR #17 was squash-merged to main at `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`.
 - No manual visual, accessibility, device or live notification testing is claimed.
 
-## Milestone 14 — Daily check-in edit-flow hardening (in progress)
+## Milestone 14 — Daily check-in edit-flow hardening (complete)
 
 - Branch: `milestone/14-daily-log-edit-flow`, based on M13 merge commit
   `8e471120012c0cb5e38a7e6f6b1e1d246111f4ae`.
@@ -263,5 +263,5 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
   entry behind.
 - Authenticated browser E2E now covers updating mood and separately stored private notes, verifying
   the updated summary and persisted private note, cancelling edit mode, and deleting the entry.
-- Full branch CI and PR validation are pending. No native-device or manual accessibility
-  validation is claimed.
+- PR #18 merged at `44a48e2cf78eadf3469f9fd1eeb926fba0b7a613`. Push CI [#52039859252](https://github.com/davyuu/cyclesync/actions/runs/52039859252), PR CI [#52040694403](https://github.com/davyuu/cyclesync/actions/runs/52040694403), and main CI [#52041932412](https://github.com/davyuu/cyclesync/actions/runs/52041932412) passed.
+- No native-device or manual accessibility validation is claimed.
