@@ -51,3 +51,12 @@ Stale-marker recovery procedure (requires approved, audited Firebase Admin acces
 ## Release decision
 
 Do not mark CycleSync production-ready until all blocking items above have an owner and evidence. The remaining work is not authorized by a successful CI run: live OAuth, Firebase deployment, backup retention, native-device QA and production operations require separate verification. Do not deploy or create paid infrastructure without explicit user approval.
+
+## Dependency security checkpoint — 2026-12-28
+
+M15 post-merge [main CI #52423485566](https://github.com/davyuu/cyclesync/actions/runs/52423485566)
+failed because a newly disclosed high-severity node-forge advisory affects the root production
+lockfile. The M16 hotfix branch updates 1.4.5 to 1.6.0 with npm; local lockfile audit passes the
+high-severity threshold. The dependency row above describes the prior green baseline, not
+current main. Require full clean-install push and PR CI before merging, then verify main again.
+The three documented moderate production package paths and Node runtime mismatch remain open.
