@@ -105,3 +105,12 @@ Daily check-in reminders retain their own owner-only hour/minute settings. Predi
 ## D-025 — Keep daily check-in identity fixed during editing
 
 Daily check-in editing keeps the owner/date document identity fixed. The explicit update and cancel actions preserve the existing transactional write path and separate private details. Browser tests verify read-only date behavior, persisted notes after reload, cancellation without saving, and deletion. PR #18 merged after push and PR CI passed; native-device behavior remains unverified.
+
+## D-026 — Remediate newly disclosed node-forge advisories without weakening gates
+
+Post-M15 main CI failed on a high-severity advisory affecting transitive node-forge 1.4.5.
+Update the root lockfile using npm's targeted transitive update to 1.6.0, which satisfies the
+existing Expo dependency ranges; no force audit fix, SDK downgrade, or security-gate exception.
+The production high/critical gate continues to apply to both the root and Functions graphs.
+Only merge after clean full CI on the exact push and PR head; rerun on main after merge. Moderate
+advisories and the Functions Node runtime mismatch remain separate release risks.
