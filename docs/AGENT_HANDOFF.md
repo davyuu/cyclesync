@@ -359,3 +359,9 @@ Outstanding release checks remain live Google OAuth, production Firebase configu
 backup retention, native-device launch, manual responsive/accessibility QA, notification
 delivery/time-zone behavior, and the documented root moderate dependency advisories / Node engine
 mismatch. Do not deploy or incur paid infrastructure without explicit authorization.
+
+## Latest checkpoint — 2026-12-28
+
+M14 merged via PR #18 at `44a48e2cf78eadf3469f9fd1eeb926fba0b7a613`. Push CI [#52039859252](https://github.com/davyuu/cyclesync/actions/runs/52039859252), PR CI [#52040694403](https://github.com/davyuu/cyclesync/actions/runs/52040694403), and main CI [#52041932412](https://github.com/davyuu/cyclesync/actions/runs/52041932412) passed.
+
+Next: audit remaining release gates and product gaps. Native-device QA, live OAuth, production operations and runtime compatibility remain unverified. Do not deploy or incur costs without approval.

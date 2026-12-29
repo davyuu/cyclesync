@@ -267,7 +267,7 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
 ## Milestone 14 — Daily check-in edit-flow hardening
 
 **Branch:** `milestone/14-daily-log-edit-flow`
-**Status:** In progress.
+**Status:** Merged via PR #18 at `44a48e2cf78eadf3469f9fd1eeb926fba0b7a613`. Push CI [#52039859252](https://github.com/davyuu/cyclesync/actions/runs/52039859252), PR CI [#52040694403](https://github.com/davyuu/cyclesync/actions/runs/52040694403), and main CI [#52041932412](https://github.com/davyuu/cyclesync/actions/runs/52041932412) passed.
 
 - Make the daily check-in form explicitly distinguish create from edit mode, with a clear update
   action and cancel-edit path.
