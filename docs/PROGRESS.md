@@ -265,3 +265,17 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
   the updated summary and persisted private note, cancelling edit mode, and deleting the entry.
 - PR #18 merged at `44a48e2cf78eadf3469f9fd1eeb926fba0b7a613`. Push CI [#52039859252](https://github.com/davyuu/cyclesync/actions/runs/52039859252), PR CI [#52040694403](https://github.com/davyuu/cyclesync/actions/runs/52040694403), and main CI [#52041932412](https://github.com/davyuu/cyclesync/actions/runs/52041932412) passed.
 - No native-device or manual accessibility validation is claimed.
+
+## Milestone 16 — Node-forge security remediation (validation pending)
+
+- M15 release-evidence PR #19 merged at `9d6263376b90f557c01f1597196d724d7ed44ddc`.
+  Post-merge [main CI #52423485566](https://github.com/davyuu/cyclesync/actions/runs/52423485566)
+  failed the production high-severity dependency gate after new node-forge certificate-validation advisories.
+- Branch: `milestone/16-node-forge-security`. Generated the root lockfile with Node 24.24.0 / npm
+  11.21.3 using `npm update node-forge --package-lock-only --ignore-scripts --no-audit --no-fund`.
+  The only package version change is node-forge 1.4.5 to 1.6.0, compatible with both existing Expo
+  consumers' ^1.4.0 ranges. npm also recalculated optional-package development flags.
+- Local lockfile audit (`npm audit --omit=dev --audit-level=high --json`) exited 0; no high or
+  critical findings, and the three previously tracked moderate production package paths remain.
+  Full clean-install, push and PR CI validation is required before merge. No change to CI gates,
+  workflows, app manifests or Functions runtime.
