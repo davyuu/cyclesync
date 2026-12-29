@@ -281,3 +281,16 @@ Acceptance met: clean PR CI [#51480260049](https://github.com/davyuu/cyclesync/a
   weaken Firestore rules.
 - Run the complete CI workflow and emulator-backed authenticated E2E before merge; no manual
   device validation is claimed.
+
+## Milestone 17 — Functions Node 22 dependency compatibility
+
+**Branch:** `milestone/17-functions-node22-compatibility`
+**Status:** Candidate implementation; full CI validation required.
+
+- Retain the configured Node 22 Functions runtime and existing Firebase Admin/Functions SDKs.
+- Pin the transitive database-compat version within the current Admin SDK range to a release whose
+  dependency engines support Node 22; regenerate and commit the exact Functions lockfile.
+- Enforce engine compatibility on clean Functions CI installs and retain all audit gates.
+- Run the full push and PR CI, including emulator integration; confirm main after merge.
+- Keep live project and native-device verification, production deployment approval and root moderate
+  advisories separate from this automated compatibility checkpoint.
