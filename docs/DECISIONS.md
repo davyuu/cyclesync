@@ -114,3 +114,14 @@ existing Expo dependency ranges; no force audit fix, SDK downgrade, or security-
 The production high/critical gate continues to apply to both the root and Functions graphs.
 Only merge after clean full CI on the exact push and PR head; rerun on main after merge. Moderate
 advisories and the Functions Node runtime mismatch remain separate release risks.
+
+## D-027 — Enforce the configured Functions Node runtime at dependency install
+
+Keep Firebase Functions on Node 22 rather than selecting an unapproved runtime. Pin the transitive
+`@firebase/database-compat` dependency to the latest Node-22-compatible version identified,
+2.1.7, which satisfies firebase-admin 14.7.0's ^2.1.4 range. The associated transitive packages use
+compatible Node engines and the Functions audit has zero findings. This is a targeted compatibility
+pin, not a direct SDK downgrade. Generate and commit the manifest and lockfile together and use
+`npm ci --prefix functions --ignore-scripts --engine-strict` in CI to guard against recurrence.
+Reassess/remove the override when Firebase's supported runtime and package engine requirements align;
+never bypass the production audit or deploy without approval. Require full CI and emulator evidence.

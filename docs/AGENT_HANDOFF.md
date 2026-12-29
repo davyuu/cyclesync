@@ -378,3 +378,19 @@ high-severity audit returned exit 0. Check full push and PR workflows on the exa
 fix any failures, then merge only if both are green. Confirm main CI after merge. Do not claim
 production readiness; remaining moderate advisories, runtime engine compatibility, live OAuth,
 production operations, native-device QA and manual accessibility verification remain outstanding.
+
+## Latest checkpoint — M17 Functions Node 22 compatibility (2026-12-28)
+
+M16 [PR #20](https://github.com/davyuu/cyclesync/pull/20) merged at
+`a6fa3d26f15c455b3c45ab7af86d8adb446d8e3c`. Push CI [#52433181807](https://github.com/davyuu/cyclesync/actions/runs/52433181807)
+and PR CI [#52433242961](https://github.com/davyuu/cyclesync/actions/runs/52433242961) passed.
+Post-merge [main CI #52433837730](https://github.com/davyuu/cyclesync/actions/runs/52433837730)
+passed all checks, including the original failing security gate.
+
+Branch: `milestone/17-functions-node22-compatibility`. Node 22-compatible Firebase Admin transitive
+pin: database-compat 2.1.7; all four formerly incompatible Firebase packages now have Node engines
+compatible with Node 22. Local Node 22.24.0 strict clean install, zero-vulnerability production
+Functions audit, TypeScript build and 7/7 Functions domain tests passed. CI now enforces engine
+compatibility on Functions install. This does not change the production runtime. Verify full push
+and PR CI on the exact final head before merge and confirm main CI. Remaining root moderate
+advisories, live OAuth, native-device QA, legal/privacy review and deployment authorization remain.

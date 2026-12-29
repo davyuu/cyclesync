@@ -279,3 +279,21 @@ Remaining: finish M11 authenticated browser E2E and add partner invite/accept/re
   critical findings, and the three previously tracked moderate production package paths remain.
   Full clean-install, push and PR CI validation is required before merge. No change to CI gates,
   workflows, app manifests or Functions runtime.
+
+## Milestone 17 — Functions runtime compatibility (validation pending)
+
+- M16 security hotfix merged via [PR #20](https://github.com/davyuu/cyclesync/pull/20) at
+  `a6fa3d26f15c455b3c45ab7af86d8adb446d8e3c`. Full push CI [#52433181807](https://github.com/davyuu/cyclesync/actions/runs/52433181807)
+  and PR CI [#52433242961](https://github.com/davyuu/cyclesync/actions/runs/52433242961) passed,
+  including the unchanged production audit gate. Post-merge [main CI #52433837730](https://github.com/davyuu/cyclesync/actions/runs/52433837730)
+  passed all checks, including the original failing production audit gate.
+- Branch: `milestone/17-functions-node22-compatibility`. Keep the configured Firebase Functions
+  Node 22 runtime and existing Admin/Functions SDK versions. Pin only the Admin SDK's transitive
+  database-compat dependency to 2.1.7 (within its ^2.1.4 range); 2.1.8 and later require Node >=24.12.0.
+  The corresponding database, component and util versions all declare Node >=20.0.0.
+- Generated the Functions manifest and lockfile together with npm. On Node 22.24.0,
+  `npm ci --ignore-scripts --engine-strict --no-audit --no-fund` passed, production
+  audit found zero vulnerabilities, and `npm test` built and passed all seven domain tests.
+- Add `--engine-strict` to Functions CI clean install so incompatible future lockfile updates fail.
+  Full push/PR and emulator/browser integration tests remain required before merge. Live deployed
+  runtime verification remains outstanding; no production or paid resource changes.

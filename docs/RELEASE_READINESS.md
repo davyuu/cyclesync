@@ -60,3 +60,13 @@ lockfile. The M16 hotfix branch updates 1.4.5 to 1.6.0 with npm; local lockfile 
 high-severity threshold. The dependency row above describes the prior green baseline, not
 current main. Require full clean-install push and PR CI before merging, then verify main again.
 The three documented moderate production package paths and Node runtime mismatch remain open.
+
+## Functions runtime checkpoint — 2026-12-28
+
+M16 PR #20 has merged with full push, PR and post-merge main CI green, including the original
+failing security gate.
+M17 is a candidate fix for the documented Node 22 engine mismatch: the Firebase Admin transitive
+`@firebase/database-compat` version is pinned within its supported range to 2.1.7. Node 22.24.0
+strict dependency installation, zero-vulnerability Functions audit, build and seven domain tests
+passed locally. Full CI and emulator integration must pass before merge; no live deployment or
+production runtime verification is claimed. Keep the runtime at Node 22.
