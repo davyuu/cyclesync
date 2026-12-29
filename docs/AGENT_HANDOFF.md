@@ -365,3 +365,16 @@ mismatch. Do not deploy or incur paid infrastructure without explicit authorizat
 M14 merged via PR #18 at `44a48e2cf78eadf3469f9fd1eeb926fba0b7a613`. Push CI [#52039859252](https://github.com/davyuu/cyclesync/actions/runs/52039859252), PR CI [#52040694403](https://github.com/davyuu/cyclesync/actions/runs/52040694403), and main CI [#52041932412](https://github.com/davyuu/cyclesync/actions/runs/52041932412) passed.
 
 Next: audit remaining release gates and product gaps. Native-device QA, live OAuth, production operations and runtime compatibility remain unverified. Do not deploy or incur costs without approval.
+
+## Latest checkpoint — M16 dependency security hotfix (2026-12-28)
+
+M15 release-evidence PR #19 merged at `9d6263376b90f557c01f1597196d724d7ed44ddc`.
+[Post-merge main CI #52423485566](https://github.com/davyuu/cyclesync/actions/runs/52423485566)
+failed at the mandatory high-severity production audit due to new node-forge advisories.
+
+Branch: `milestone/16-node-forge-security`. Patched node-forge from 1.4.5 to 1.6.0 with an
+npm-generated lockfile, preserving the existing manifest and quality workflow. Local lockfile
+high-severity audit returned exit 0. Check full push and PR workflows on the exact final head,
+fix any failures, then merge only if both are green. Confirm main CI after merge. Do not claim
+production readiness; remaining moderate advisories, runtime engine compatibility, live OAuth,
+production operations, native-device QA and manual accessibility verification remain outstanding.
