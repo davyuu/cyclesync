@@ -10,10 +10,10 @@ This checklist separates automated evidence from production operations and manua
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Core app                | Unit tests, TypeScript, ESLint, Prettier, Expo config and iOS/Android prebuild run in CI.                                                                                  | Automated checks have passed on recent mainline milestones; rerun on release candidate.  |
 | Firestore authorization | Firestore Emulator rules suite covers owner isolation, partner projections, restricted fields, revocation and deletion locks.                                              | Automated only; production rules deployment and live-project verification remain.        |
-| Cloud Functions         | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and runtime compatibility remain.         |
+| Cloud Functions         | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and live runtime verification remain.         |
 | Browser                 | Signed-out Playwright smoke tests pass. M11 authenticated owner and partner workflows pass in CI (8 signed-out and 2 authenticated Playwright tests).                      | Emulator-backed browser coverage is green; live OAuth and native-device testing remain.  |
 | Dependencies            | Functions production audit has 0 vulnerabilities. Root production graph has 3 moderate advisories; no high/critical production findings.                                   | Document residual advisories and decide whether they are acceptable before release.      |
-| Runtime                 | Functions target Node 22. Four transitive Firebase packages declare Node >=24.12.0; emulator tests passed on Node 22.                                                      | Resolve engine mismatch or obtain explicit supported-runtime evidence before deployment. |
+| Runtime                 | Functions target Node 22. M17 pins compatible transitive dependencies and enforces strict Node 22 installation in CI.                                                      | Verify live runtime before deployment. |
 
 ## Privacy and account lifecycle
 
@@ -34,7 +34,7 @@ Stale-marker recovery procedure (requires approved, audited Firebase Admin acces
 - [ ] Configure production Firebase project, Authentication providers, authorized domains, OAuth client IDs, redirect URIs and platform bundle/package identifiers.
 - [ ] Verify Google sign-in and session restoration on real iOS and Android devices, plus supported web browsers.
 - [ ] Deploy reviewed Firestore rules, indexes and Cloud Functions to the intended project only after a release approval.
-- [ ] Verify Functions runtime support for all transitive dependencies; current Node 22 engine warnings are unresolved.
+- [ ] Verify Functions runtime in the approved production project; M17 resolves the declared dependency engine mismatch.
 - [ ] Decide and configure production abuse controls (for example App Check, rate limits and invitation throttling) where appropriate.
 - [ ] Verify secrets/configuration are not committed, emulator-only auth hooks are absent from production bundles, and production environment variables point only to the intended project.
 - [ ] Verify monitoring, alerting, error reporting, quota/billing alerts and an incident/rollback procedure.
@@ -65,8 +65,12 @@ The three documented moderate production package paths and Node runtime mismatch
 
 M16 PR #20 has merged with full push, PR and post-merge main CI green, including the original
 failing security gate.
-M17 is a candidate fix for the documented Node 22 engine mismatch: the Firebase Admin transitive
+M17 was the candidate fix for the documented Node 22 engine mismatch: the Firebase Admin transitive
 `@firebase/database-compat` version is pinned within its supported range to 2.1.7. Node 22.24.0
 strict dependency installation, zero-vulnerability Functions audit, build and seven domain tests
 passed locally. Full CI and emulator integration must pass before merge; no live deployment or
 production runtime verification is claimed. Keep the runtime at Node 22.
+
+## M17 merged checkpoint — 2026-12-30
+
+PR #21 merged at `27e3d88ec083e12013fc186abde23f3af156250d`. [Post-merge main CI #52435047938](https://github.com/davyuu/cyclesync/actions/runs/52435047938) reports success. The declared Node 22 dependency engine mismatch is resolved in the committed configuration; live runtime verification remains outstanding. Root moderate advisories and all external release gates remain open.
