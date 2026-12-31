@@ -6,14 +6,14 @@ This checklist separates automated evidence from production operations and manua
 
 ## Automated evidence
 
-| Area                    | Current evidence                                                                                                                                                           | Release status                                                                           |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Core app                | Unit tests, TypeScript, ESLint, Prettier, Expo config and iOS/Android prebuild run in CI.                                                                                  | Automated checks have passed on recent mainline milestones; rerun on release candidate.  |
-| Firestore authorization | Firestore Emulator rules suite covers owner isolation, partner projections, restricted fields, revocation and deletion locks.                                              | Automated only; production rules deployment and live-project verification remain.        |
-| Cloud Functions         | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and live runtime verification remain.         |
-| Browser                 | Signed-out Playwright smoke tests pass. M11 authenticated owner and partner workflows pass in CI (8 signed-out and 2 authenticated Playwright tests).                      | Emulator-backed browser coverage is green; live OAuth and native-device testing remain.  |
-| Dependencies            | Functions production audit has 0 vulnerabilities. Root production graph has 3 moderate advisories; no high/critical production findings.                                   | Document residual advisories and decide whether they are acceptable before release.      |
-| Runtime                 | Functions target Node 22. M17 pins compatible transitive dependencies and enforces strict Node 22 installation in CI.                                                      | Verify live runtime before deployment. |
+| Area                    | Current evidence                                                                                                                                                           | Release status                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Core app                | Unit tests, TypeScript, ESLint, Prettier, Expo config and iOS/Android prebuild run in CI.                                                                                  | Automated checks have passed on recent mainline milestones; rerun on release candidate. |
+| Firestore authorization | Firestore Emulator rules suite covers owner isolation, partner projections, restricted fields, revocation and deletion locks.                                              | Automated only; production rules deployment and live-project verification remain.       |
+| Cloud Functions         | Functions build and Auth/Firestore/Functions Emulator lifecycle tests cover invitation, projection updates, permission downgrade, export, revocation and account deletion. | Automated only; production function deployment and live runtime verification remain.    |
+| Browser                 | Signed-out Playwright smoke tests pass. M11 authenticated owner and partner workflows pass in CI (8 signed-out and 2 authenticated Playwright tests).                      | Emulator-backed browser coverage is green; live OAuth and native-device testing remain. |
+| Dependencies            | Functions production audit has 0 vulnerabilities. Root production graph has 3 moderate advisories; no high/critical production findings.                                   | Document residual advisories and decide whether they are acceptable before release.     |
+| Runtime                 | Functions target Node 22. M17 pins compatible transitive dependencies and enforces strict Node 22 installation in CI.                                                      | Verify live runtime before deployment.                                                  |
 
 ## Privacy and account lifecycle
 
@@ -59,7 +59,7 @@ failed because a newly disclosed high-severity node-forge advisory affects the r
 lockfile. The M16 hotfix branch updates 1.4.5 to 1.6.0 with npm; local lockfile audit passes the
 high-severity threshold. The dependency row above describes the prior green baseline, not
 current main. Require full clean-install push and PR CI before merging, then verify main again.
-The three documented moderate production package paths and Node runtime mismatch remain open.
+At that checkpoint, the three moderate production package paths and Node runtime mismatch remained open. M17 subsequently resolved the runtime mismatch.
 
 ## Functions runtime checkpoint — 2026-12-28
 
